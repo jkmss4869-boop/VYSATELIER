@@ -159,13 +159,14 @@
                         <path d="M 74 74 Q 95 106 126 126" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>
                     </svg>
                 </div>
+                
 
                 <!-- Tên ứng dụng thêu nổi -->
                 <h1 class="font-embroidered text-4xl sm:text-[42px] text-[#5c1626] leading-tight">
-                    Vivid Learning
+                    Vy's Atelier
                 </h1>
                 <p class="text-xs sm:text-sm font-bold text-[#6e3c23] mt-1.5 max-w-[260px] leading-relaxed">
-                    Dệt từng từ vựng, khâu từng phản xạ — Góc luyện tập bỏ túi dành riêng cho bạn.
+                    ✦Chạm vào chiếc cúc áo để vào lớp✦
                 </p>
 
                 <!-- Đường chỉ phân cách ngang -->
@@ -186,7 +187,7 @@
                 </div>
 
                 <!-- HAI NÚT CHỨC NĂNG CHÍNH: TẢI APP & CHƠI TRÊN WEB -->
-                <div class="w-full space-y-3.5">
+                <div id="action-buttons-box" class="w-full space-y-3.5">
                     <!-- Nút 1: Tải App -->
                     <button onclick="handleInstallClick()" class="btn-install-app w-full py-3.5 px-5 rounded-2xl border-2 border-dashed border-[#fce7f3] text-white flex items-center justify-between cursor-pointer group">
                         <div class="flex items-center gap-3">
@@ -321,13 +322,27 @@
 
         // Tải sẵn ID học sinh nếu đã từng nhập trước đó
         window.onload = function () {
-            try {
-                const savedId = localStorage.getItem('vivid_student_id');
-                if (savedId) {
-                    document.getElementById('welcome-student-id').value = savedId.toUpperCase();
-                }
-            } catch (e) {}
-        };
+    // 1. Tự điền lại ID học sinh đã lưu trước đó
+    try {
+        const savedId = localStorage.getItem('vivid_student_id');
+        if (savedId) {
+            document.getElementById('welcome-student-id').value = savedId.toUpperCase();
+        }
+    } catch (e) {}
+
+    // 2. Kiểm tra xem đang mở từ App đã tải về máy hay mở trên trình duyệt Web
+    const isStandaloneApp = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+    if (isStandaloneApp) {
+        // Ẩn cụm 2 nút "Tải App" và "Chơi Trên Web" cho màn hình thoáng sạch
+        const btnBox = document.getElementById('action-buttons-box');
+        if (btnBox) btnBox.classList.add('hidden');
+
+        // Hiện dòng nhắc nhỏ chạm vào cúc áo (nếu bạn có thêm ở bước 4.1)
+        const tapHint = document.getElementById('app-tap-hint');
+        if (tapHint) tapHint.classList.remove('hidden');
+    }
+};
 
         // Lưu ID học sinh vào bộ nhớ dùng chung
         function persistStudentId() {
