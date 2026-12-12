@@ -3,16 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vivid Learning (3 Tabs) - Hệ Sinh Thái Học Tiếng Anh May Đo 1-1</title>
-    <!-- Khai báo PWA cho Android & Chrome -->
-<link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#5c1626">
+    <title>Vivid Learning - Hệ Sinh Thái Học Tiếng Anh May Đo 1-1</title>
 
-<!-- Khai báo PWA cho iPhone / iPad (Safari) -->
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Vivid Learning">
-<link rel="apple-touch-icon" href="./icon.png">
+    <!-- Khai báo PWA cho Android & Chrome -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#5c1626">
+
+    <!-- Khai báo PWA cho iPhone / iPad (Safari) -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Vivid Learning">
+    <link rel="apple-touch-icon" href="./icon.png">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -65,7 +66,7 @@
             background-image:
                 repeating-linear-gradient(45deg, rgba(244, 232, 92, 0.06) 0px, rgba(244, 232, 92, 0.06) 1px, transparent 1px, transparent 4px),
                 repeating-linear-gradient(-45deg, rgba(16, 38, 14, 0.35) 0px, rgba(16, 38, 14, 0.35) 1px, transparent 1px, transparent 4px),
-                radial-gradient(circle at 50% 0%, rgba(249, 115, 22, 0.24), rgba(18, 43, 16, 0.5));
+                radial-gradient(circle at 50% 0%, rgba(249, 115, 22, 0.22), rgba(18, 43, 16, 0.5));
         }
 
         .nav-citrus {
@@ -83,13 +84,13 @@
             background-image:
                 repeating-linear-gradient(
                     90deg,
-                    rgba(255, 255, 255, 0.16) 0px,
-                    rgba(255, 255, 255, 0.16) 6px,
+                    rgba(255, 255, 255, 0.14) 0px,
+                    rgba(255, 255, 255, 0.14) 6px,
                     transparent 6px,
                     transparent 18px
                 ),
                 repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.04) 0px, rgba(255, 255, 255, 0.04) 1px, transparent 1px, transparent 3px),
-                radial-gradient(circle at 50% 0%, rgba(96, 165, 250, 0.22), rgba(15, 35, 66, 0.45));
+                radial-gradient(circle at 50% 0%, rgba(96, 165, 250, 0.2), rgba(15, 35, 66, 0.45));
         }
 
         .nav-stripes {
@@ -97,6 +98,24 @@
             background-image:
                 repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.04) 0px, rgba(255, 255, 255, 0.04) 1px, transparent 1px, transparent 3px),
                 repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.25) 0px, rgba(0, 0, 0, 0.25) 1px, transparent 1px, transparent 3px);
+        }
+
+        /* =========================================================
+           THEME 4: TÍM, HỒNG & ĐEN (READING)
+           ========================================================= */
+        .theme-plum {
+            background-color: #36154f;
+            background-image:
+                repeating-linear-gradient(45deg, rgba(244, 114, 182, 0.06) 0px, rgba(244, 114, 182, 0.06) 1px, transparent 1px, transparent 3px),
+                repeating-linear-gradient(-45deg, rgba(10, 5, 16, 0.35) 0px, rgba(10, 5, 16, 0.35) 1px, transparent 1px, transparent 3px),
+                radial-gradient(circle at 50% 0%, rgba(236, 72, 153, 0.18), rgba(15, 7, 24, 0.48));
+        }
+
+        .nav-plum {
+            background-color: #160e1f;
+            background-image:
+                repeating-linear-gradient(45deg, rgba(244, 114, 182, 0.04) 0px, rgba(244, 114, 182, 0.04) 1px, transparent 1px, transparent 3px),
+                repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.3) 0px, rgba(0, 0, 0, 0.3) 1px, transparent 1px, transparent 3px);
         }
 
         /* =========================================================
@@ -122,6 +141,10 @@
             border: 2px dashed #ffffff;
         }
 
+        .stitched-border-pink {
+            border: 2px dashed #f472b6;
+        }
+
         /* Đường thêu chữ thập X */
         .cross-stitch-row {
             font-size: 9px;
@@ -133,46 +156,257 @@
             opacity: 0.85;
         }
 
-        /* Thước dây thợ may (Measuring Tape XP Bar) */
-        .measuring-tape {
-            background: linear-gradient(180deg, #f8e16c 0%, #e6c229 100%);
-            border: 1.5px solid #9c7c16;
-            box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.7), 0 2px 4px rgba(0, 0, 0, 0.15);
+        /* =========================================================
+           STYLE BÁO CÁO & 10 DANH HIỆU SƯU TẦM (ĐỒNG BỘ TỪ GAME)
+           ========================================================= */
+        .student-progress-card {
+            margin: 0;
+            padding: 16px;
+            border: 2px dashed #7a1c31;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #fdfbf7 0%, #f9f1e7 100%);
+            text-align: left;
+        }
+        .student-progress-card[hidden] { display: none; }
+        .progress-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+        .progress-level {
+            color: #7a1c31;
+            font-size: 1.15rem;
+            font-weight: 800;
+        }
+        .progress-xp {
+            color: #4a2818;
+            font-size: 0.95rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .progress-bar {
+            height: 11px;
+            margin: 10px 0 9px;
+            overflow: hidden;
+            border-radius: 999px;
+            background: #eadcd0;
+            border: 1px solid #d6c3b3;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            width: 0;
+            border-radius: inherit;
+            background: linear-gradient(90deg, #8f243c, #d97706);
+            transition: width 0.45s ease;
+        }
+        .progress-card-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 14px;
+            color: #5c4033;
+            font-size: 0.84rem;
+            font-weight: 600;
+        }
+
+        /* Khu vực 10 Huy Hiệu Sưu Tầm */
+        .medal-xp-section {
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1.5px dashed #d6c3b3;
+        }
+        .medal-section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+            color: #4a2818;
+            font-size: 12.5px;
+            font-weight: 700;
+        }
+        .medal-section-header small {
+            color: #8c6d5a;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .medal-list {
+            --medal-size: 38px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            width: 100%;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            overflow: visible;
+            padding: 2px 2px 6px;
+        }
+        .medal-item {
             position: relative;
-        }
-
-        .tape-ticks {
-            background-image: repeating-linear-gradient(
-                90deg,
-                #5c4708 0px,
-                #5c4708 1.5px,
-                transparent 1.5px,
-                transparent 8px
-            );
-        }
-
-        /* Cúc áo 4 lỗ (4-Hole Sewing Button) */
-        .sewing-button {
+            flex: 0 0 var(--medal-size);
+            width: var(--medal-size);
+            height: var(--medal-size);
             border-radius: 9999px;
+            cursor: pointer;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .medal-item:hover, .medal-item:focus-visible {
+            transform: translateY(-2px) scale(1.06);
+            z-index: 25;
+            outline: none;
+        }
+        .medal-rim {
+            width: 100%;
+            height: 100%;
+            border-radius: 9999px;
+            padding: 3px;
+            box-sizing: border-box;
+            box-shadow: 0 3px 7px rgba(15, 23, 42, 0.2), inset 0 1.5px 2px rgba(255, 255, 255, 0.78), inset 0 -2px 3px rgba(0, 0, 0, 0.45);
+            transition: filter 0.25s ease, box-shadow 0.25s ease;
+        }
+        .medal-item:not(.is-locked):hover .medal-rim {
+            box-shadow: 0 6px 14px rgba(122, 28, 49, 0.32), inset 0 1.5px 2px rgba(255, 255, 255, 0.92), inset 0 -2px 3px rgba(0, 0, 0, 0.45);
+        }
+        .medal-face {
             position: relative;
-            box-shadow:
-                0 4px 6px rgba(0, 0, 0, 0.25),
-                inset 0 2px 3px rgba(255, 255, 255, 0.55),
-                inset 0 -2px 4px rgba(0, 0, 0, 0.3);
-            transition: transform 0.18s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            border-radius: 9999px;
+            box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.36), inset 0 -1px 2px rgba(255, 255, 255, 0.42);
         }
-
-        .sewing-button:hover {
-            transform: scale(1.07) rotate(6deg);
-        }
-
-        .sewing-button::after {
+        .medal-face::after {
             content: '';
             position: absolute;
-            inset: 5px;
+            inset: 2.5px;
+            border: 1px dashed rgba(255, 255, 255, 0.5);
             border-radius: 9999px;
-            border: 1.5px solid rgba(0, 0, 0, 0.18);
-            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
+            pointer-events: none;
+        }
+        .medal-face svg {
+            position: relative;
+            z-index: 2;
+            width: 58%;
+            height: 58%;
+            filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.32));
+        }
+
+        /* 10 Hạng Huy Hiệu Từ Đồng Đến Kim Cương */
+        .tier-bronze .medal-rim { background: linear-gradient(135deg, #f8dec6, #cd7f32 50%, #6e350c); }
+        .tier-bronze .medal-face { background: radial-gradient(circle at 35% 30%, #e7b07e, #b46522 65%, #663009); }
+        .tier-silver .medal-rim { background: linear-gradient(135deg, #fff, #cbd5e1 50%, #475569); }
+        .tier-silver .medal-face { background: radial-gradient(circle at 35% 30%, #f1f5f9, #94a3b8 65%, #334155); }
+        .tier-gold .medal-rim { background: linear-gradient(135deg, #fef9c3, #eab308 50%, #713f12); }
+        .tier-gold .medal-face { background: radial-gradient(circle at 35% 30%, #fde047, #ca8a04 65%, #713f12); }
+        .tier-ruby .medal-rim { background: linear-gradient(135deg, #ffe4e6, #f43f5e 50%, #881337); }
+        .tier-ruby .medal-face { background: radial-gradient(circle at 35% 30%, #fda4af, #e11d48 65%, #4c0519); }
+        .tier-emerald .medal-rim { background: linear-gradient(135deg, #d1fae5, #10b981 50%, #064e3b); }
+        .tier-emerald .medal-face { background: radial-gradient(circle at 35% 30%, #6ee7b7, #059669 65%, #022c22); }
+        .tier-sapphire .medal-rim { background: linear-gradient(135deg, #e0f2fe, #0284c7 50%, #1e3a8a); }
+        .tier-sapphire .medal-face { background: radial-gradient(circle at 35% 30%, #7dd3fc, #0369a1 65%, #172554); }
+        .tier-amethyst .medal-rim { background: linear-gradient(135deg, #f3e8ff, #a855f7 50%, #581c87); }
+        .tier-amethyst .medal-face { background: radial-gradient(circle at 35% 30%, #e9d5ff, #7e22ce 65%, #3b0764); }
+        .tier-platinum .medal-rim { background: linear-gradient(135deg, #fff, #e0f2fe 45%, #64748b); }
+        .tier-platinum .medal-face { background: radial-gradient(circle at 35% 30%, #fff, #cbd5e1 62%, #475569); }
+        .tier-rosegold .medal-rim { background: linear-gradient(135deg, #fff1f2, #fb7185 45%, #f59e0b 78%, #881337); }
+        .tier-rosegold .medal-face { background: radial-gradient(circle at 35% 30%, #ffe4e6, #f43f5e 52%, #b45309 85%, #4c0519); }
+        .tier-diamond .medal-rim { background: linear-gradient(135deg, #fff, #bae6fd 30%, #e879f9 62%, #fde047 85%, #1e293b); }
+        .tier-diamond .medal-face { background: radial-gradient(circle at 35% 28%, #312e81, #1e1b4b 55%, #090d16); }
+
+        .medal-item.is-locked .medal-rim {
+            filter: grayscale(1) opacity(0.45);
+            box-shadow: none;
+        }
+        .medal-lock {
+            position: absolute;
+            right: -2px;
+            bottom: -2px;
+            z-index: 4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 15px;
+            height: 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9999px;
+            background: #fff;
+            color: #475569;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.16);
+            pointer-events: none;
+        }
+        .medal-item:not(.is-locked) .medal-lock { display: none; }
+
+        .medal-tooltip {
+            position: absolute;
+            bottom: calc(100% + 9px);
+            left: 50%;
+            z-index: 40;
+            width: max-content;
+            max-width: 220px;
+            padding: 8px 11px;
+            transform: translateX(-50%) translateY(4px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 11px;
+            background: #2d1b14;
+            color: #fdfbf7;
+            box-shadow: 0 12px 24px -6px rgba(15, 23, 42, 0.42);
+            font-size: 11px;
+            line-height: 1.38;
+            text-align: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.16s ease, transform 0.16s ease;
+            pointer-events: none;
+        }
+        .medal-item:hover .medal-tooltip, .medal-item:focus-visible .medal-tooltip {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+            visibility: visible;
+        }
+        .medal-tier-tag {
+            display: inline-block;
+            margin-bottom: 3px;
+            padding: 1px 6px;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.12);
+            color: #fde68a;
+            font-size: 9.5px;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+        .medal-title-text { color: #fff; font-weight: 700; }
+        .medal-cond-text { margin-top: 2px; color: #e7dec8; font-size: 10px; }
+
+        .medal-detail {
+            margin-top: 10px;
+            padding: 9px 11px;
+            border: 1px dashed #a68a6d;
+            border-radius: 11px;
+            background: #f5ede0;
+            color: #4a2818;
+            font-size: 12px;
+            font-weight: 600;
+            line-height: 1.45;
+        }
+        .medal-detail[hidden] { display: none; }
+
+        @media (max-width: 520px) {
+            .medal-list {
+                display: grid;
+                grid-template-columns: repeat(5, minmax(0, 1fr));
+                justify-items: center;
+                gap: 10px 6px;
+            }
+            .medal-tooltip { display: none; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .medal-item:not(.is-locked) .medal-face::before { animation: none; }
         }
 
         /* Nút bấm nổi 3D may đo */
@@ -206,16 +440,14 @@
             box-shadow: 0 1px 0 #0b192e;
         }
 
-        /* Thanh cuộn tinh gọn bên trong khung app */
-        .app-scroll::-webkit-scrollbar {
-            width: 5px;
+        .btn-plum {
+            background: linear-gradient(180deg, #8629b5 0%, #5b1882 100%);
+            box-shadow: 0 4px 0 #260938, 0 6px 12px rgba(0, 0, 0, 0.32);
+            transition: all 0.15s ease;
         }
-        .app-scroll::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        .app-scroll::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.25);
-            border-radius: 9999px;
+        .btn-plum:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #260938;
         }
 
         @keyframes pulse-ring {
@@ -238,16 +470,13 @@
     <!-- ĐƯỜNG THÊU CHỮ THẬP TRÊN CÙNG TRÀN VIỀN -->
     <div id="top-cross-stitch" class="cross-stitch-row w-full text-center text-[#f3d59b] pt-2.5 pb-1">✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕</div>
 
-    <!-- HEADER CHUNG: NHÃN VẢI THƯƠNG HIỆU & ID HỌC SINH DÙNG CHUNG -->
+    <!-- HEADER CHUNG: NÚT QUAY VỀ CỬA XƯỞNG & ID HỌC SINH DÙNG CHUNG -->
     <header class="w-full max-w-lg mx-auto px-4 py-2.5 flex items-center justify-between">
-        <div class="linen-patch px-4 py-2 rounded-xl border border-[#d6cbb8] flex items-center gap-2">
-            <a href="./index.html" class="border-dashed border-[#8c7a65] flex items-center gap-1.5 cursor-pointer hover:brightness-95 active:scale-95 transition" title="Quay về Cửa Xưởng">
-    <i class="fa-solid fa-chevron-left text-[10px] text-[#8c7a65]"></i>
-    <i id="logo-icon" class="fa-solid fa-scissors text-[#7a1c31] text-sm"></i>
-    <span class="font-bold text-xs tracking-wider text-[#2d1b14] uppercase">Vy's Atelier</span>
-</a>
-
-        </div>
+        <a href="./index.html" class="linen-patch px-3.5 py-2 rounded-xl border border-[#d6cbb8] flex items-center gap-2 hover:brightness-95 active:scale-95 transition cursor-pointer" title="Quay về Cửa Xưởng">
+            <i class="fa-solid fa-chevron-left text-[10px] text-[#8c7a65]"></i>
+            <i id="logo-icon" class="fa-solid fa-scissors text-[#7a1c31] text-sm"></i>
+            <span class="font-bold text-xs tracking-wider text-[#2d1b14] uppercase">Vivid Learning</span>
+        </a>
 
         <!-- Nút chạm đổi ID học sinh (Lưu localStorage dùng chung toàn App) -->
         <button onclick="openIdModal()" class="linen-patch px-3.5 py-2 rounded-xl border border-dashed border-[#8c7a65] flex items-center gap-1.5 cursor-pointer hover:brightness-95 active:scale-95 transition" title="Chạm để đổi ID học sinh">
@@ -278,122 +507,42 @@
                     <p class="text-xs text-[#f3d59b] font-bold tracking-wider mt-0.5">✦ SỔ MAY ĐO TIẾN ĐỘ CÁ NHÂN 1-1 ✦</p>
                 </div>
 
-                <!-- Thẻ Cấp Độ & Thước Dây XP -->
-                <div class="linen-patch rounded-3xl p-4 border-2 border-[#4a2818]">
-                    <div class="border-2 border-dashed border-[#7a1c31] rounded-2xl p-3.5 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-2 bg-[#7a1c31] text-[#fdfbf7] px-3 py-1 rounded-xl border border-dashed border-[#f3d59b] shadow-sm">
-                                <i class="fa-solid fa-star text-[#facc15] text-xs"></i>
-                                <span id="dash-level" class="text-xs font-bold uppercase tracking-wide">Cấp 4</span>
-                            </div>
-                            <span id="dash-xp-text" class="font-mono-code text-sm font-bold text-[#5c1626]">1400 XP</span>
-                        </div>
-
-                        <!-- Thanh tiến độ hình Thước Dây Thợ May -->
-                        <div class="space-y-1.5">
-                            <div class="measuring-tape h-7 rounded-lg overflow-hidden relative flex items-center px-2">
-                                <div class="tape-ticks absolute inset-x-0 bottom-0 h-2.5 opacity-60"></div>
-                                <!-- Phần chỉ đỏ đô đã dệt được -->
-                                <div id="dash-xp-bar" class="h-full bg-[#7a1c31]/30 border-r-2 border-[#7a1c31] transition-all duration-500" style="width: 75%;"></div>
-                                <!-- Ghim băng đánh dấu vị trí hiện tại -->
-                                <div id="dash-xp-pin" class="absolute top-0.5 -translate-x-1/2 text-[#7a1c31] drop-shadow transition-all duration-500" style="left: 75%;">
-                                    <i class="fa-solid fa-thumbtack text-sm"></i>
-                                </div>
-                                <div class="relative z-10 w-full flex justify-between text-[10px] font-mono-code font-bold text-[#4a3504] px-1">
-                                    <span>0</span>
-                                    <span>50</span>
-                                    <span>100</span>
-                                    <span>150</span>
-                                    <span>200</span>
-                                </div>
-                            </div>
-                            <p id="dash-xp-remaining" class="text-[11px] text-right font-bold text-[#6e3c23]">
-                                Còn 200 XP nữa tới Cấp 5
-                            </p>
-                        </div>
-
-                        <!-- Lưới 4 chỉ số may đo (Streak, Lượt học, Từ mới, Đã ôn) -->
-                        <div class="grid grid-cols-2 gap-2.5 pt-1">
-                            <div class="bg-[#f7f1e6] rounded-xl p-2.5 border border-dashed border-[#a68a6d] flex items-center gap-2.5">
-                                <div class="w-8 h-8 rounded-lg bg-[#7a1c31] text-[#f3d59b] flex items-center justify-center shrink-0">
-                                    <i class="fa-solid fa-fire text-sm"></i>
-                                </div>
-                                <div>
-                                    <div class="text-xs font-bold text-[#2d1b14]">1 ngày</div>
-                                    <div class="text-[10px] font-semibold text-[#6e3c23]">Chuỗi liên tiếp</div>
-                                </div>
-                            </div>
-
-                            <div class="bg-[#f7f1e6] rounded-xl p-2.5 border border-dashed border-[#a68a6d] flex items-center gap-2.5">
-                                <div class="w-8 h-8 rounded-lg bg-[#4a2818] text-[#f3d59b] flex items-center justify-center shrink-0">
-                                    <i class="fa-solid fa-layer-group text-sm"></i>
-                                </div>
-                                <div>
-                                    <div id="dash-sessions" class="text-xs font-bold text-[#2d1b14]">14 lượt</div>
-                                    <div class="text-[10px] font-semibold text-[#6e3c23]">Buổi tự luyện</div>
-                                </div>
-                            </div>
-
-                            <div class="bg-[#f7f1e6] rounded-xl p-2.5 border border-dashed border-[#a68a6d] flex items-center gap-2.5">
-                                <div class="w-8 h-8 rounded-lg bg-[#8f243c] text-[#fdfbf7] flex items-center justify-center shrink-0">
-                                    <i class="fa-solid fa-seedling text-sm"></i>
-                                </div>
-                                <div>
-                                    <div id="dash-new-words" class="text-xs font-bold text-[#2d1b14]">83 từ mới</div>
-                                    <div class="text-[10px] font-semibold text-[#6e3c23]">Đã dệt vào kho</div>
-                                </div>
-                            </div>
-
-                            <div class="bg-[#f7f1e6] rounded-xl p-2.5 border border-dashed border-[#a68a6d] flex items-center gap-2.5">
-                                <div class="w-8 h-8 rounded-lg bg-[#6e3c23] text-[#fdfbf7] flex items-center justify-center shrink-0">
-                                    <i class="fa-solid fa-rotate text-sm"></i>
-                                </div>
-                                <div>
-                                    <div id="dash-reviewed-words" class="text-xs font-bold text-[#2d1b14]">132 lượt</div>
-                                    <div class="text-[10px] font-semibold text-[#6e3c23]">Từ vựng đã ôn</div>
-                                </div>
-                            </div>
-                        </div>
+                <!-- KHUNG VẢI LANH CHỨA BÁO CÁO & 10 DANH HIỆU SƯU TẦM ĐỒNG BỘ TỪ GOOGLE SHEETS -->
+                <div class="linen-patch rounded-3xl p-3.5 border-2 border-[#4a2818]">
+                    <div class="flex items-center justify-between px-1 pb-2">
+                        <span id="progress-sync-status" class="text-[11px] font-bold text-[#6e3c23]">
+                            <i class="fa-solid fa-cloud-arrow-down mr-1 text-[#7a1c31]"></i>Đang tải dữ liệu học tập...
+                        </span>
+                        <button onclick="loadStudentProgress(appState.studentId, true)" class="text-[11px] font-bold text-[#7a1c31] hover:underline flex items-center gap-1 cursor-pointer" title="Làm mới dữ liệu từ Google Sheets">
+                            <i class="fa-solid fa-rotate-right"></i> Cập nhật
+                        </button>
                     </div>
-                </div>
 
-                <!-- Hộp Cúc Áo Thành Tựu Sưu Tầm -->
-                <div class="linen-patch rounded-3xl p-4 border-2 border-[#4a2818]">
-                    <div class="border-2 border-dashed border-[#6e3c23] rounded-2xl p-3.5 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-[#5c1626] flex items-center gap-1.5">
-                                <i class="fa-solid fa-medal text-[#b45309]"></i> Danh hiệu sưu tầm (2/5)
-                            </span>
-                            <span class="text-[10px] font-semibold text-[#6e3c23]">Chạm cúc áo để xem</span>
+                    <section id="student-progress-card" class="student-progress-card" aria-live="polite">
+                        <div class="progress-card-top">
+                            <span class="progress-level">⭐ Cấp 1</span>
+                            <span class="progress-xp">0 XP</span>
                         </div>
-
-                        <!-- Hàng Cúc Áo 4 Lỗ -->
-                        <div class="flex items-center justify-between gap-2 py-1">
-                            <button onclick="selectBadge('Mũi Chỉ Khởi Đầu — Hoàn thành bài luyện nói đầu tiên trên app.')" class="sewing-button w-11 h-11 bg-gradient-to-br from-[#b45309] to-[#78350f] flex items-center justify-center cursor-pointer" title="Mũi Chỉ Khởi Đầu">
-                                <i class="fa-solid fa-feather-pointed text-[#fef3c7] text-sm"></i>
-                            </button>
-
-                            <button onclick="selectBadge('Người Dệt Ngôn Từ — Cấp 3 • Đạt mốc 50 từ vựng đã học & ôn tập.')" class="sewing-button w-11 h-11 bg-gradient-to-br from-[#9f1239] to-[#5c1626] ring-2 ring-[#f3d59b] flex items-center justify-center cursor-pointer" title="Người Dệt Ngôn Từ">
-                                <i class="fa-solid fa-wand-magic-sparkles text-[#fde68a] text-sm"></i>
-                            </button>
-
-                            <button onclick="selectBadge('Thợ May Bền Bỉ (Chưa mở khóa) — Duy trì chuỗi luyện tập 7 ngày liên tiếp.')" class="sewing-button w-11 h-11 bg-[#d6cfc4] opacity-65 flex items-center justify-center cursor-pointer" title="Chưa mở khóa">
-                                <i class="fa-solid fa-lock text-[#57534e] text-xs"></i>
-                            </button>
-
-                            <button onclick="selectBadge('Đôi Tai Nhạy Bén (Chưa mở khóa) — Hoàn thành 10 bài luyện nghe Shadowing.')" class="sewing-button w-11 h-11 bg-[#d6cfc4] opacity-65 flex items-center justify-center cursor-pointer" title="Chưa mở khóa">
-                                <i class="fa-solid fa-lock text-[#57534e] text-xs"></i>
-                            </button>
-
-                            <button onclick="selectBadge('Nghệ Nhân May Đo (Chưa mở khóa) — Đạt Cấp độ 10 và sở hữu 300 từ vựng.')" class="sewing-button w-11 h-11 bg-[#d6cfc4] opacity-65 flex items-center justify-center cursor-pointer" title="Chưa mở khóa">
-                                <i class="fa-solid fa-lock text-[#57534e] text-xs"></i>
-                            </button>
+                        <div class="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                            <div class="progress-bar-fill" style="width:0%"></div>
                         </div>
-
-                        <div id="badge-description" class="bg-[#f5ede0] rounded-xl px-3 py-2 border border-dashed border-[#a68a6d] text-[11px] font-semibold text-[#4a2818]">
-                            Người Dệt Ngôn Từ — Cấp 3 • Đạt mốc 50 từ vựng đã học & ôn tập.
+                        <div class="progress-card-meta">
+                            <span>Còn 100 XP tới cấp 2</span>
+                            <span>🔥 0 ngày liên tiếp</span>
+                            <span>📚 0 lượt học</span>
+                            <span>🆕 0 từ mới</span>
+                            <span>🔁 0 lượt từ đã ôn</span>
+                            <span>🎯 Kỷ lục: hôm nay 0% · hôm qua 0%</span>
                         </div>
-                    </div>
+                        <section class="medal-xp-section">
+                            <div class="medal-section-header">
+                                <span id="student-medal-count">🏅 Danh hiệu sưu tầm (0/10)</span>
+                                <small>Chạm huy hiệu để xem điều kiện</small>
+                            </div>
+                            <div id="student-medals" class="medal-list layout-one-row" aria-label="Danh hiệu học tập"></div>
+                            <div id="student-medal-detail" class="medal-detail" role="status" aria-live="polite" hidden></div>
+                        </section>
+                    </section>
                 </div>
 
                 <!-- Lời nhắn từ Giáo viên 1-1 dành cho Phụ huynh & Học sinh -->
@@ -540,28 +689,207 @@
                 </div>
             </section>
 
+            <!-- ========================================================== -->
+            <!-- TAB 4: READING (TÍM, HỒNG & ĐEN CHỦ ĐẠO)                   -->
+            <!-- ========================================================== -->
+            <section id="tab-reading" class="hidden space-y-4">
+                <div class="text-center py-1">
+                    <h1 class="font-embroidered text-3xl text-[#fdfbf7]">Reading</h1>
+                    <p class="text-xs text-[#f9a8d4] font-bold tracking-wider mt-0.5">✦ DỆT NGHĨA TỪ VỰNG QUA TRANG SÁCH ✦</p>
+                </div>
+
+                <!-- Khung đọc hiểu may đo tông Tím - Hồng - Đen -->
+                <div class="linen-patch rounded-3xl p-4 border-2 border-[#160e1f]">
+                    <div class="border-2 border-dashed border-[#6b21a8] rounded-2xl p-4 space-y-3.5">
+
+                        <div class="flex items-center justify-between border-b border-dashed border-[#d8b4fe] pb-2">
+                            <span class="bg-[#160e1f] text-[#f9a8d4] text-xs font-bold px-3 py-1 rounded-full border border-dashed border-[#f472b6]">
+                                <i class="fa-solid fa-book-open mr-1"></i> Truyện ngắn 1-1
+                            </span>
+                            <span class="text-xs font-bold text-[#581c87] bg-[#fce7f3] border border-[#f472b6] px-2.5 py-0.5 rounded-full">
+                                Cấp độ: A2-B1
+                            </span>
+                        </div>
+
+                        <!-- Đoạn văn mẫu trong khung nhung đen viền chỉ hồng -->
+                        <div class="bg-[#1b1224] text-[#fdfbf7] rounded-2xl p-4 border border-dashed border-[#f472b6] shadow-inner space-y-2.5">
+                            <p class="text-[11px] text-[#f9a8d4] font-semibold">
+                                <i class="fa-solid fa-hand-pointer mr-1"></i>Chạm vào từ in hồng để gỡ chỉ xem nghĩa:
+                            </p>
+                            <p class="text-sm leading-relaxed font-medium">
+                                "A truly
+                                <button onclick="inspectWord('bespoke /bɪˈspəʊk/', 'May đo riêng, thiết kế cá nhân hóa theo yêu cầu')" class="px-1.5 py-0.5 mx-0.5 rounded bg-[#be185d] text-white font-bold border-b-2 border-[#f9a8d4] hover:brightness-110 cursor-pointer">bespoke</button>
+                                lesson is woven with
+                                <button onclick="inspectWord('patience /ˈpeɪ.ʃəns/', 'Sự kiên nhẫn, bền bỉ từng bước một')" class="px-1.5 py-0.5 mx-0.5 rounded bg-[#7e22ce] text-[#fce7f3] font-bold border-b-2 border-[#f472b6] hover:brightness-110 cursor-pointer">patience</button>
+                                so every new phrase becomes a lasting
+                                <button onclick="inspectWord('habit /ˈhæb.ɪt/', 'Thói quen tự nhiên hình thành mỗi ngày')" class="px-1.5 py-0.5 mx-0.5 rounded bg-[#be185d] text-white font-bold border-b-2 border-[#f9a8d4] hover:brightness-110 cursor-pointer">habit</button>."
+                            </p>
+                        </div>
+
+                        <!-- Hộp giải nghĩa từ vựng màu hồng phấn & viền đen -->
+                        <div id="reading-vocab-box" class="bg-[#fdf2f8] rounded-xl p-3 border border-dashed border-[#160e1f] text-xs text-[#160e1f]">
+                            <span class="font-bold text-[#9d174d]"><i class="fa-solid fa-tag mr-1"></i>Thẻ từ vựng:</span>
+                            Chạm vào một từ nổi bật ở khung đen phía trên để xem phiên âm và nghĩa nhé!
+                        </div>
+
+                        <!-- Nút hoàn thành bài đọc -->
+                        <button onclick="completeShadowing()" class="bg-[#36649c] hover:bg-[#2a5282] text-white font-bold text-xs py-3 rounded-xl border border-dashed border-white shadow-md flex items-center justify-center gap-2 cursor-pointer transition active:scale-95">
+                            <i class="fa-solid fa-check-double"></i> Hoàn Thành (+30 XP)
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================== -->
+            <!-- TAB 4: WRITING - GAME VIẾT LẠI CÂU (TÍM, HỒNG & ĐEN)       -->
+            <!-- ========================================================== -->
+            <section id="tab-writing" class="hidden space-y-4">
+                <div class="text-center py-1">
+                    <h1 class="font-embroidered text-3xl text-[#fdfbf7]">Writing</h1>
+                    <p class="text-xs text-[#f9a8d4] font-bold tracking-wider mt-0.5">✦ DỆT CÂU TIẾNG ANH TỪ Ý TIẾNG VIỆT ✦</p>
+                </div>
+
+                <!-- Khung luyện viết câu may đo tông Tím - Hồng - Đen -->
+                <div class="linen-patch rounded-3xl p-4 border-2 border-[#160e1f]">
+                    <div class="border-2 border-dashed border-[#6b21a8] rounded-2xl p-4 space-y-3.5">
+
+                        <!-- Thanh trạng thái câu hỏi -->
+                        <div class="flex items-center justify-between border-b border-dashed border-[#d8b4fe] pb-2">
+                            <span class="bg-[#160e1f] text-[#f9a8d4] text-xs font-bold px-3 py-1 rounded-full border border-dashed border-[#f472b6]">
+                                <i class="fa-solid fa-pen-nib mr-1"></i> Viết lại câu 1-1
+                            </span>
+                            <span id="writing-counter" class="text-xs font-mono-code font-bold text-[#581c87] bg-[#fce7f3] border border-[#f472b6] px-2.5 py-0.5 rounded-full">
+                                Câu 1/6
+                            </span>
+                        </div>
+
+                        <!-- Khung đề bài tiếng Việt trên nền nhung đen -->
+                        <div class="bg-[#1b1224] text-[#fdfbf7] rounded-2xl p-4 border border-dashed border-[#f472b6] shadow-inner space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] text-[#f9a8d4] font-semibold">
+                                    <i class="fa-solid fa-language mr-1"></i>Viết lại sang tiếng Anh:
+                                </span>
+                                <button type="button" onclick="toggleWritingHint()" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#3b1d54] text-[#f9a8d4] border border-dashed border-[#f472b6] hover:brightness-110 cursor-pointer transition">
+                                    <i class="fa-solid fa-lightbulb mr-1 text-[#fde047]"></i>Gợi ý từ khóa
+                                </button>
+                            </div>
+
+                            <p id="writing-prompt-vi" class="text-base sm:text-lg leading-relaxed font-bold text-[#fdfbf7]">
+                                "Mình học tiếng Anh mỗi ngày để tự tin hơn."
+                            </p>
+
+                            <!-- Hộp gợi ý từ vựng (ẩn/hiện khi chạm) -->
+                            <div id="writing-hint-box" class="hidden pt-2 border-t border-dashed border-[#6b21a8] text-[11px] text-[#fbcfe8] font-mono-code">
+                                Gợi ý: study / learn (học) • every day (mỗi ngày) • more confident (tự tin hơn)
+                            </div>
+                        </div>
+
+                        <!-- Ô nhập câu trả lời tiếng Anh -->
+                        <div class="space-y-1.5">
+                            <label for="writing-input" class="block text-[11px] font-bold text-[#581c87] ml-1">
+                                Câu tiếng Anh của bạn (Nhấn Enter để kiểm tra):
+                            </label>
+                            <textarea id="writing-input" rows="2" placeholder="Gõ câu tiếng Anh tại đây..."
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-[#d8b4fe] focus:border-[#9d174d] text-sm font-bold text-[#160e1f] focus:outline-none transition resize-none"></textarea>
+                        </div>
+
+                        <!-- Hộp phản hồi & chấm điểm -->
+                        <div id="writing-feedback-box" class="hidden rounded-xl p-3 border border-dashed text-xs space-y-1.5"></div>
+
+                        <!-- Hai nút điều khiển: Kiểm tra & Câu tiếp theo -->
+                        <div class="grid grid-cols-5 gap-2.5 pt-0.5">
+                            <button id="btn-check-writing" type="button" onclick="checkWritingAnswer()" class="col-span-3 btn-plum text-white font-bold text-xs py-3 rounded-xl border border-dashed border-[#f9a8d4] flex items-center justify-center gap-2 cursor-pointer">
+                                <i class="fa-solid fa-check"></i> Kiểm Tra Câu
+                            </button>
+                            <button type="button" onclick="nextWritingQuestion()" class="col-span-2 bg-[#fce7f3] hover:bg-[#fbcfe8] text-[#581c87] font-bold text-xs py-3 rounded-xl border border-dashed border-[#6b21a8] flex items-center justify-center gap-1.5 cursor-pointer transition active:scale-95">
+                                Câu Tiếp <i class="fa-solid fa-forward-step"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
     </main>
 
-    <!-- THANH ĐIỀU HƯỚNG DƯỚI ĐÁY CỐ ĐỊNH TRÀN VIỀN (3 TÍNH NĂNG CỐT LÕI) -->
+    <!-- TEMPLATE 10 HUY HIỆU SƯU TẦM (ĐỒNG BỘ TỪ GAME SPEECH TO TEXT) -->
+    <template id="achievement-medals-template">
+        <div class="medal-item tier-bronze" tabindex="0">
+            <div class="medal-rim"><div class="medal-face"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z" stroke="#fff7ed"></path><line x1="16" y1="8" x2="2" y2="22" stroke="#fff7ed"></line><line x1="17.5" y1="15" x2="9" y2="15" stroke="#fff7ed"></line></svg></div></div>
+            <span class="medal-lock"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span>
+            <div class="medal-tooltip"><div class="medal-tier-tag">CẤP 1 • ĐỒNG</div><div class="medal-title-text">Bước Chân Đầu Tiên</div><div class="medal-cond-text">Cấp 1 • Hoàn thành lượt luyện tập đầu tiên</div></div>
+        </div>
+        <div class="medal-item tier-silver" tabindex="0">
+            <div class="medal-rim"><div class="medal-face"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z" stroke="#ffffff"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z" stroke="#ffffff"></path><line x1="2" y1="2" x2="9.5" y2="9.5" stroke="#ffffff"></line><circle cx="11" cy="11" r="1.8" stroke="#ffffff"></circle></svg></div></div>
+            <span class="medal-lock"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span>
+            <div class="medal-tooltip"><div class="medal-tier-tag">CẤP 3 • BẠC</div><div class="medal-title-text">Người Dệt Ngôn Từ</div><div class="medal-cond-text">Cấp 3 • Đạt 50 từ đã học/ôn</div></div>
+        </div>
+        <div class="medal-item tier-gold" tabindex="0">
+            <div class="medal-rim"><div class="medal-face"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5" stroke="#fffbeb"></polyline><line x1="13" y1="19" x2="19" y2="13" stroke="#fffbeb"></line><line x1="16" y1="16" x2="20" y2="20" stroke="#fffbeb"></line><line x1="19" y1="21" x2="21" y2="19" stroke="#fffbeb"></line></svg></div></div>
+            <span class="medal-lock"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span>
+            <div class="medal-tooltip"><div class="medal-tier-tag">CẤP 5 • VÀNG</div><div class="medal-title-text">Lưỡi Kiếm Sắc Bén</div><div class="medal-cond-text">Cấp 5 • Đạt độ chính xác 100% một bài</div></div>
+        </div>
+        <div class="medal-item tier-ruby is-locked" tabindex="0">
+            <div class="medal-rim"><div class="medal-face"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c.5 3.5-1.5 5.5-1.5 5.5S13 7 13.5 4.5C16.5 6.8 18 10 18 13.2A6 6 0 0 1 6 13.2c0-2.8 1.6-5.6 4-7.7-.2 2 .8 3.2 2 3.5-.3-2.3 0-7 0-7z" fill="#fff1f2" stroke="#fff1f2" stroke-width="1.4"></path></svg></div></div>
+            <span class="medal-lock"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span>
+            <div class="medal-tooltip"><div class="medal-tier-tag">CẤP 10 • HỒNG NGỌC</div><div class="medal-title-text">Ngọn Lửa Bền Bỉ</div><div class="medal-cond-text">Cấp 10 • Duy trì chuỗi 7 ngày liên tiếp</div></div>
+        </div>
+        <div class="medal-item tier-emerald is-locked" tabindex="0">
+            <div class="medal-rim"><div class="medal-face"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z" stroke="#ecfdf5"></path><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z" stroke="#ecfdf5"></path></svg></div></div>
+            <span class="medal-lock"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span>
+            <div class="medal-tooltip"><div class="medal-tier-tag">CẤP 20 • NGỌC LỤC BẢO</div><div class="medal-title-text">Kho Tàng Tri Thức</div><div class="medal-cond-text">Cấp 20 • Chạm mốc 500 từ đã học/ôn</div></div>
+        </div>
+        <div class="medal-item tier-sapphire is-locked" tabindex="0">
+            <div class="medal-rim"><div class="medal-face"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" stroke="#f0f9ff"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="#f0f9ff" stroke="#f0f9ff" stroke-width="1.4"></polygon></svg></div></div>
+            <span class="medal-lock"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span>
+            <div class="medal-tooltip"><div class="medal-tier-tag">CẤP 35 • LAM NGỌC</div><div class="medal-title-text">Bậc Thầy Phản Xạ</div><div class="medal-cond-text">Cấp 35 • Chạm mốc 1.000 từ đã học/ôn</div></div>
+        </div>
+        <div class="medal-item tier-amethyst is-locked" tabindex="0">
+            <div class="medal-rim"><div class="medal-face"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="#faf5ff" stroke="#faf5ff" stroke-width="1.5"></path><polygon points="17 4 17.6 5.8 19.5 6.4 17.6 7 17 8.8 16.4 7 14.5 6.4 16.4 5.8 17 4" fill="#faf5ff" stroke="none"></polygon></svg></div></div>
+            <span class="medal-lock"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span>
+            <div class="medal-tooltip"><div class="medal-tier-tag">CẤP 50 • THẠCH ANH TÍM</div><div class="medal-title-text">Hiền Triết Đa Ngôn</div><div class="medal-cond-text">Cấp 50 • Duy trì chuỗi 30 ngày liên tiếp</div></div>
+        </div>
+        <div class="medal-item tier-platinum is-locked" tabindex="0">
+            <div class="medal-rim"><div class="medal-face"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4c-4.5 1-7.5 4.5-8 8-.5-3.5-3.5-7-8-8 0 6 3 10.5 8 13 5-2.5 8-7 8-13z" stroke="#1e293b"></path><line x1="12" y1="11" x2="12" y2="20" stroke="#1e293b"></line></svg></div></div>
+            <span class="medal-lock"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span>
+            <div class="medal-tooltip"><div class="medal-tier-tag">CẤP 70 • BẠCH KIM</div><div class="medal-title-text">Linh Hồn Bất Khuất</div><div class="medal-cond-text">Cấp 70 • Chạm mốc 2.000 từ đã học/ôn</div></div>
+        </div>
+        <div class="medal-item tier-rosegold is-locked" tabindex="0">
+            <div class="medal-rim"><div class="medal-face"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" fill="#fffbeb" stroke="#fffbeb"></circle><line x1="12" y1="2" x2="12" y2="5" stroke="#fffbeb"></line><line x1="12" y1="19" x2="12" y2="22" stroke="#fffbeb"></line><line x1="4.93" y1="4.93" x2="7.05" y2="7.05" stroke="#fffbeb"></line><line x1="16.95" y1="16.95" x2="19.07" y2="19.07" stroke="#fffbeb"></line><line x1="2" y1="12" x2="5" y2="12" stroke="#fffbeb"></line><line x1="19" y1="12" x2="22" y2="12" stroke="#fffbeb"></line><line x1="4.93" y1="19.07" x2="7.05" y2="16.95" stroke="#fffbeb"></line><line x1="16.95" y1="7.05" x2="19.07" y2="4.93" stroke="#fffbeb"></line></svg></div></div>
+            <span class="medal-lock"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span>
+            <div class="medal-tooltip"><div class="medal-tier-tag">CẤP 85 • VÀNG HỒNG NHẬT NGUYỆT</div><div class="medal-title-text">Đại Sư Ngôn Ngữ</div><div class="medal-cond-text">Cấp 85 • Đạt 2.500 từ &amp; chuỗi 60 ngày</div></div>
+        </div>
+        <div class="medal-item tier-diamond is-locked" tabindex="0">
+            <div class="medal-rim"><div class="medal-face"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16.5l2-9.5 4.5 4.5L12 5l2.5 6.5L19 7l2 9.5H3z" fill="#fef9c3" stroke="#ffffff" stroke-width="1.5"></path><rect x="4" y="18.2" width="16" height="2" rx="1" fill="#bae6fd" stroke="none"></rect></svg></div></div>
+            <span class="medal-lock"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span>
+            <div class="medal-tooltip"><div class="medal-tier-tag">CẤP 99 • HẮC KIM &amp; KIM CƯƠNG</div><div class="medal-title-text">Huyền Thoại Cấp 99</div><div class="medal-cond-text">Cấp 99 • Chạm mốc 3.000 từ đã học/ôn</div></div>
+        </div>
+    </template>
+
+    <!-- THANH ĐIỀU HƯỚNG DƯỚI ĐÁY CỐ ĐỊNH TRÀN VIỀN (4 TÍNH NĂNG HỆ SINH THÁI) -->
     <div class="fixed bottom-0 inset-x-0 z-30 shadow-[0_-6px_20px_rgba(0,0,0,0.3)]">
         <!-- ĐƯỜNG THÊU CHỮ THẬP NGĂN CÁCH BOTTOM BAR -->
         <div id="bottom-stitch-bar" class="cross-stitch-row w-full text-center bg-[#4a2818] text-[#f3d59b] pt-1 transition-colors duration-300">✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕</div>
 
-        <nav id="bottom-nav" class="nav-burgundy w-full px-3 py-2.5 transition-all duration-300">
+        <nav id="bottom-nav" class="nav-burgundy w-full px-2 py-2.5 transition-all duration-300">
             <div class="max-w-lg mx-auto flex justify-around items-center">
-                <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-item flex flex-col items-center gap-1 px-5 py-1.5 rounded-2xl bg-[#6b1d2f] stitched-border-gold text-[#fdfbf7] transition cursor-pointer">
-                    <i class="fa-solid fa-clipboard-check text-base text-[#f3d59b]"></i>
-                    <span class="text-[11px] font-bold">Báo Cáo</span>
+                <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-item flex flex-col items-center gap-1 px-3 py-1.5 rounded-2xl bg-[#6b1d2f] stitched-border-gold text-[#fdfbf7] transition cursor-pointer">
+                    <i class="fa-solid fa-clipboard-check text-sm text-[#f3d59b]"></i>
+                    <span class="text-[10px] font-bold">Báo Cáo</span>
                 </button>
 
-                <button onclick="switchTab('speaking')" id="nav-speaking" class="nav-item flex flex-col items-center gap-1 px-5 py-1.5 rounded-2xl text-white/75 hover:text-white transition cursor-pointer">
-                    <i class="fa-solid fa-microphone-lines text-base"></i>
-                    <span class="text-[11px] font-bold">Luyện Nói</span>
+                <button onclick="switchTab('speaking')" id="nav-speaking" class="nav-item flex flex-col items-center gap-1 px-3 py-1.5 rounded-2xl text-white/75 hover:text-white transition cursor-pointer">
+                    <i class="fa-solid fa-microphone-lines text-sm"></i>
+                    <span class="text-[10px] font-bold">Luyện Nói</span>
                 </button>
 
-                <button onclick="switchTab('shadowing')" id="nav-shadowing" class="nav-item flex flex-col items-center gap-1 px-5 py-1.5 rounded-2xl text-white/75 hover:text-white transition cursor-pointer">
-                    <i class="fa-solid fa-headphones-simple text-base"></i>
-                    <span class="text-[11px] font-bold">Shadowing</span>
+                <button onclick="switchTab('shadowing')" id="nav-shadowing" class="nav-item flex flex-col items-center gap-1 px-3 py-1.5 rounded-2xl text-white/75 hover:text-white transition cursor-pointer">
+                    <i class="fa-solid fa-headphones-simple text-sm"></i>
+                    <span class="text-[10px] font-bold">Shadowing</span>
+                </button>
+
+                <button onclick="switchTab('writing')" id="nav-writing" class="nav-item flex flex-col items-center gap-1 px-3 py-1.5 rounded-2xl text-white/75 hover:text-white transition cursor-pointer">
+                    <i class="fa-solid fa-pen-nib text-sm"></i>
+                    <span class="text-[10px] font-bold">Writing</span>
                 </button>
             </div>
         </nav>
@@ -580,9 +908,9 @@
                     </button>
                 </div>
                 <p class="text-[11px] text-[#5c4d3c]">
-                    ID này sẽ tự động đồng bộ cho cả Báo Cáo, Luyện Nói và Shadowing.
+                    ID hợp lệ: <b>vy</b>, <b>minh</b>, <b>trinh</b>, <b>duong gia dat</b>. Dữ liệu sẽ tự động tải từ Google Sheets.
                 </p>
-                <input id="student-id-input" type="text" value="vy" placeholder="Ví dụ: vy, minh, an..." class="w-full px-3 py-2 rounded-xl bg-white border-2 border-[#a68a6d] font-mono-code text-sm font-bold text-[#2d1b14] uppercase focus:outline-none focus:border-[#7a1c31]">
+                <input id="student-id-input" type="text" value="vy" placeholder="Ví dụ: vy, minh, trinh..." class="w-full px-3 py-2 rounded-xl bg-white border-2 border-[#a68a6d] font-mono-code text-sm font-bold text-[#2d1b14] uppercase focus:outline-none focus:border-[#7a1c31]">
                 <div class="flex gap-2 pt-1">
                     <button onclick="closeIdModal()" class="flex-1 py-2 rounded-xl bg-[#e7dec8] text-[#4a2818] text-xs font-bold cursor-pointer">
                         Hủy
@@ -596,18 +924,33 @@
     </div>
 
     <script>
-        // Trạng thái dữ liệu dùng chung toàn hệ sinh thái 3 Tab
+        // ==========================================
+        // 1. CẤU HÌNH API GOOGLE SHEETS & DANH SÁCH ID
+        // ==========================================
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwWj2LaGytpJrAu1li5KWANikUwKz1h8E-UGpcb40xSs3_VGsfynBZK38IolZ6p5wExtg/exec";
+        const GUIDED_STUDENT_IDS = new Set(['trinh', 'duong gia dat', 'minh', 'vy']);
+
+        let progressLookupId = '';
+        let currentStudentProgress = {
+            level: 5,
+            totalXp: 1935,
+            streak: 0,
+            bestStreak: 7,
+            sessions: 23,
+            wordsLearned: 109,
+            wordsReviewed: 137,
+            todayBest: 0,
+            yesterdayBest: 0,
+            perfectRun: true
+        };
+
+        // Trạng thái dữ liệu dùng chung toàn hệ sinh thái
         const appState = {
             studentId: 'VY',
-            xp: 1400,
-            level: 4,
-            nextLevelXp: 1600,
-            baseLevelXp: 800,
-            sessions: 14,
-            newWords: 83,
-            reviewedWords: 132,
             speakingIndex: 0,
-            speedIndex: 0
+            speedIndex: 0,
+            writingIndex: 0,
+            writingSolved: false
         };
 
         const speakingSentences = [
@@ -658,10 +1001,174 @@
                 activeBtnClasses: ['bg-[#36649c]', 'stitched-border-white', 'text-[#fdfbf7]'],
                 iconColor: 'text-[#ffffff]',
                 headerAccent: '#162f52'
+            },
+            writing: {
+                shellClass: 'theme-plum',
+                navClass: 'nav-plum',
+                bottomBarBg: 'bg-[#160e1f]',
+                stitchTextColor: 'text-[#f472b6]',
+                activeBtnClasses: ['bg-[#6b21a8]', 'stitched-border-pink', 'text-[#fdfbf7]'],
+                iconColor: 'text-[#f9a8d4]',
+                headerAccent: '#7e22ce'
             }
         };
 
-        // Khởi tạo dữ liệu từ localStorage an toàn
+        function normalizeStudentId(value) {
+            return String(value || '').trim().toLowerCase().replace(/\s+/g, ' ');
+        }
+
+        // ==========================================
+        // 2. TẢI & HIỂN THỊ BÁO CÁO + 10 DANH HIỆU THẬT
+        // ==========================================
+        async function loadStudentProgress(rawId, forceRefresh = false) {
+            const studentId = normalizeStudentId(rawId);
+            const card = document.getElementById('student-progress-card');
+            const syncStatus = document.getElementById('progress-sync-status');
+
+            if (!GUIDED_STUDENT_IDS.has(studentId)) {
+                progressLookupId = '';
+                syncStatus.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1 text-[#b91c1c]"></i>ID "${rawId}" chưa có trong danh sách lớp 1-1`;
+                card.innerHTML = `<span style="color:#991b1b; font-weight:700; font-size:12.5px;">ID không hợp lệ. Hãy bấm vào ô ID góc trên bên phải và nhập ID được cấp (vy, minh, trinh, duong gia dat).</span>`;
+                return;
+            }
+
+            if (!forceRefresh && progressLookupId === studentId) return;
+            progressLookupId = studentId;
+
+            syncStatus.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1 text-[#7a1c31]"></i>Đang tải dữ liệu của ${studentId.toUpperCase()}...`;
+
+            try {
+                const url = new URL(WEB_APP_URL);
+                url.searchParams.set('action', 'getProgress');
+                url.searchParams.set('studentId', studentId);
+                const response = await fetch(url.toString());
+                const progress = await response.json();
+
+                if (progressLookupId !== studentId) return;
+                if (!progress.allowed) throw new Error('ID không hợp lệ');
+
+                currentStudentProgress = progress;
+                renderStudentProgress(card, progress);
+                syncStatus.innerHTML = `<i class="fa-solid fa-circle-check mr-1 text-[#15803d]"></i>Đã đồng bộ dữ liệu thật của ${studentId.toUpperCase()}`;
+            } catch (error) {
+                if (progressLookupId !== studentId) return;
+                // Hiển thị dữ liệu mẫu gần nhất nếu đang xem offline trong môi trường thử nghiệm
+                renderStudentProgress(card, currentStudentProgress);
+                syncStatus.innerHTML = `<i class="fa-solid fa-wifi mr-1 text-[#b45309]"></i>Chế độ xem ngoại tuyến (sẽ tự đồng bộ khi có mạng)`;
+            }
+        }
+
+        function renderStudentProgress(card, progress) {
+            const level = Number(progress.level) || 1;
+            const xp = Number(progress.totalXp) || 0;
+            const currentLevelXp = 100 * Math.pow(level - 1, 2);
+            const nextLevelXp = 100 * Math.pow(level, 2);
+            const percent = Math.max(0, Math.min(100, (xp - currentLevelXp) / Math.max(1, nextLevelXp - currentLevelXp) * 100));
+
+            card.innerHTML = `
+                <div class="progress-card-top">
+                    <span class="progress-level">⭐ Cấp ${level}</span>
+                    <span class="progress-xp">${xp} XP</span>
+                </div>
+                <div class="progress-bar" role="progressbar" aria-valuenow="${Math.round(percent)}" aria-valuemin="0" aria-valuemax="100">
+                    <div class="progress-bar-fill" style="width:${percent}%"></div>
+                </div>
+                <div class="progress-card-meta">
+                    <span>Còn ${Math.max(0, nextLevelXp - xp)} XP tới cấp ${level + 1}</span>
+                    <span>🔥 ${Number(progress.streak) || 0} ngày liên tiếp</span>
+                    <span>📚 ${Number(progress.sessions) || 0} lượt học</span>
+                    <span>🆕 ${Number(progress.wordsLearned) || 0} từ mới</span>
+                    <span>🔁 ${Number(progress.wordsReviewed) || 0} lượt từ đã ôn</span>
+                    <span>🎯 Kỷ lục: hôm nay ${Number(progress.todayBest) || 0}% · hôm qua ${Number(progress.yesterdayBest) || 0}%</span>
+                </div>
+                <section class="medal-xp-section">
+                    <div class="medal-section-header">
+                        <span id="student-medal-count"></span>
+                        <small>Chạm huy hiệu để xem điều kiện</small>
+                    </div>
+                    <div id="student-medals" class="medal-list layout-one-row" aria-label="Danh hiệu học tập"></div>
+                    <div id="student-medal-detail" class="medal-detail" role="status" aria-live="polite" hidden></div>
+                </section>`;
+
+            renderAchievementMedals(progress, 'student-medals', 'student-medal-count', 'student-medal-detail');
+        }
+
+        function getAchievementUnlockStates(progress) {
+            const level = Number(progress.level) || 1;
+            const words = Number(progress.wordsLearned) || 0;
+            const sessions = Number(progress.sessions) || 0;
+            const bestStreak = Number(progress.bestStreak) || Number(progress.streak) || 0;
+            const perfectRun = progress.perfectRun === true;
+            return [
+                sessions >= 1,
+                level >= 3 && words >= 50,
+                level >= 5 && perfectRun,
+                level >= 10 && bestStreak >= 7,
+                level >= 20 && words >= 500,
+                level >= 35 && words >= 1000,
+                level >= 50 && bestStreak >= 30,
+                level >= 70 && words >= 2000,
+                level >= 85 && words >= 2500 && bestStreak >= 60,
+                level >= 99 && words >= 3000
+            ];
+        }
+
+        function renderAchievementMedals(progress, listId, countId, detailId) {
+            const list = document.getElementById(listId);
+            const count = document.getElementById(countId);
+            const detail = document.getElementById(detailId);
+            const template = document.getElementById('achievement-medals-template');
+            if (!list || !count || !detail || !template) return;
+
+            list.replaceChildren();
+            detail.hidden = true;
+            detail.textContent = '';
+
+            const statuses = getAchievementUnlockStates(progress);
+            const medals = template.content.querySelectorAll('.medal-item');
+            let unlockedCount = 0;
+
+            medals.forEach((source, index) => {
+                const medal = source.cloneNode(true);
+                const unlocked = Boolean(statuses[index]);
+                if (unlocked) unlockedCount++;
+                medal.classList.toggle('is-locked', !unlocked);
+
+                const title = medal.querySelector('.medal-title-text')?.textContent || `Danh hiệu ${index + 1}`;
+                const condition = medal.querySelector('.medal-cond-text')?.textContent || '';
+                const stateText = unlocked ? 'Đã mở khóa' : 'Chưa mở khóa';
+
+                medal.setAttribute('aria-label', `${title}. ${condition}. ${stateText}.`);
+                medal.title = `${title} — ${condition} · ${stateText}`;
+                medal.setAttribute('role', 'button');
+                medal.setAttribute('aria-controls', detailId);
+                medal.setAttribute('aria-expanded', 'false');
+                medal.style.cursor = 'pointer';
+
+                medal.addEventListener('click', () => {
+                    const isOpen = medal.getAttribute('aria-expanded') === 'true';
+                    list.querySelectorAll('.medal-item').forEach(item => item.setAttribute('aria-expanded', 'false'));
+                    detail.hidden = isOpen;
+                    detail.textContent = isOpen ? '' : `${title} — ${condition} · ${stateText}.`;
+                    if (!isOpen) medal.setAttribute('aria-expanded', 'true');
+                });
+
+                medal.addEventListener('keydown', event => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        medal.click();
+                    }
+                });
+
+                list.appendChild(medal);
+            });
+
+            count.textContent = `🏅 Danh hiệu sưu tầm (${unlockedCount}/10)`;
+        }
+
+        // ==========================================
+        // 3. KHỞI TẠO & CHUYỂN ĐỔI CÁC TAB TRONG APP
+        // ==========================================
         window.onload = function () {
             try {
                 const savedId = localStorage.getItem('vivid_student_id');
@@ -670,12 +1177,13 @@
                     document.getElementById('display-student-id').textContent = appState.studentId;
                     document.getElementById('student-id-input').value = appState.studentId;
                 }
-            } catch (e) {
-                // Bỏ qua nếu trình duyệt chặn storage trong iframe
-            }
+            } catch (e) {}
+
+            // Tải ngay tiến độ & 10 huy hiệu thật từ Google Sheets
+            loadStudentProgress(appState.studentId);
+            initWritingGame();
         };
 
-        // Chuyển đổi giữa 3 Tab kèm đổi màu chất liệu vải
         function switchTab(tabName) {
             const shell = document.getElementById('app-shell');
             const bottomNav = document.getElementById('bottom-nav');
@@ -683,25 +1191,25 @@
             const bottomStitch = document.getElementById('bottom-stitch-bar');
             const theme = pageThemes[tabName];
 
-            shell.classList.remove('theme-burgundy', 'theme-citrus', 'theme-stripes');
+            shell.classList.remove('theme-burgundy', 'theme-citrus', 'theme-stripes', 'theme-plum');
             shell.classList.add(theme.shellClass);
 
-            bottomNav.classList.remove('nav-burgundy', 'nav-citrus', 'nav-stripes');
+            bottomNav.classList.remove('nav-burgundy', 'nav-citrus', 'nav-stripes', 'nav-plum');
             bottomNav.classList.add(theme.navClass);
 
-            topStitch.className = `cross-stitch-row text-center pt-2 pb-1 ${theme.stitchTextColor}`;
-            bottomStitch.className = `cross-stitch-row text-center pt-1 transition-colors duration-300 ${theme.bottomBarBg} ${theme.stitchTextColor}`;
+            topStitch.className = `cross-stitch-row w-full text-center pt-2.5 pb-1 ${theme.stitchTextColor}`;
+            bottomStitch.className = `cross-stitch-row w-full text-center pt-1 transition-colors duration-300 ${theme.bottomBarBg} ${theme.stitchTextColor}`;
 
             document.getElementById('logo-icon').style.color = theme.headerAccent;
             document.getElementById('id-dot').style.backgroundColor = theme.headerAccent;
             document.getElementById('display-student-id').style.color = theme.headerAccent;
 
-            ['dashboard', 'speaking', 'shadowing'].forEach(t => {
+            ['dashboard', 'speaking', 'shadowing', 'writing'].forEach(t => {
                 document.getElementById('tab-' + t).classList.add('hidden');
                 const navBtn = document.getElementById('nav-' + t);
-                navBtn.className = 'nav-item flex flex-col items-center gap-1 px-5 py-1.5 rounded-2xl text-white/75 hover:text-white transition cursor-pointer';
+                navBtn.className = 'nav-item flex flex-col items-center gap-1 px-3 py-1.5 rounded-2xl text-white/75 hover:text-white transition cursor-pointer';
                 const icon = navBtn.querySelector('i');
-                icon.classList.remove('text-[#f3d59b]', 'text-[#f4e85c]', 'text-[#ffffff]');
+                icon.classList.remove('text-[#f3d59b]', 'text-[#f4e85c]', 'text-[#ffffff]', 'text-[#f9a8d4]');
             });
 
             document.getElementById('tab-' + tabName).classList.remove('hidden');
@@ -711,7 +1219,6 @@
             activeBtn.querySelector('i').classList.add(theme.iconColor);
         }
 
-        // Hiển thị thông báo Ruy-băng ngắn gọn
         function showToast(msg) {
             const toast = document.getElementById('toast-banner');
             document.getElementById('toast-message').textContent = msg;
@@ -722,39 +1229,20 @@
             }, 2800);
         }
 
-        // Cập nhật đồng bộ XP & chỉ số lên trang Báo Cáo
+        // Cập nhật đồng bộ XP khi luyện tập trên các tab
         function addProgress(xpGain, newWordGain = 0, reviewedGain = 0, label = '') {
-            appState.xp += xpGain;
-            appState.sessions += 1;
-            appState.newWords += newWordGain;
-            appState.reviewedWords += reviewedGain;
+            currentStudentProgress.totalXp = (Number(currentStudentProgress.totalXp) || 0) + xpGain;
+            currentStudentProgress.sessions = (Number(currentStudentProgress.sessions) || 0) + 1;
+            currentStudentProgress.wordsLearned = (Number(currentStudentProgress.wordsLearned) || 0) + newWordGain;
+            currentStudentProgress.wordsReviewed = (Number(currentStudentProgress.wordsReviewed) || 0) + reviewedGain;
 
-            if (appState.xp >= appState.nextLevelXp) {
-                appState.level += 1;
-                appState.baseLevelXp = appState.nextLevelXp;
-                appState.nextLevelXp += 800;
+            const calculatedLevel = Math.floor(Math.sqrt(currentStudentProgress.totalXp / 100)) + 1;
+            if (calculatedLevel > (Number(currentStudentProgress.level) || 1)) {
+                currentStudentProgress.level = calculatedLevel;
             }
 
-            const progressInLevel = appState.xp - appState.baseLevelXp;
-            const totalNeeded = appState.nextLevelXp - appState.baseLevelXp;
-            const percent = Math.min(95, Math.max(10, Math.round((progressInLevel / totalNeeded) * 100)));
-            const remaining = appState.nextLevelXp - appState.xp;
-
-            document.getElementById('dash-level').textContent = `Cấp ${appState.level}`;
-            document.getElementById('dash-xp-text').textContent = `${appState.xp} XP`;
-            document.getElementById('dash-xp-bar').style.width = `${percent}%`;
-            document.getElementById('dash-xp-pin').style.left = `${percent}%`;
-            document.getElementById('dash-xp-remaining').textContent = `Còn ${remaining} XP nữa tới Cấp ${appState.level + 1}`;
-            document.getElementById('dash-sessions').textContent = `${appState.sessions} lượt`;
-            document.getElementById('dash-new-words').textContent = `${appState.newWords} từ mới`;
-            document.getElementById('dash-reviewed-words').textContent = `${appState.reviewedWords} lượt`;
-
+            renderStudentProgress(document.getElementById('student-progress-card'), currentStudentProgress);
             showToast(label || `+${xpGain} XP đã đồng bộ về Báo Cáo!`);
-        }
-
-        // Tương tác Tab 1: Xem chi tiết cúc áo thành tựu
-        function selectBadge(description) {
-            document.getElementById('badge-description').textContent = description;
         }
 
         // Tương tác Tab 2: Luyện Nói Speech-to-Text
@@ -806,6 +1294,206 @@
             addProgress(30, 0, 2, 'Hoàn thành Shadowing! (+30 XP)');
         }
 
+        // ==========================================
+        // TƯƠNG TÁC TAB 4: WRITING (VIẾT LẠI CÂU)
+        // ==========================================
+        const writingQuestions = [
+            {
+                vi: 'Mình học tiếng Anh mỗi ngày để tự tin hơn.',
+                hint: 'study / learn (học) • every day (mỗi ngày) • more confident (tự tin hơn)',
+                sample: 'I study English every day to be more confident.',
+                accepted: [
+                    'i study english every day to be more confident',
+                    'i learn english every day to be more confident',
+                    'i study english every day to feel more confident',
+                    'i learn english every day to feel more confident',
+                    'i practice english every day to be more confident'
+                ]
+            },
+            {
+                vi: 'Hôm qua tôi đã hoàn thành bài luyện nói của mình.',
+                hint: 'yesterday (hôm qua) • finished / completed (đã hoàn thành) • speaking practice (bài luyện nói)',
+                sample: 'Yesterday, I finished my speaking practice.',
+                accepted: [
+                    'yesterday i finished my speaking practice',
+                    'i finished my speaking practice yesterday',
+                    'yesterday i completed my speaking practice',
+                    'i completed my speaking practice yesterday',
+                    'yesterday i finished my speaking lesson',
+                    'i finished my speaking lesson yesterday'
+                ]
+            },
+            {
+                vi: 'Nếu bạn luyện tập đều đặn, phát âm của bạn sẽ tiến bộ.',
+                hint: 'if (nếu) • practice regularly (luyện tập đều đặn) • pronunciation (phát âm) • improve (tiến bộ)',
+                sample: 'If you practice regularly, your pronunciation will improve.',
+                accepted: [
+                    'if you practice regularly your pronunciation will improve',
+                    'your pronunciation will improve if you practice regularly',
+                    'if you practise regularly your pronunciation will improve',
+                    'your pronunciation will improve if you practise regularly'
+                ]
+            },
+            {
+                vi: 'Tôi thích những bài học được thiết kế riêng cho bản thân.',
+                hint: 'like / love (thích) • lessons designed just for me (bài học thiết kế riêng cho mình)',
+                sample: 'I love lessons designed just for me.',
+                accepted: [
+                    'i love lessons designed just for me',
+                    'i like lessons designed just for me',
+                    'i like lessons designed for me',
+                    'i love lessons designed for me',
+                    'i like personalized lessons',
+                    'i love personalized lessons'
+                ]
+            },
+            {
+                vi: 'Đừng ngại mắc lỗi khi bạn đang học một ngôn ngữ mới.',
+                hint: "don't be afraid of making mistakes (đừng ngại mắc lỗi) • a new language (một ngôn ngữ mới)",
+                sample: "Don't be afraid of making mistakes when you are learning a new language.",
+                accepted: [
+                    'do not be afraid of making mistakes when you are learning a new language',
+                    'do not be afraid to make mistakes when you are learning a new language',
+                    'do not be afraid of making mistakes when learning a new language',
+                    'do not be afraid to make mistakes when learning a new language'
+                ]
+            },
+            {
+                vi: 'Từng bước nhỏ hôm nay sẽ tạo nên thành công lớn ngày mai.',
+                hint: 'every small step (từng bước nhỏ) • today (hôm nay) • big / great success (thành công lớn) • tomorrow (ngày mai)',
+                sample: 'Every small step today will create big success tomorrow.',
+                accepted: [
+                    'every small step today will create big success tomorrow',
+                    'every small step today will create great success tomorrow',
+                    'small steps today will create big success tomorrow',
+                    'small steps today will make big success tomorrow',
+                    'every small step today leads to big success tomorrow'
+                ]
+            }
+        ];
+
+        function initWritingGame() {
+            const input = document.getElementById('writing-input');
+            if (input && !input.dataset.bound) {
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        checkWritingAnswer();
+                    }
+                });
+                input.dataset.bound = 'true';
+            }
+            renderWritingQuestion();
+        }
+
+        function renderWritingQuestion() {
+            const q = writingQuestions[appState.writingIndex];
+            appState.writingSolved = false;
+            document.getElementById('writing-counter').textContent = `Câu ${appState.writingIndex + 1}/${writingQuestions.length}`;
+            document.getElementById('writing-prompt-vi').textContent = `"${q.vi}"`;
+
+            const hintBox = document.getElementById('writing-hint-box');
+            hintBox.textContent = `Gợi ý: ${q.hint}`;
+            hintBox.classList.add('hidden');
+
+            const input = document.getElementById('writing-input');
+            input.value = '';
+            input.disabled = false;
+
+            const feedbackBox = document.getElementById('writing-feedback-box');
+            feedbackBox.classList.add('hidden');
+            feedbackBox.innerHTML = '';
+        }
+
+        function toggleWritingHint() {
+            document.getElementById('writing-hint-box').classList.toggle('hidden');
+        }
+
+        function normalizeEnglishSentence(text) {
+            return String(text || '')
+                .toLowerCase()
+                .replace(/[’]/g, "'")
+                .replace(/\bwon't\b/g, 'will not')
+                .replace(/\bcan't\b/g, 'can not')
+                .replace(/\bcannot\b/g, 'can not')
+                .replace(/\b(don't|doesn't|didn't|isn't|aren't|wasn't|weren't)\b/g, m => `${m.slice(0, -3)} not`)
+                .replace(/\b(i'm|you're|we're|they're|he's|she's|it's)\b/g, m => ({
+                    "i'm": 'i am', "you're": 'you are', "we're": 'we are', "they're": 'they are',
+                    "he's": 'he is', "she's": 'she is', "it's": 'it is'
+                })[m])
+                .replace(/[^a-z0-9\s]/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function checkWritingAnswer() {
+            const input = document.getElementById('writing-input');
+            const feedbackBox = document.getElementById('writing-feedback-box');
+            const rawUserText = input.value.trim();
+
+            if (!rawUserText) {
+                feedbackBox.className = 'rounded-xl p-3 border border-dashed border-[#be185d] bg-[#fdf2f8] text-[#9d174d] text-xs font-bold';
+                feedbackBox.innerHTML = `<i class="fa-solid fa-pen mr-1"></i>Bạn hãy viết câu tiếng Anh vào ô trống trước khi bấm kiểm tra nhé!`;
+                input.focus();
+                return;
+            }
+
+            const q = writingQuestions[appState.writingIndex];
+            const normalizedUser = normalizeEnglishSentence(rawUserText);
+            const isExactMatch = q.accepted.includes(normalizedUser);
+
+            // Tính độ trùng khớp từ khóa để nhận diện câu viết đúng ý dù khác vài từ nối
+            const userWords = new Set(normalizedUser.split(' '));
+            const bestOverlap = q.accepted.reduce((maxRatio, candidate) => {
+                const targetWords = candidate.split(' ');
+                const matched = targetWords.filter(w => userWords.has(w)).length;
+                return Math.max(maxRatio, matched / targetWords.length);
+            }, 0);
+
+            if (isExactMatch || bestOverlap >= 0.8) {
+                feedbackBox.className = 'rounded-xl p-3 border border-dashed border-[#15803d] bg-[#f0fdf4] text-[#14532d] text-xs space-y-1';
+                feedbackBox.innerHTML = `
+                    <div class="font-bold text-[#15803d] flex items-center justify-between">
+                        <span><i class="fa-solid fa-circle-check mr-1"></i>Chuẩn xác! Câu viết rất tự nhiên.</span>
+                        <span class="text-[#9d174d]">+25 XP</span>
+                    </div>
+                    <p class="text-[#166534]">Mẫu tham khảo: <b class="font-mono-code">${q.sample}</b></p>
+                `;
+                input.disabled = true;
+
+                if (!appState.writingSolved) {
+                    appState.writingSolved = true;
+                    addProgress(25, 1, 0, 'Viết câu chuẩn xác! (+25 XP & +1 từ mới)');
+                }
+            } else {
+                feedbackBox.className = 'rounded-xl p-3 border border-dashed border-[#be185d] bg-[#fdf2f8] text-[#160e1f] text-xs space-y-1.5';
+                feedbackBox.innerHTML = `
+                    <div class="font-bold text-[#be185d]">
+                        <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Gần được rồi! Thử chỉnh lại chút xíu hoặc bật "Gợi ý từ khóa" nhé.
+                    </div>
+                    <button type="button" onclick="revealWritingSample()" class="text-[11px] font-bold underline text-[#6b21a8] cursor-pointer">
+                        Xem câu mẫu gợi ý
+                    </button>
+                `;
+                input.focus();
+            }
+        }
+
+        function revealWritingSample() {
+            const q = writingQuestions[appState.writingIndex];
+            const feedbackBox = document.getElementById('writing-feedback-box');
+            feedbackBox.className = 'rounded-xl p-3 border border-dashed border-[#6b21a8] bg-[#faf5ff] text-[#160e1f] text-xs space-y-1';
+            feedbackBox.innerHTML = `
+                <div class="font-bold text-[#6b21a8]"><i class="fa-solid fa-book-bookmark mr-1"></i>Câu mẫu gợi ý:</div>
+                <p class="font-mono-code font-bold text-[#160e1f]">${q.sample}</p>
+            `;
+        }
+
+        function nextWritingQuestion() {
+            appState.writingIndex = (appState.writingIndex + 1) % writingQuestions.length;
+            renderWritingQuestion();
+        }
+
         // Quản lý Modal đổi ID học sinh
         function openIdModal() {
             document.getElementById('id-modal').classList.remove('hidden');
@@ -824,18 +1512,16 @@
                 localStorage.setItem('vivid_student_id', appState.studentId);
             } catch (e) {}
             closeIdModal();
-            showToast(`Đã chuyển sang hồ sơ ID: ${appState.studentId}`);
+            showToast(`Đang tải dữ liệu hồ sơ ID: ${appState.studentId}`);
+            loadStudentProgress(appState.studentId, true);
         }
 
-        // Kích hoạt Service Worker để trình duyệt cho phép cài đặt App
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js')
-      .then(() => console.log('Vivid Learning PWA đã sẵn sàng!'))
-      .catch((err) => console.log('Lỗi đăng ký SW:', err));
-  });
-}
-
+        // Kích hoạt Service Worker PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
+        }
     </script>
 </body>
 </html>
