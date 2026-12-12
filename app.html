@@ -25,6 +25,10 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
     <style>
+        /* Ẩn thanh cuộn ngang cho dải chọn Unit trong Tủ Bài Học */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
         /* Cấu hình Font chữ chủ đạo - Toàn màn hình tràn viền */
         body {
             font-family: 'Quicksand', sans-serif;
@@ -565,68 +569,134 @@
             <!-- TAB 2: LUYỆN NÓI SPEECH-TO-TEXT (CAM, VÀNG CHANH & XANH LÁ) -->
             <!-- ========================================================== -->
             <section id="tab-speaking" class="hidden space-y-4">
-                <div class="text-center py-1">
-                    <h1 class="font-embroidered text-3xl text-[#fdfbf7]">Luyện Nói 1-1</h1>
-                    <p class="text-xs text-[#f4e85c] font-bold tracking-wider mt-0.5">✦ KHÂU TỪNG ÂM TIẾT CHUẨN XÁC ✦</p>
+    <div class="text-center py-1">
+        <h1 class="font-embroidered text-3xl text-[#fdfbf7]">Luyện Nói 1-1</h1>
+        <p class="text-xs text-[#f4e85c] font-bold tracking-wider mt-0.5">✦ KHÂU TỪNG ÂM TIẾT CHUẨN XÁC ✦</p>
+    </div>
+
+    <!-- BƯỚC 1: TỦ BÀI HỌC LUYỆN NÓI (Lấy từ tab Exercises) -->
+    <div id="speaking-cabinet" class="linen-patch rounded-3xl p-4 border-2 border-[#183616]">
+        <div class="border-2 border-dashed border-[#244d21] rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between border-b border-dashed border-[#d6cbb8] pb-2.5">
+                <div class="flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-xl bg-[#244d21] text-[#f4e85c] flex items-center justify-center text-sm shadow-xs">
+                        <i class="fa-solid fa-folder-open"></i>
+                    </span>
+                    <div>
+                        <h2 class="text-sm font-extrabold text-[#183616]">Tủ Bài Học Luyện Nói</h2>
+                        <p id="speaking-cabinet-status" class="text-[11px] font-semibold text-[#4b5563]">Đang tải danh sách bài từ Google Sheets...</p>
+                    </div>
                 </div>
+                <button onclick="loadStudentExercises(appState.studentId, true)" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#fef08a] text-[#183616] border border-dashed border-[#244d21] cursor-pointer hover:brightness-95" title="Làm mới tủ bài học">
+                    <i class="fa-solid fa-rotate-right mr-1"></i><span id="speaking-total-badge">0 bài</span>
+                </button>
+            </div>
 
-                <!-- Nhãn bài học may đo (Tag giấy màu vàng chanh & viền xanh lá) -->
-                <div class="linen-patch rounded-3xl p-4 border-2 border-[#183616]">
-                    <div class="border-2 border-dashed border-[#244d21] rounded-2xl p-4 space-y-4">
+            <!-- Ô tìm kiếm nhanh bài học -->
+            <div class="relative">
+                <i class="fa-solid fa-magnifying-glass text-xs text-[#6b7280] absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input id="speaking-search-input" type="text" oninput="renderCabinet('speaking')" placeholder="Tìm tên bài hoặc mã sheet (VD: u6, skill1...)"
+                    class="w-full pl-8 pr-3 py-2 rounded-xl bg-white border border-dashed border-[#4d7c0f] text-xs font-bold text-[#183616] focus:outline-none focus:border-[#ea580c]">
+            </div>
 
-                        <!-- Header Bài học -->
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-2 bg-[#fef08a] border border-dashed border-[#244d21] px-3 py-1 rounded-full">
-                                <span class="w-2.5 h-2.5 rounded-full bg-[#ea580c]"></span>
-                                <span class="text-xs font-bold text-[#183616]">Unit 1: Phản xạ giao tiếp</span>
-                            </div>
-                            <span class="text-xs font-bold text-[#ea580c]">Câu 3/10</span>
-                        </div>
+            <!-- Dải ngăn kéo Unit (Cột C) -->
+            <div id="speaking-unit-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
 
-                        <!-- Thẻ câu mẫu tiếng Anh -->
-                        <div class="bg-[#f4f9f1] rounded-2xl p-4 border-2 border-dashed border-[#4d7c0f] text-center space-y-2">
-                            <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#dcfce7] text-[#166534]">
-                                Mẫu câu may đo riêng
-                            </span>
-                            <p id="speaking-prompt-en" class="text-lg font-bold text-[#183616]">
-                                "I am stitching my English skills day by day."
-                            </p>
-                            <p id="speaking-prompt-ipa" class="font-mono-code text-xs text-[#ea580c] font-bold">
-                                /aɪ æm ˈstɪtʃ.ɪŋ maɪ ˈɪŋ.ɡlɪʃ skɪlz deɪ baɪ deɪ/
-                            </p>
-                            <p id="speaking-prompt-vi" class="text-xs text-[#4b5563] font-medium">
-                                (Mình đang trau dồi kỹ năng tiếng Anh từng ngày một.)
-                            </p>
-                        </div>
+            <!-- Danh sách thẻ bài tập (Cột A) -->
+            <div id="speaking-lesson-list" class="space-y-2 max-h-[360px] overflow-y-auto pr-0.5"></div>
+        </div>
+    </div>
 
-                        <!-- Khu vực Micro Speech-to-Text màu Cam & Vàng Chanh -->
-                        <div class="flex flex-col items-center space-y-3 pt-1">
-                            <button id="mic-btn" onclick="simulateSpeaking()" class="btn-orange relative w-20 h-20 rounded-full border-2 border-dashed border-[#f4e85c] text-white flex items-center justify-center cursor-pointer">
-                                <i class="fa-solid fa-microphone text-2xl"></i>
-                            </button>
-                            <p id="speaking-status" class="text-xs font-bold text-[#244d21] text-center">
-                                Chạm vào nút Cam để đọc to câu trên nhé!
-                            </p>
-                        </div>
+    <!-- BƯỚC 2: MÀN CHƠI LUYỆN NÓI (Cột G: Câu hỏi | Cột B–F: Gợi ý | Cột A: Đáp án) -->
+    <div id="speaking-practice" class="hidden linen-patch rounded-3xl p-4 border-2 border-[#183616]">
+        <div class="border-2 border-dashed border-[#244d21] rounded-2xl p-4 space-y-4">
+            <div class="flex items-center justify-between gap-2 border-b border-dashed border-[#d6cbb8] pb-2.5">
+                <button onclick="backToCabinet('speaking')" class="px-3 py-1.5 rounded-xl bg-[#f3ead8] hover:brightness-95 text-[#2d1b14] text-xs font-bold border border-dashed border-[#8c7a65] flex items-center gap-1.5 cursor-pointer active:scale-95 transition">
+                    <i class="fa-solid fa-chevron-left text-[10px]"></i> Tủ Bài Học
+                </button>
+                <div class="flex items-center gap-1.5">
+                    <span id="speaking-active-unit" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#fef08a] text-[#183616] border border-dashed border-[#244d21]">Unit</span>
+                    <span id="speaking-counter" class="font-mono-code text-xs font-bold text-[#ea580c]">1/1</span>
+                </div>
+            </div>
 
-                        <!-- Kết quả nhận diện giọng nói -->
-                        <div id="speaking-result-box" class="hidden bg-[#fefce8] rounded-xl p-3 border border-dashed border-[#ea580c] space-y-1.5">
-                            <div class="flex items-center justify-between text-xs font-bold">
-                                <span class="text-[#166534]"><i class="fa-solid fa-circle-check mr-1"></i>Độ chuẩn xác: 94%</span>
-                                <span class="text-[#ea580c]">+20 XP & +1 từ đã ôn</span>
-                            </div>
-                            <p class="text-[11px] text-[#374151]">
-                                Hệ thống nghe được: <span class="font-bold italic text-[#183616]">"I am stitching my English skills day by day."</span>
-                            </p>
-                        </div>
+            <div class="flex items-center justify-between text-[11px] px-1 gap-2">
+                <span id="speaking-lesson-title" class="font-bold text-[#183616] truncate">Bài luyện tập</span>
+                <span id="speaking-sheet-code" class="font-mono-code text-[10px] px-2 py-0.5 rounded bg-[#f3f4f6] text-[#6b7280] border border-[#e5e7eb] shrink-0">sheet</span>
+            </div>
 
-                        <!-- Nút đổi câu tiếp theo -->
-                        <button onclick="nextSpeakingSentence()" class="w-full py-2.5 rounded-xl bg-[#244d21] hover:bg-[#1b3b19] text-[#f4e85c] font-bold text-xs border border-dashed border-[#f4e85c] flex items-center justify-center gap-2 cursor-pointer transition">
-                            <i class="fa-solid fa-forward-step"></i> Đổi sang mẫu câu tiếp theo
+            <!-- Thẻ câu hỏi (Cột G) + Gợi ý (Cột B-F) -->
+            <div class="bg-[#f4f9f1] rounded-2xl p-4 border-2 border-dashed border-[#4d7c0f] text-center space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#dcfce7] text-[#166534]">
+                        Đọc tiếng Anh của nghĩa sau
+                    </span>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="speakReferenceAnswer()" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#fef08a] text-[#183616] border border-dashed border-[#244d21] cursor-pointer hover:brightness-95" title="Nghe phát âm mẫu">
+                            <i class="fa-solid fa-volume-high mr-1"></i>Nghe mẫu
+                        </button>
+                        <button type="button" onclick="toggleLessonHints('speaking')" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white text-[#374151] border border-dashed border-[#9ca3af] cursor-pointer hover:brightness-95">
+                            <i class="fa-solid fa-eye mr-1"></i>Gợi ý
                         </button>
                     </div>
                 </div>
-            </section>
+
+                <p id="speaking-prompt-question" class="text-xl font-extrabold text-[#183616] py-1">
+                    Đang tải câu hỏi...
+                </p>
+
+                <div id="speaking-hints-box" class="flex flex-wrap items-center justify-center gap-1.5 pt-0.5"></div>
+            </div>
+
+            <!-- Khu vực Micro Speech-to-Text -->
+            <div class="flex flex-col items-center space-y-2.5 pt-1">
+                <button id="mic-btn" onclick="startSpeakingCheck()" class="btn-orange relative w-20 h-20 rounded-full border-2 border-dashed border-[#f4e85c] text-white flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-microphone text-2xl"></i>
+                </button>
+                <p id="speaking-status" class="text-xs font-bold text-[#244d21] text-center">
+                    Chạm vào nút Cam và đọc đáp án tiếng Anh nhé!
+                </p>
+            </div>
+
+            <div id="speaking-result-box" class="hidden rounded-xl p-3 border border-dashed space-y-1 text-xs"></div>
+
+            <button id="speaking-next-btn" onclick="nextLessonQuestion('speaking')" class="w-full py-2.5 rounded-xl bg-[#244d21] hover:bg-[#1b3b19] text-[#f4e85c] font-bold text-xs border border-dashed border-[#f4e85c] flex items-center justify-center gap-2 cursor-pointer transition">
+                <i class="fa-solid fa-forward-step"></i> Câu tiếp theo
+            </button>
+        </div>
+    </div>
+    <!-- BẢNG TỔNG KẾT MÀN 5 CÂU (Dùng chung cho Speaking) -->
+<div id="speaking-checkpoint" class="hidden linen-patch rounded-3xl p-4 border-2 border-[#064e3b]">
+    <div class="border-2 border-dashed border-[#059669] rounded-2xl p-4 space-y-3.5">
+        <div class="text-center space-y-1">
+            <span id="speaking-cp-badge" class="inline-block px-3 py-1 rounded-full bg-[#d1fae5] text-[#065f46] text-[11px] font-extrabold border border-dashed border-[#059669]">
+                ✦ HOÀN THÀNH MÀN 1 ✦
+            </span>
+            <h3 id="speaking-cp-title" class="text-base font-extrabold text-[#1f2937]">Xong 5 câu rồi!</h3>
+            <p id="speaking-cp-summary" class="text-xs font-bold text-[#047857]">Đúng 5/5 câu • +65 XP</p>
+        </div>
+
+        <div id="speaking-cp-list" class="bg-white rounded-xl p-3 border border-dashed border-[#a7f3d0] space-y-1.5 max-h-44 overflow-y-auto text-xs"></div>
+
+        <div id="speaking-cp-mid-btns" class="space-y-2 pt-1">
+            <button onclick="continueNextStage('speaking')" class="w-full py-3 px-4 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-bold text-xs border border-dashed border-[#d1fae5] flex items-center justify-center gap-2 cursor-pointer">
+                <i class="fa-solid fa-play"></i> <span id="speaking-cp-next-label">Tiếp tục Màn 2</span>
+            </button>
+            <button onclick="stopAndSaveStage('speaking')" class="w-full py-2.5 px-4 rounded-xl bg-[#fef3c7] hover:bg-[#fde68a] text-[#92400e] font-bold text-xs border border-dashed border-[#d97706] flex items-center justify-center gap-2 cursor-pointer">
+                <i class="fa-solid fa-floppy-disk"></i> Dừng lại & Lưu điểm
+            </button>
+        </div>
+
+        <div id="speaking-cp-final-btns" class="hidden pt-1">
+            <button onclick="finishWholeLesson('speaking')" class="w-full py-3 px-4 rounded-xl bg-[#244d21] text-[#f4e85c] font-bold text-xs border border-dashed border-[#f4e85c] flex items-center justify-center gap-2 cursor-pointer">
+                <i class="fa-solid fa-trophy"></i> Hoàn Thành Trọn Bài & Lưu Điểm
+            </button>
+        </div>
+    </div>
+</div>
+
+</section>
+
 
             <!-- ========================================================== -->
             <!-- TAB 3: SHADOWING LUYỆN NGHE (XANH LAM SỌC TRẮNG & XANH ĐẬM)-->
@@ -744,70 +814,127 @@
             <!-- TAB 4: WRITING - GAME VIẾT LẠI CÂU (TÍM, HỒNG & ĐEN)       -->
             <!-- ========================================================== -->
             <section id="tab-writing" class="hidden space-y-4">
-                <div class="text-center py-1">
-                    <h1 class="font-embroidered text-3xl text-[#fdfbf7]">Writing</h1>
-                    <p class="text-xs text-[#f9a8d4] font-bold tracking-wider mt-0.5">✦ DỆT CÂU TIẾNG ANH TỪ Ý TIẾNG VIỆT ✦</p>
-                </div>
+    <div class="text-center py-1">
+        <h1 class="font-embroidered text-3xl text-[#fdfbf7]">Writing</h1>
+        <p class="text-xs text-[#f9a8d4] font-bold tracking-wider mt-0.5">✦ DỆT CÂU TIẾNG ANH TỪ Ý TIẾNG VIỆT ✦</p>
+    </div>
 
-                <!-- Khung luyện viết câu may đo tông Tím - Hồng - Đen -->
-                <div class="linen-patch rounded-3xl p-4 border-2 border-[#160e1f]">
-                    <div class="border-2 border-dashed border-[#6b21a8] rounded-2xl p-4 space-y-3.5">
-
-                        <!-- Thanh trạng thái câu hỏi -->
-                        <div class="flex items-center justify-between border-b border-dashed border-[#d8b4fe] pb-2">
-                            <span class="bg-[#160e1f] text-[#f9a8d4] text-xs font-bold px-3 py-1 rounded-full border border-dashed border-[#f472b6]">
-                                <i class="fa-solid fa-pen-nib mr-1"></i> Viết lại câu 1-1
-                            </span>
-                            <span id="writing-counter" class="text-xs font-mono-code font-bold text-[#581c87] bg-[#fce7f3] border border-[#f472b6] px-2.5 py-0.5 rounded-full">
-                                Câu 1/6
-                            </span>
-                        </div>
-
-                        <!-- Khung đề bài tiếng Việt trên nền nhung đen -->
-                        <div class="bg-[#1b1224] text-[#fdfbf7] rounded-2xl p-4 border border-dashed border-[#f472b6] shadow-inner space-y-2.5">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-[11px] text-[#f9a8d4] font-semibold">
-                                    <i class="fa-solid fa-language mr-1"></i>Viết lại sang tiếng Anh:
-                                </span>
-                                <button type="button" onclick="toggleWritingHint()" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#3b1d54] text-[#f9a8d4] border border-dashed border-[#f472b6] hover:brightness-110 cursor-pointer transition">
-                                    <i class="fa-solid fa-lightbulb mr-1 text-[#fde047]"></i>Gợi ý từ khóa
-                                </button>
-                            </div>
-
-                            <p id="writing-prompt-vi" class="text-base sm:text-lg leading-relaxed font-bold text-[#fdfbf7]">
-                                "Mình học tiếng Anh mỗi ngày để tự tin hơn."
-                            </p>
-
-                            <!-- Hộp gợi ý từ vựng (ẩn/hiện khi chạm) -->
-                            <div id="writing-hint-box" class="hidden pt-2 border-t border-dashed border-[#6b21a8] text-[11px] text-[#fbcfe8] font-mono-code">
-                                Gợi ý: study / learn (học) • every day (mỗi ngày) • more confident (tự tin hơn)
-                            </div>
-                        </div>
-
-                        <!-- Ô nhập câu trả lời tiếng Anh -->
-                        <div class="space-y-1.5">
-                            <label for="writing-input" class="block text-[11px] font-bold text-[#581c87] ml-1">
-                                Câu tiếng Anh của bạn (Nhấn Enter để kiểm tra):
-                            </label>
-                            <textarea id="writing-input" rows="2" placeholder="Gõ câu tiếng Anh tại đây..."
-                                class="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-[#d8b4fe] focus:border-[#9d174d] text-sm font-bold text-[#160e1f] focus:outline-none transition resize-none"></textarea>
-                        </div>
-
-                        <!-- Hộp phản hồi & chấm điểm -->
-                        <div id="writing-feedback-box" class="hidden rounded-xl p-3 border border-dashed text-xs space-y-1.5"></div>
-
-                        <!-- Hai nút điều khiển: Kiểm tra & Câu tiếp theo -->
-                        <div class="grid grid-cols-5 gap-2.5 pt-0.5">
-                            <button id="btn-check-writing" type="button" onclick="checkWritingAnswer()" class="col-span-3 btn-plum text-white font-bold text-xs py-3 rounded-xl border border-dashed border-[#f9a8d4] flex items-center justify-center gap-2 cursor-pointer">
-                                <i class="fa-solid fa-check"></i> Kiểm Tra Câu
-                            </button>
-                            <button type="button" onclick="nextWritingQuestion()" class="col-span-2 bg-[#fce7f3] hover:bg-[#fbcfe8] text-[#581c87] font-bold text-xs py-3 rounded-xl border border-dashed border-[#6b21a8] flex items-center justify-center gap-1.5 cursor-pointer transition active:scale-95">
-                                Câu Tiếp <i class="fa-solid fa-forward-step"></i>
-                            </button>
-                        </div>
+    <!-- BƯỚC 1: TỦ BÀI HỌC WRITING (Lấy từ tab Exercises) -->
+    <div id="writing-cabinet" class="linen-patch rounded-3xl p-4 border-2 border-[#160e1f]">
+        <div class="border-2 border-dashed border-[#6b21a8] rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between border-b border-dashed border-[#d8b4fe] pb-2.5">
+                <div class="flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-xl bg-[#160e1f] text-[#f9a8d4] flex items-center justify-center text-sm shadow-xs">
+                        <i class="fa-solid fa-folder-open"></i>
+                    </span>
+                    <div>
+                        <h2 class="text-sm font-extrabold text-[#160e1f]">Tủ Bài Học Writing</h2>
+                        <p id="writing-cabinet-status" class="text-[11px] font-semibold text-[#581c87]">Đang tải danh sách bài từ Google Sheets...</p>
                     </div>
                 </div>
-            </section>
+                <button onclick="loadStudentExercises(appState.studentId, true)" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#fce7f3] text-[#9d174d] border border-dashed border-[#be185d] cursor-pointer hover:brightness-95" title="Làm mới tủ bài học">
+                    <i class="fa-solid fa-rotate-right mr-1"></i><span id="writing-total-badge">0 bài</span>
+                </button>
+            </div>
+
+            <div class="relative">
+                <i class="fa-solid fa-magnifying-glass text-xs text-[#6b21a8] absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input id="writing-search-input" type="text" oninput="renderCabinet('writing')" placeholder="Tìm tên bài hoặc mã sheet (VD: u6, skill1...)"
+                    class="w-full pl-8 pr-3 py-2 rounded-xl bg-white border border-dashed border-[#6b21a8] text-xs font-bold text-[#160e1f] focus:outline-none focus:border-[#be185d]">
+            </div>
+
+            <div id="writing-unit-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
+            <div id="writing-lesson-list" class="space-y-2 max-h-[360px] overflow-y-auto pr-0.5"></div>
+        </div>
+    </div>
+
+    <!-- BƯỚC 2: MÀN CHƠI WRITING (Cột G: Câu hỏi | Cột B–F: Gợi ý | Cột A: Đáp án) -->
+    <div id="writing-practice" class="hidden linen-patch rounded-3xl p-4 border-2 border-[#160e1f]">
+        <div class="border-2 border-dashed border-[#6b21a8] rounded-2xl p-4 space-y-3.5">
+            <div class="flex items-center justify-between gap-2 border-b border-dashed border-[#d8b4fe] pb-2.5">
+                <button onclick="backToCabinet('writing')" class="px-3 py-1.5 rounded-xl bg-[#fce7f3] hover:brightness-95 text-[#581c87] text-xs font-bold border border-dashed border-[#6b21a8] flex items-center gap-1.5 cursor-pointer active:scale-95 transition">
+                    <i class="fa-solid fa-chevron-left text-[10px]"></i> Tủ Bài Học
+                </button>
+                <div class="flex items-center gap-1.5">
+                    <span id="writing-active-unit" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#fce7f3] text-[#9d174d] border border-dashed border-[#be185d]">Unit</span>
+                    <span id="writing-counter" class="font-mono-code text-xs font-bold text-[#581c87]">1/1</span>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between text-[11px] px-1 gap-2">
+                <span id="writing-lesson-title" class="font-bold text-[#581c87] truncate">Bài luyện viết</span>
+                <span id="writing-sheet-code" class="font-mono-code text-[10px] px-2 py-0.5 rounded bg-[#faf5ff] text-[#6b21a8] border border-[#d8b4fe] shrink-0">sheet</span>
+            </div>
+
+            <div class="bg-[#1b1224] text-[#fdfbf7] rounded-2xl p-4 border border-dashed border-[#f472b6] shadow-inner space-y-2.5 text-center">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[10px] text-[#f9a8d4] font-bold uppercase tracking-wider bg-[#3b1d54] px-2.5 py-0.5 rounded-full">
+                        Viết sang tiếng Anh
+                    </span>
+                    <button type="button" onclick="toggleLessonHints('writing')" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#3b1d54] text-[#f9a8d4] border border-dashed border-[#f472b6] hover:brightness-110 cursor-pointer transition">
+                        <i class="fa-solid fa-lightbulb mr-1 text-[#fde047]"></i>Ẩn/Hiện gợi ý
+                    </button>
+                </div>
+
+                <p id="writing-prompt-vi" class="text-lg sm:text-xl leading-relaxed font-extrabold text-[#fdfbf7] py-1">
+                    Đang tải câu hỏi...
+                </p>
+
+                <div id="writing-hints-box" class="flex flex-wrap items-center justify-center gap-1.5 pt-1 border-t border-dashed border-[#6b21a8]"></div>
+            </div>
+
+            <div class="space-y-1.5">
+                <label for="writing-input" class="block text-[11px] font-bold text-[#581c87] ml-1">
+                    Đáp án tiếng Anh (Nhấn Enter để kiểm tra):
+                </label>
+                <textarea id="writing-input" rows="2" placeholder="Gõ đáp án tiếng Anh tại đây..."
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-[#d8b4fe] focus:border-[#9d174d] text-sm font-bold text-[#160e1f] focus:outline-none transition resize-none"></textarea>
+            </div>
+
+            <div id="writing-feedback-box" class="hidden rounded-xl p-3 border border-dashed text-xs space-y-1"></div>
+
+            <div class="grid grid-cols-5 gap-2.5 pt-0.5">
+                <button id="btn-check-writing" type="button" onclick="checkWritingAnswer()" class="col-span-3 btn-plum text-white font-bold text-xs py-3 rounded-xl border border-dashed border-[#f9a8d4] flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-check"></i> Kiểm Tra Đáp Án
+                </button>
+                <button id="writing-next-btn" type="button" onclick="nextLessonQuestion('writing')" class="col-span-2 bg-[#fce7f3] hover:bg-[#fbcfe8] text-[#581c87] font-bold text-xs py-3 rounded-xl border border-dashed border-[#6b21a8] flex items-center justify-center gap-1.5 cursor-pointer transition active:scale-95">
+                    Câu Tiếp <i class="fa-solid fa-forward-step"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- BẢNG TỔNG KẾT MÀN 5 CÂU (Dùng chung cho Writing) -->
+<div id="writing-checkpoint" class="hidden linen-patch rounded-3xl p-4 border-2 border-[#064e3b]">
+    <div class="border-2 border-dashed border-[#059669] rounded-2xl p-4 space-y-3.5">
+        <div class="text-center space-y-1">
+            <span id="writing-cp-badge" class="inline-block px-3 py-1 rounded-full bg-[#d1fae5] text-[#065f46] text-[11px] font-extrabold border border-dashed border-[#059669]">
+                ✦ HOÀN THÀNH MÀN 1 ✦
+            </span>
+            <h3 id="writing-cp-title" class="text-base font-extrabold text-[#1f2937]">Xong 5 câu rồi!</h3>
+            <p id="writing-cp-summary" class="text-xs font-bold text-[#047857]">Đúng 5/5 câu • +65 XP</p>
+        </div>
+
+        <div id="writing-cp-list" class="bg-white rounded-xl p-3 border border-dashed border-[#a7f3d0] space-y-1.5 max-h-44 overflow-y-auto text-xs"></div>
+
+        <div id="writing-cp-mid-btns" class="space-y-2 pt-1">
+            <button onclick="continueNextStage('writing')" class="w-full py-3 px-4 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-bold text-xs border border-dashed border-[#d1fae5] flex items-center justify-center gap-2 cursor-pointer">
+                <i class="fa-solid fa-play"></i> <span id="writing-cp-next-label">Tiếp tục Màn 2</span>
+            </button>
+            <button onclick="stopAndSaveStage('writing')" class="w-full py-2.5 px-4 rounded-xl bg-[#fef3c7] hover:bg-[#fde68a] text-[#92400e] font-bold text-xs border border-dashed border-[#d97706] flex items-center justify-center gap-2 cursor-pointer">
+                <i class="fa-solid fa-floppy-disk"></i> Dừng lại & Lưu điểm
+            </button>
+        </div>
+
+        <div id="writing-cp-final-btns" class="hidden pt-1">
+            <button onclick="finishWholeLesson('writing')" class="w-full py-3 px-4 rounded-xl bg-[#244d21] text-[#f4e85c] font-bold text-xs border border-dashed border-[#f4e85c] flex items-center justify-center gap-2 cursor-pointer">
+                <i class="fa-solid fa-trophy"></i> Hoàn Thành Trọn Bài & Lưu Điểm
+            </button>
+        </div>
+    </div>
+</div>
+
+</section>
+
 
     </main>
 
@@ -927,7 +1054,7 @@
         // ==========================================
         // 1. CẤU HÌNH API GOOGLE SHEETS & DANH SÁCH ID
         // ==========================================
-        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwWj2LaGytpJrAu1li5KWANikUwKz1h8E-UGpcb40xSs3_VGsfynBZK38IolZ6p5wExtg/exec";
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyk4eKRimUf-mshRLWS3VUz64Q0Vny90E-_y6KZ0eW6BzD1PLS-tFt173_a73XL2bTHdw/exec";
         const GUIDED_STUDENT_IDS = new Set(['trinh', 'duong gia dat', 'minh', 'vy']);
 
         let progressLookupId = '';
@@ -1181,6 +1308,7 @@
 
             // Tải ngay tiến độ & 10 huy hiệu thật từ Google Sheets
             loadStudentProgress(appState.studentId);
+            loadStudentExercises(appState.studentId);
             initWritingGame();
         };
 
@@ -1217,6 +1345,11 @@
             activeBtn.classList.remove('text-white/75');
             activeBtn.classList.add(...theme.activeBtnClasses);
             activeBtn.querySelector('i').classList.add(theme.iconColor);
+
+            if (tabName === 'speaking' || tabName === 'writing') {
+    loadStudentExercises(appState.studentId);
+}
+
         }
 
         function showToast(msg) {
@@ -1514,6 +1647,11 @@
             closeIdModal();
             showToast(`Đang tải dữ liệu hồ sơ ID: ${appState.studentId}`);
             loadStudentProgress(appState.studentId, true);
+
+            backToCabinet('speaking');
+backToCabinet('writing');
+loadStudentExercises(appState.studentId, true);
+
         }
 
         // Kích hoạt Service Worker PWA
@@ -1522,6 +1660,643 @@
                 navigator.serviceWorker.register('./sw.js').catch(() => {});
             });
         }
+
+        // ==========================================
+// KẾT NỐI GOOGLE SHEETS & TỦ BÀI HỌC
+// ==========================================
+
+let exercisesLookupId = '';
+let studentExercises = [];
+const lessonQuestionsCache = {};
+
+appState.cabinet = {
+    speaking: { unit: 'ALL', activeExercise: null, questions: [], qIndex: 0, correctCount: 0, showHints: true, solvedCurrent: false },
+    writing:  { unit: 'ALL', activeExercise: null, questions: [], qIndex: 0, correctCount: 0, showHints: true, solvedCurrent: false }
+};
+
+function normalizeUnitValue(rawUnit, sheetName = '') {
+    const u = String(rawUnit || '').replace(/^unit\s*/i, '').trim();
+    if (!u || /^chung$/i.test(u)) {
+        const match = String(sheetName || '').match(/(?:^|[-_e\d])u(?:nit)?\s*[-_]?(\d+)/i);
+        if (match && match[1]) {
+            return String(Number(match[1]));
+        }
+        return 'Chung';
+    }
+    return /^\d+$/.test(u) ? String(Number(u)) : u;
+}
+
+function compareUnits(a, b) {
+    const uA = String(a || 'Chung').trim();
+    const uB = String(b || 'Chung').trim();
+    if (uA === uB) return 0;
+    if (/^chung$/i.test(uA)) return 1;
+    if (/^chung$/i.test(uB)) return -1;
+
+    const numA = parseInt(uA, 10);
+    const numB = parseInt(uB, 10);
+    const isNumA = !isNaN(numA) && String(numA) === uA;
+    const isNumB = !isNaN(numB) && String(numB) === uB;
+
+    if (isNumA && isNumB) return numA - numB;
+    if (isNumA) return -1;
+    if (isNumB) return 1;
+    return uA.localeCompare(uB, 'vi', { numeric: true, sensitivity: 'base' });
+}
+
+function formatUnitLabel(unit) {
+    const u = String(unit || 'Chung').trim();
+    return /^chung$/i.test(u) ? 'Chung' : `Unit ${u}`;
+}
+
+function formatSheetTitle(sheetName, customTitle) {
+    if (customTitle) return customTitle;
+    const raw = String(sheetName || '').trim();
+    const clean = raw.replace(/^(minh|vy|trinh|dat)[-_]?/i, '');
+    let label = clean
+        .replace(/^e\d+[-_]?u\d+[-_]?/i, '')
+        .replace(/acloserlook/i, 'A Closer Look ')
+        .replace(/lookingback/i, 'Looking Back ')
+        .replace(/gettingstarted/i, 'Getting Started ')
+        .replace(/communication/i, 'Communication ')
+        .replace(/glossary/i, 'Glossary ')
+        .replace(/skills?/i, 'Skills ')
+        .replace(/ex(\d+)/i, ' • Bài $1')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+    if (!label) return raw;
+    label = label.charAt(0).toUpperCase() + label.slice(1);
+    return /^(minh|vy|trinh|dat)/i.test(raw) ? `${label} (Bản riêng)` : label;
+}
+
+async function loadStudentExercises(rawId, forceRefresh = false) {
+    const studentId = String(rawId || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    const speakStatus = document.getElementById('speaking-cabinet-status');
+    const writeStatus = document.getElementById('writing-cabinet-status');
+
+    if (!GUIDED_STUDENT_IDS.has(studentId)) {
+        studentExercises = [];
+        if (speakStatus) speakStatus.textContent = 'Vui lòng nhập ID hợp lệ (minh, vy, trinh, duong gia dat)';
+        if (writeStatus) writeStatus.textContent = 'Vui lòng nhập ID hợp lệ (minh, vy, trinh, duong gia dat)';
+        renderCabinet('speaking');
+        renderCabinet('writing');
+        return;
+    }
+
+    if (!forceRefresh && exercisesLookupId === studentId && studentExercises.length > 0) {
+        renderCabinet('speaking');
+        renderCabinet('writing');
+        return;
+    }
+
+    exercisesLookupId = studentId;
+    if (speakStatus) speakStatus.textContent = `Đang tải tủ bài của ${studentId.toUpperCase()}...`;
+    if (writeStatus) writeStatus.textContent = `Đang tải tủ bài của ${studentId.toUpperCase()}...`;
+
+    try {
+        const url = new URL(WEB_APP_URL);
+        url.searchParams.set('action', 'getExercises');
+        url.searchParams.set('studentId', studentId);
+        const response = await fetch(url.toString());
+        const data = await response.json();
+
+        if (exercisesLookupId !== studentId) return;
+        if (!data.ok || !Array.isArray(data.exercises)) {
+            throw new Error(data.error || 'Không tải được tab Exercises');
+        }
+
+        studentExercises = data.exercises.map(ex => ({
+            ...ex,
+            unit: normalizeUnitValue(ex.unit, ex.sheetName)
+        }));
+        if (speakStatus) speakStatus.textContent = `Chạm Unit để lọc & chọn bài (${studentId.toUpperCase()})`;
+        if (writeStatus) writeStatus.textContent = `Chạm Unit để lọc & chọn bài (${studentId.toUpperCase()})`;
+    } catch (err) {
+        if (speakStatus) speakStatus.textContent = 'Chưa tải được danh sách bài (kiểm tra mạng hoặc URL)';
+        if (writeStatus) writeStatus.textContent = 'Chưa tải được danh sách bài (kiểm tra mạng hoặc URL)';
+    }
+
+    renderCabinet('speaking');
+    renderCabinet('writing');
+}
+
+function renderCabinet(mode) {
+    const state = appState.cabinet[mode];
+    const unitBar = document.getElementById(`${mode}-unit-bar`);
+    const listEl = document.getElementById(`${mode}-lesson-list`);
+    const totalBadge = document.getElementById(`${mode}-total-badge`);
+    const searchInput = document.getElementById(`${mode}-search-input`);
+    if (!unitBar || !listEl) return;
+
+    const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+    const sortedUnits = [...new Set(studentExercises.map(item => normalizeUnitValue(item.unit, item.sheetName)))]
+        .sort(compareUnits);
+    const units = ['ALL', ...sortedUnits];
+    if (!units.includes(state.unit)) state.unit = 'ALL';
+
+    unitBar.innerHTML = '';
+    units.forEach(u => {
+        const isSelected = state.unit === u;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const activeClass = mode === 'speaking'
+            ? 'bg-[#ea580c] text-white border-[#f4e85c] shadow-xs'
+            : 'bg-[#9d174d] text-white border-[#f9a8d4] shadow-xs';
+        btn.className = `shrink-0 px-3 py-1 rounded-full text-[11px] font-bold border border-dashed cursor-pointer transition ${isSelected ? activeClass : 'bg-white text-[#4b5563] border-[#d1d5db]'}`;
+        btn.textContent = u === 'ALL' ? 'Tất cả Unit' : formatUnitLabel(u);
+        btn.onclick = () => {
+            state.unit = u;
+            renderCabinet(mode);
+        };
+        unitBar.appendChild(btn);
+    });
+
+    const filtered = studentExercises
+        .map(ex => ({
+            ...ex,
+            unit: normalizeUnitValue(ex.unit, ex.sheetName)
+        }))
+        .filter(ex => {
+            const matchUnit = state.unit === 'ALL' || String(ex.unit) === state.unit;
+            const titleText = formatSheetTitle(ex.sheetName, ex.customTitle).toLowerCase();
+            const sheetText = String(ex.sheetName || '').toLowerCase();
+            const matchQuery = !query || titleText.includes(query) || sheetText.includes(query);
+            return matchUnit && matchQuery;
+        })
+        .sort((a, b) => {
+            const unitDiff = compareUnits(a.unit, b.unit);
+            if (unitDiff !== 0) return unitDiff;
+            return String(a.sheetName || '').localeCompare(String(b.sheetName || ''), 'vi', {
+                numeric: true,
+                sensitivity: 'base'
+            });
+        });
+
+    if (totalBadge) totalBadge.textContent = `${filtered.length} bài`;
+    listEl.innerHTML = '';
+
+    if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-6 text-xs font-bold text-[#6b7280]">Không tìm thấy bài tập phù hợp.</div>`;
+        return;
+    }
+
+    filtered.forEach(ex => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        const hoverBorder = mode === 'speaking' ? 'hover:border-[#ea580c]' : 'hover:border-[#9d174d]';
+        const unitTagBg = mode === 'speaking' ? 'bg-[#dcfce7] text-[#166534]' : 'bg-[#fce7f3] text-[#9d174d]';
+
+        card.className = `w-full text-left bg-white hover:bg-[#fffdf9] rounded-2xl p-3 border border-dashed border-[#bfa88e] ${hoverBorder} shadow-2xs flex items-center justify-between gap-2.5 cursor-pointer transition active:scale-[0.99] group`;
+        card.onclick = () => openCabinetLesson(mode, ex);
+
+        const statusBadge = ex.completed
+            ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#ecfdf5] text-[#059669] border border-[#a7f3d0]"><i class="fa-solid fa-circle-check mr-1"></i>${ex.bestScore || 'Xong'}</span>`
+            : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#fefce8] text-[#b45309] border border-[#fde68a]">Mới</span>`;
+
+        card.innerHTML = `
+            <div class="space-y-0.5 min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md ${unitTagBg}">${formatUnitLabel(ex.unit)}</span>
+                    <span class="font-mono-code text-[10px] text-[#6b7280] truncate">${ex.sheetName}</span>
+                </div>
+                <div class="text-xs sm:text-sm font-bold text-[#1f2937] truncate group-hover:underline">
+                    ${formatSheetTitle(ex.sheetName, ex.customTitle)}
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                ${statusBadge}
+                <span class="w-7 h-7 rounded-full bg-[#f3ead8] text-[#4a2818] flex items-center justify-center text-xs group-hover:translate-x-0.5 transition">
+                    <i class="fa-solid fa-play"></i>
+                </span>
+            </div>
+        `;
+        listEl.appendChild(card);
+    });
+}
+
+async function openCabinetLesson(mode, exercise) {
+    const state = appState.cabinet[mode];
+    const studentId = String(appState.studentId || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    const cacheKey = `${studentId}::${exercise.sheetName}`;
+
+    state.activeExercise = exercise;
+    state.qIndex = Number(exercise.resumeIndex) || 0; // Tự nhảy tới câu đang làm dở lần trước
+    state.correctCount = 0;
+    state.solvedCurrent = false;
+    state.loggedCurrent = false;
+    state.stageLogs = [];
+
+
+    document.getElementById(`${mode}-cabinet`).classList.add('hidden');
+    document.getElementById(`${mode}-practice`).classList.remove('hidden');
+
+    document.getElementById(`${mode}-active-unit`).textContent = formatUnitLabel(exercise.unit);
+    document.getElementById(`${mode}-lesson-title`).textContent = formatSheetTitle(exercise.sheetName, exercise.customTitle);
+    document.getElementById(`${mode}-sheet-code`).textContent = exercise.sheetName;
+
+    if (lessonQuestionsCache[cacheKey]) {
+        state.questions = lessonQuestionsCache[cacheKey];
+        renderLessonQuestion(mode);
+        return;
+    }
+
+    if (mode === 'speaking') {
+        document.getElementById('speaking-prompt-question').textContent = 'Đang mở tab bài học...';
+        document.getElementById('speaking-hints-box').innerHTML = '';
+    } else {
+        document.getElementById('writing-prompt-vi').textContent = 'Đang mở tab bài học...';
+        document.getElementById('writing-hints-box').innerHTML = '';
+    }
+
+    try {
+        const url = new URL(WEB_APP_URL);
+        url.searchParams.set('action', 'getLesson');
+        url.searchParams.set('studentId', studentId);
+        url.searchParams.set('sheetName', exercise.sheetName);
+        const response = await fetch(url.toString());
+        const data = await response.json();
+
+        if (!data.ok || !Array.isArray(data.questions) || data.questions.length === 0) {
+            throw new Error(data.error || 'Tab này chưa có câu hỏi hợp lệ ở Cột A và Cột G.');
+        }
+
+        lessonQuestionsCache[cacheKey] = data.questions;
+        state.questions = data.questions;
+        renderLessonQuestion(mode);
+    } catch (err) {
+        showToast(err.message || 'Không tải được nội dung bài tập');
+        backToCabinet(mode);
+    }
+}
+
+function backToCabinet(mode) {
+    appState.cabinet[mode].activeExercise = null;
+    document.getElementById(`${mode}-practice`).classList.add('hidden');
+    document.getElementById(`${mode}-cabinet`).classList.remove('hidden');
+    renderCabinet(mode);
+}
+
+function toggleLessonHints(mode) {
+    appState.cabinet[mode].showHints = !appState.cabinet[mode].showHints;
+    renderLessonQuestion(mode);
+}
+
+function renderLessonQuestion(mode) {
+    const state = appState.cabinet[mode];
+    const item = state.questions[state.qIndex];
+    if (!item) return;
+
+    state.solvedCurrent = false;
+    const isLast = state.qIndex === state.questions.length - 1;
+    document.getElementById(`${mode}-counter`).textContent = `${state.qIndex + 1}/${state.questions.length}`;
+
+    const hintsBox = document.getElementById(`${mode}-hints-box`);
+    hintsBox.innerHTML = '';
+
+    if (state.showHints && Array.isArray(item.hints) && item.hints.length > 0) {
+        hintsBox.classList.remove('hidden');
+        item.hints.forEach((hint, idx) => {
+            const chip = document.createElement('span');
+            const style = mode === 'speaking'
+                ? (idx === 0 ? 'bg-[#fef08a] text-[#9a3412] font-mono-code' : 'bg-white text-[#374151]')
+                : (idx === 0 ? 'bg-[#3b1d54] text-[#f9a8d4] font-mono-code' : 'bg-[#2d1840] text-[#e9d5ff]');
+            chip.className = `text-xs font-bold px-2.5 py-0.5 rounded-lg border border-dashed border-current/25 ${style}`;
+            chip.textContent = hint;
+            hintsBox.appendChild(chip);
+        });
+    } else {
+        hintsBox.classList.add('hidden');
+    }
+
+    if (mode === 'speaking') {
+        document.getElementById('speaking-prompt-question').textContent = `"${item.question}"`;
+        document.getElementById('speaking-result-box').classList.add('hidden');
+        document.getElementById('speaking-status').textContent = 'Chạm vào nút Cam và đọc đáp án tiếng Anh nhé!';
+        document.getElementById('speaking-next-btn').innerHTML = isLast
+            ? `<i class="fa-solid fa-flag-checkered"></i> Hoàn thành bài học`
+            : `<i class="fa-solid fa-forward-step"></i> Câu tiếp theo`;
+    } else {
+        document.getElementById('writing-prompt-vi').textContent = `"${item.question}"`;
+        const input = document.getElementById('writing-input');
+        input.value = '';
+        input.disabled = false;
+        const fb = document.getElementById('writing-feedback-box');
+        fb.classList.add('hidden');
+        fb.innerHTML = '';
+        document.getElementById('writing-next-btn').innerHTML = isLast
+            ? `Hoàn Thành <i class="fa-solid fa-flag-checkered"></i>`
+            : `Câu Tiếp <i class="fa-solid fa-forward-step"></i>`;
+    }
+}
+
+function extractCoreAnswer(rawAnswer) {
+    return String(rawAnswer || '')
+        .replace(/\(.*?\)/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9\s']/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+function speakReferenceAnswer() {
+    const state = appState.cabinet.speaking;
+    const item = state.questions[state.qIndex];
+    if (!item || !('speechSynthesis' in window)) return;
+    const coreText = String(item.answer || '').replace(/\(.*?\)/g, '').trim();
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(coreText);
+    utter.lang = 'en-US';
+    utter.rate = 0.92;
+    window.speechSynthesis.speak(utter);
+}
+
+function startSpeakingCheck() {
+    const state = appState.cabinet.speaking;
+    const item = state.questions[state.qIndex];
+    if (!item) return;
+
+    const micBtn = document.getElementById('mic-btn');
+    const statusText = document.getElementById('speaking-status');
+    const resultBox = document.getElementById('speaking-result-box');
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    micBtn.classList.add('recording-pulse');
+    statusText.textContent = 'Đang lắng nghe giọng nói của bạn...';
+    resultBox.classList.add('hidden');
+
+    if (!SpeechRec) {
+        setTimeout(() => {
+            micBtn.classList.remove('recording-pulse');
+            evaluateSpeakingTranscript(extractCoreAnswer(item.answer));
+        }, 1000);
+        return;
+    }
+
+    try {
+        const recognition = new SpeechRec();
+        recognition.lang = 'en-US';
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+
+        recognition.onresult = (event) => {
+            const spoken = event.results[0][0].transcript || '';
+            evaluateSpeakingTranscript(spoken);
+        };
+        recognition.onerror = () => {
+            micBtn.classList.remove('recording-pulse');
+            statusText.textContent = 'Không nghe rõ âm thanh, chạm nút Cam thử lại nhé!';
+        };
+        recognition.onend = () => {
+            micBtn.classList.remove('recording-pulse');
+        };
+        recognition.start();
+    } catch (e) {
+        setTimeout(() => {
+            micBtn.classList.remove('recording-pulse');
+            evaluateSpeakingTranscript(extractCoreAnswer(item.answer));
+        }, 1000);
+    }
+}
+
+function evaluateSpeakingTranscript(spokenText) {
+    const state = appState.cabinet.speaking;
+    const item = state.questions[state.qIndex];
+    const coreTarget = extractCoreAnswer(item.answer);
+    const cleanSpoken = extractCoreAnswer(spokenText);
+    const isMatch = cleanSpoken && (cleanSpoken.includes(coreTarget) || coreTarget.includes(cleanSpoken));
+
+    state.loggedCurrent = true;
+    state.stageLogs = state.stageLogs || [];
+    state.stageLogs.push({
+        stage: getStageMeta('speaking').currentStage,
+        question: item.question,
+        expectedAnswer: item.answer,
+        studentAnswer: spokenText,
+        isCorrect: Boolean(isMatch)
+    });
+
+    const resultBox = document.getElementById('speaking-result-box');
+    const statusText = document.getElementById('speaking-status');
+    resultBox.classList.remove('hidden');
+
+    if (isMatch) {
+        statusText.textContent = 'Tuyệt vời! Chạm Micro nếu muốn luyện lại câu này.';
+        resultBox.className = 'rounded-xl p-3 border border-dashed border-[#15803d] bg-[#f0fdf4] text-[#14532d] text-xs space-y-1';
+        resultBox.innerHTML = `
+            <div class="font-bold text-[#15803d] flex items-center justify-between">
+                <span><i class="fa-solid fa-circle-check mr-1"></i>Chuẩn xác! Nghe được: "${spokenText}"</span>
+                <span class="text-[#ea580c]">+10 XP</span>
+            </div>
+            <div>Đáp án chuẩn (Cột A): <b class="font-mono-code">${item.answer}</b></div>
+        `;
+        if (!state.solvedCurrent) {
+            state.solvedCurrent = true;
+            state.correctCount += 1;
+            addProgress(10, 0, 1, 'Phát âm chuẩn xác! (+10 XP)');
+        }
+    } else {
+        statusText.textContent = 'Chưa khớp lắm, bấm "Nghe mẫu" rồi đọc lại nhé!';
+        resultBox.className = 'rounded-xl p-3 border border-dashed border-[#ea580c] bg-[#fefce8] text-[#7c2d12] text-xs space-y-1';
+        resultBox.innerHTML = `
+            <div class="font-bold"><i class="fa-solid fa-rotate-right mr-1"></i>Hệ thống nghe được: "${spokenText}"</div>
+            <div>Đáp án chuẩn (Cột A): <b class="font-mono-code">${item.answer}</b></div>
+        `;
+    }
+}
+
+function checkWritingAnswer() {
+    const state = appState.cabinet.writing;
+    const item = state.questions[state.qIndex];
+    if (!item) return;
+
+    const input = document.getElementById('writing-input');
+    const feedbackBox = document.getElementById('writing-feedback-box');
+    const rawUserText = input.value.trim();
+
+    if (!rawUserText) {
+        feedbackBox.className = 'rounded-xl p-3 border border-dashed border-[#be185d] bg-[#fdf2f8] text-[#9d174d] text-xs font-bold';
+        feedbackBox.innerHTML = `<i class="fa-solid fa-pen mr-1"></i>Bạn hãy gõ đáp án tiếng Anh vào ô trống trước nhé!`;
+        input.focus();
+        return;
+    }
+
+    const cleanUser = extractCoreAnswer(rawUserText);
+    const cleanCoreAnswer = extractCoreAnswer(item.answer);
+    const fullAnswerLower = String(item.answer || '').trim().toLowerCase();
+    const isCorrect = cleanUser === cleanCoreAnswer || rawUserText.toLowerCase() === fullAnswerLower;
+
+     state.loggedCurrent = true;
+    state.stageLogs = state.stageLogs || [];
+    state.stageLogs.push({
+        stage: getStageMeta('writing').currentStage,
+        question: item.question,
+        expectedAnswer: item.answer,
+        studentAnswer: rawUserText,
+        isCorrect: isCorrect
+    });
+
+    if (isCorrect) {
+        feedbackBox.className = 'rounded-xl p-3 border border-dashed border-[#15803d] bg-[#f0fdf4] text-[#14532d] text-xs space-y-1';
+        feedbackBox.innerHTML = `
+            <div class="font-bold text-[#15803d] flex items-center justify-between">
+                <span><i class="fa-solid fa-circle-check mr-1"></i>Chính xác!</span>
+                <span class="text-[#9d174d]">+10 XP</span>
+            </div>
+            <div>Đáp án đầy đủ (Cột A): <b class="font-mono-code">${item.answer}</b></div>
+        `;
+        input.disabled = true;
+
+        if (!state.solvedCurrent) {
+            state.solvedCurrent = true;
+            state.correctCount += 1;
+            addProgress(10, 1, 0, 'Viết chính xác! (+10 XP & +1 từ mới)');
+        }
+    } else {
+        feedbackBox.className = 'rounded-xl p-3 border border-dashed border-[#be185d] bg-[#fdf2f8] text-[#160e1f] text-xs space-y-1';
+        feedbackBox.innerHTML = `
+            <div class="font-bold text-[#be185d]">
+                <i class="fa-solid fa-circle-xmark mr-1"></i>Chưa khớp rồi! Bạn viết: "${rawUserText}"
+            </div>
+            <div>Đáp án chuẩn (Cột A): <b class="font-mono-code">${item.answer}</b></div>
+        `;
+        input.focus();
+    }
+}
+
+const QUESTIONS_PER_STAGE = 5;
+
+function getStageMeta(mode) {
+    const state = appState.cabinet[mode];
+    const totalQuestions = state.questions.length;
+    const totalStages = Math.ceil(totalQuestions / QUESTIONS_PER_STAGE);
+    const currentStage = Math.floor(state.qIndex / QUESTIONS_PER_STAGE) + 1;
+    const stageStartIdx = (currentStage - 1) * QUESTIONS_PER_STAGE;
+    const stageEndIdx = Math.min(totalQuestions - 1, stageStartIdx + QUESTIONS_PER_STAGE - 1);
+    const isEndOfStage = (state.qIndex === stageEndIdx);
+    const isEndOfLesson = (state.qIndex === totalQuestions - 1);
+    return { totalQuestions, totalStages, currentStage, stageStartIdx, stageEndIdx, isEndOfStage, isEndOfLesson };
+}
+
+function nextLessonQuestion(mode) {
+    const state = appState.cabinet[mode];
+    if (!state.questions || state.questions.length === 0) return;
+
+    const meta = getStageMeta(mode);
+    if (meta.isEndOfStage) {
+        showStageCheckpoint(mode);
+    } else {
+        state.qIndex += 1;
+        renderLessonQuestion(mode);
+    }
+}
+
+function showStageCheckpoint(mode) {
+    const state = appState.cabinet[mode];
+    const meta = getStageMeta(mode);
+    const logs = state.stageLogs || [];
+
+    document.getElementById(`${mode}-practice`).classList.add('hidden');
+    document.getElementById(`${mode}-checkpoint`).classList.remove('hidden');
+
+    const stageCount = meta.stageEndIdx - meta.stageStartIdx + 1;
+    const correctInStage = logs.filter(item => item.isCorrect).length;
+    const stagePercent = Math.round((correctInStage / Math.max(1, stageCount)) * 100);
+
+    document.getElementById(`${mode}-cp-badge`).textContent = `✦ HOÀN THÀNH MÀN ${meta.currentStage} / ${meta.totalStages} ✦`;
+    document.getElementById(`${mode}-cp-title`).textContent = meta.isEndOfLesson
+        ? 'Chúc mừng! Bạn đã hoàn thành toàn bộ bài học!'
+        : `Xong Màn ${meta.currentStage} (Câu ${meta.stageStartIdx + 1}–${meta.stageEndIdx + 1})!`;
+    document.getElementById(`${mode}-cp-summary`).textContent = `Đúng ${correctInStage}/${stageCount} câu (${stagePercent}%) • Thưởng +15 XP hoàn thành màn`;
+
+    const listEl = document.getElementById(`${mode}-cp-list`);
+    listEl.innerHTML = logs.map(d => `
+        <div class="flex items-center justify-between gap-2 py-1 border-b border-dashed border-[#e5e7eb] last:border-none">
+            <span class="truncate"><b>${d.question}</b> → <code class="font-mono-code">${d.studentAnswer}</code></span>
+            <span class="shrink-0 font-bold ${d.isCorrect ? 'text-[#059669]' : 'text-[#be185d]'}">${d.isCorrect ? '✅ Đúng' : '❌ Sai'}</span>
+        </div>
+    `).join('');
+
+    if (meta.isEndOfLesson) {
+        document.getElementById(`${mode}-cp-mid-btns`).classList.add('hidden');
+        document.getElementById(`${mode}-cp-final-btns`).classList.remove('hidden');
+    } else {
+        document.getElementById(`${mode}-cp-final-btns`).classList.add('hidden');
+        document.getElementById(`${mode}-cp-mid-btns`).classList.remove('hidden');
+        const nextStage = meta.currentStage + 1;
+        const nextStart = meta.stageEndIdx + 2;
+        const nextEnd = Math.min(meta.totalQuestions, nextStart + QUESTIONS_PER_STAGE - 1);
+        document.getElementById(`${mode}-cp-next-label`).textContent = `Tiếp tục Màn ${nextStage} (Câu ${nextStart}–${nextEnd})`;
+    }
+}
+
+// Gửi XP, vị trí dừng & mảng chi tiết từng câu trả lời về Google Sheets qua POST
+function sendStageDataToSheet(mode, isFinishedAll) {
+    const state = appState.cabinet[mode];
+    const meta = getStageMeta(mode);
+    const sheetName = state.activeExercise ? state.activeExercise.sheetName : '';
+    const totalScorePercent = Math.round((state.correctCount / Math.max(1, meta.totalQuestions)) * 100);
+    const nextResumeIndex = isFinishedAll ? 0 : (state.qIndex + 1);
+
+    // Cộng thưởng +15 XP hoàn thành màn trên giao diện
+    addProgress(15, 0, 0, isFinishedAll
+        ? `Hoàn thành trọn bài ${sheetName} (${totalScorePercent}%)!`
+        : `Đã lưu Màn ${meta.currentStage} (Câu ${nextResumeIndex}/${meta.totalQuestions})!`);
+
+    if (state.activeExercise) {
+        if (isFinishedAll) {
+            state.activeExercise.completed = true;
+            state.activeExercise.bestScore = `${totalScorePercent}%`;
+            state.activeExercise.resumeIndex = 0;
+        } else {
+            state.activeExercise.resumeIndex = nextResumeIndex;
+            state.activeExercise.totalQuestions = meta.totalQuestions;
+        }
+    }
+
+    const studentId = String(appState.studentId || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    if (GUIDED_STUDENT_IDS.has(studentId)) {
+        fetch(WEB_APP_URL, {
+            method: 'POST',
+            body: JSON.stringify({
+                action: 'saveProgress',
+                studentId: studentId,
+                mode: mode === 'speaking' ? 'Speaking' : 'Writing',
+                sheetName: sheetName,
+                xpGain: 15,
+                scorePercent: totalScorePercent,
+                lessonCompleted: isFinishedAll,
+                resumeIndex: nextResumeIndex,
+                totalQuestions: meta.totalQuestions,
+                details: state.stageLogs || []
+            })
+        }).catch(() => {});
+    }
+
+    state.stageLogs = [];
+}
+
+function continueNextStage(mode) {
+    sendStageDataToSheet(mode, false);
+    const state = appState.cabinet[mode];
+    state.qIndex += 1;
+    document.getElementById(`${mode}-checkpoint`).classList.add('hidden');
+    document.getElementById(`${mode}-practice`).classList.remove('hidden');
+    renderLessonQuestion(mode);
+}
+
+function stopAndSaveStage(mode) {
+    sendStageDataToSheet(mode, false);
+    document.getElementById(`${mode}-checkpoint`).classList.add('hidden');
+    backToCabinet(mode);
+}
+
+function finishWholeLesson(mode) {
+    sendStageDataToSheet(mode, true);
+    document.getElementById(`${mode}-checkpoint`).classList.add('hidden');
+    backToCabinet(mode);
+}
+
     </script>
 </body>
 </html>
