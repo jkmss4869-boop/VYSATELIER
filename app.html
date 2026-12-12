@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vivid Learning (3 Tabs) - Hệ Sinh Thái Học Tiếng Anh May Đo 1-1</title>
+    <!-- Khai báo PWA cho Android & Chrome -->
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#5c1626">
+
+<!-- Khai báo PWA cho iPhone / iPad (Safari) -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Vivid Learning">
+<link rel="apple-touch-icon" href="./icon.png">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts hỗ trợ tiếng Việt đẹp & chữ thêu tay -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Pacifico&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        /* Cấu hình Font chữ chủ đạo - Toàn màn hình tràn viền */
+        body {
+            font-family: 'Quicksand', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .font-embroidered {
+            font-family: 'Pacifico', cursive;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+        }
+
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* =========================================================
+           THEME 1: ĐỎ ĐÔ & NÂU DA BÒ (TRANG BÁO CÁO - MẶC ĐỊNH)
+           ========================================================= */
+        .theme-burgundy {
+            background-color: #5c1626;
+            background-image:
+                repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.04) 0px, rgba(255, 255, 255, 0.04) 1px, transparent 1px, transparent 4px),
+                repeating-linear-gradient(-45deg, rgba(42, 10, 18, 0.35) 0px, rgba(42, 10, 18, 0.35) 1px, transparent 1px, transparent 4px),
+                radial-gradient(circle at 50% 0%, rgba(168, 44, 72, 0.35), rgba(45, 10, 18, 0.5));
+        }
+
+        .nav-burgundy {
+            background-color: #4a2818;
+            background-image:
+                repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.04) 0px, rgba(255, 255, 255, 0.04) 1px, transparent 1px, transparent 3px),
+                repeating-linear-gradient(-45deg, rgba(20, 10, 5, 0.35) 0px, rgba(20, 10, 5, 0.35) 1px, transparent 1px, transparent 3px);
+        }
+
+        /* =========================================================
+           THEME 2: CAM, VÀNG CHANH & XANH LÁ (LUYỆN NÓI)
+           ========================================================= */
+        .theme-citrus {
+            background-color: #244d21;
+            background-image:
+                repeating-linear-gradient(45deg, rgba(244, 232, 92, 0.06) 0px, rgba(244, 232, 92, 0.06) 1px, transparent 1px, transparent 4px),
+                repeating-linear-gradient(-45deg, rgba(16, 38, 14, 0.35) 0px, rgba(16, 38, 14, 0.35) 1px, transparent 1px, transparent 4px),
+                radial-gradient(circle at 50% 0%, rgba(249, 115, 22, 0.24), rgba(18, 43, 16, 0.5));
+        }
+
+        .nav-citrus {
+            background-color: #183616;
+            background-image:
+                repeating-linear-gradient(45deg, rgba(244, 232, 92, 0.05) 0px, rgba(244, 232, 92, 0.05) 1px, transparent 1px, transparent 3px),
+                repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.3) 0px, rgba(0, 0, 0, 0.3) 1px, transparent 1px, transparent 3px);
+        }
+
+        /* =========================================================
+           THEME 3: XANH LAM SỌC TRẮNG & XANH DƯƠNG ĐẬM (SHADOWING)
+           ========================================================= */
+        .theme-stripes {
+            background-color: #36649c;
+            background-image:
+                repeating-linear-gradient(
+                    90deg,
+                    rgba(255, 255, 255, 0.16) 0px,
+                    rgba(255, 255, 255, 0.16) 6px,
+                    transparent 6px,
+                    transparent 18px
+                ),
+                repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.04) 0px, rgba(255, 255, 255, 0.04) 1px, transparent 1px, transparent 3px),
+                radial-gradient(circle at 50% 0%, rgba(96, 165, 250, 0.22), rgba(15, 35, 66, 0.45));
+        }
+
+        .nav-stripes {
+            background-color: #162f52;
+            background-image:
+                repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.04) 0px, rgba(255, 255, 255, 0.04) 1px, transparent 1px, transparent 3px),
+                repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.25) 0px, rgba(0, 0, 0, 0.25) 1px, transparent 1px, transparent 3px);
+        }
+
+        /* =========================================================
+           CHẤT LIỆU VẢI LANH MỘC & CÁC CHI TIẾT MAY ĐO (TACTILE UI)
+           ========================================================= */
+        .linen-patch {
+            background-color: #fdfbf7;
+            background-image:
+                repeating-linear-gradient(0deg, rgba(180, 165, 145, 0.08) 0px, rgba(180, 165, 145, 0.08) 1px, transparent 1px, transparent 3px),
+                repeating-linear-gradient(90deg, rgba(180, 165, 145, 0.08) 0px, rgba(180, 165, 145, 0.08) 1px, transparent 1px, transparent 3px);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        }
+
+        .stitched-border-gold {
+            border: 2px dashed #f3d59b;
+        }
+
+        .stitched-border-lemon {
+            border: 2px dashed #f4e85c;
+        }
+
+        .stitched-border-white {
+            border: 2px dashed #ffffff;
+        }
+
+        /* Đường thêu chữ thập X */
+        .cross-stitch-row {
+            font-size: 9px;
+            letter-spacing: 3px;
+            line-height: 1;
+            overflow: hidden;
+            white-space: nowrap;
+            user-select: none;
+            opacity: 0.85;
+        }
+
+        /* Thước dây thợ may (Measuring Tape XP Bar) */
+        .measuring-tape {
+            background: linear-gradient(180deg, #f8e16c 0%, #e6c229 100%);
+            border: 1.5px solid #9c7c16;
+            box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.7), 0 2px 4px rgba(0, 0, 0, 0.15);
+            position: relative;
+        }
+
+        .tape-ticks {
+            background-image: repeating-linear-gradient(
+                90deg,
+                #5c4708 0px,
+                #5c4708 1.5px,
+                transparent 1.5px,
+                transparent 8px
+            );
+        }
+
+        /* Cúc áo 4 lỗ (4-Hole Sewing Button) */
+        .sewing-button {
+            border-radius: 9999px;
+            position: relative;
+            box-shadow:
+                0 4px 6px rgba(0, 0, 0, 0.25),
+                inset 0 2px 3px rgba(255, 255, 255, 0.55),
+                inset 0 -2px 4px rgba(0, 0, 0, 0.3);
+            transition: transform 0.18s ease;
+        }
+
+        .sewing-button:hover {
+            transform: scale(1.07) rotate(6deg);
+        }
+
+        .sewing-button::after {
+            content: '';
+            position: absolute;
+            inset: 5px;
+            border-radius: 9999px;
+            border: 1.5px solid rgba(0, 0, 0, 0.18);
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Nút bấm nổi 3D may đo */
+        .btn-leather {
+            background: linear-gradient(180deg, #7c472b 0%, #572f1a 100%);
+            box-shadow: 0 4px 0 #361b0d, 0 6px 12px rgba(0, 0, 0, 0.28);
+            transition: all 0.15s ease;
+        }
+        .btn-leather:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #361b0d;
+        }
+
+        .btn-orange {
+            background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%);
+            box-shadow: 0 4px 0 #9a3412, 0 6px 12px rgba(0, 0, 0, 0.28);
+            transition: all 0.15s ease;
+        }
+        .btn-orange:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #9a3412;
+        }
+
+        .btn-navy {
+            background: linear-gradient(180deg, #254b80 0%, #162f52 100%);
+            box-shadow: 0 4px 0 #0b192e, 0 6px 12px rgba(0, 0, 0, 0.28);
+            transition: all 0.15s ease;
+        }
+        .btn-navy:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #0b192e;
+        }
+
+        /* Thanh cuộn tinh gọn bên trong khung app */
+        .app-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .app-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .app-scroll::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 9999px;
+        }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            70% { transform: scale(1.22); opacity: 0; }
+            100% { transform: scale(1.22); opacity: 0; }
+        }
+        .recording-pulse::before {
+            content: '';
+            position: absolute;
+            inset: -6px;
+            border-radius: 9999px;
+            border: 3px solid #f4e85c;
+            animation: pulse-ring 1.3s infinite;
+        }
+    </style>
+</head>
+<body id="app-shell" class="theme-burgundy min-h-screen flex flex-col transition-all duration-300">
+
+    <!-- ĐƯỜNG THÊU CHỮ THẬP TRÊN CÙNG TRÀN VIỀN -->
+    <div id="top-cross-stitch" class="cross-stitch-row w-full text-center text-[#f3d59b] pt-2.5 pb-1">✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕</div>
+
+    <!-- HEADER CHUNG: NHÃN VẢI THƯƠNG HIỆU & ID HỌC SINH DÙNG CHUNG -->
+    <header class="w-full max-w-lg mx-auto px-4 py-2.5 flex items-center justify-between">
+        <div class="linen-patch px-4 py-2 rounded-xl border border-[#d6cbb8] flex items-center gap-2">
+            <i id="logo-icon" class="fa-solid fa-scissors text-[#7a1c31] text-sm"></i>
+            <span class="font-bold text-xs tracking-wider text-[#2d1b14] uppercase">Vivid Learning</span>
+        </div>
+
+        <!-- Nút chạm đổi ID học sinh (Lưu localStorage dùng chung toàn App) -->
+        <button onclick="openIdModal()" class="linen-patch px-3.5 py-2 rounded-xl border border-dashed border-[#8c7a65] flex items-center gap-1.5 cursor-pointer hover:brightness-95 active:scale-95 transition" title="Chạm để đổi ID học sinh">
+            <span id="id-dot" class="w-2 h-2 rounded-full bg-[#7a1c31]"></span>
+            <span class="text-[11px] font-bold text-[#5c4d3c]">ID:</span>
+            <span id="display-student-id" class="font-mono-code text-xs font-bold text-[#7a1c31] uppercase">VY</span>
+            <i class="fa-solid fa-pen text-[10px] text-[#8c7a65] ml-0.5"></i>
+        </button>
+    </header>
+
+    <!-- THÔNG BÁO RUY-BĂNG VẢI (TOAST NOTIFICATION) -->
+    <div id="toast-banner" class="hidden w-full max-w-lg mx-auto px-4 mb-2">
+        <div class="px-3.5 py-2.5 rounded-xl bg-[#fdfbf7] border-2 border-dashed border-[#7a1c31] text-[#2d1b14] text-xs font-bold shadow-lg flex items-center justify-between transition-all">
+            <span id="toast-message">Đã cộng +20 XP vào hồ sơ!</span>
+            <i class="fa-solid fa-sparkles text-[#d97706]"></i>
+        </div>
+    </div>
+
+    <!-- NỘI DUNG CHÍNH THOÁNG RỘNG TOÀN MÀN HÌNH -->
+    <main class="flex-1 w-full max-w-lg mx-auto px-4 pb-28 space-y-4">
+
+            <!-- ========================================================== -->
+            <!-- TAB 1: BÁO CÁO HỌC TẬP (MẶC ĐỊNH - ĐỎ ĐÔ & NÂU DA BÒ)     -->
+            <!-- ========================================================== -->
+            <section id="tab-dashboard" class="space-y-4">
+                <div class="text-center py-1">
+                    <h1 class="font-embroidered text-3xl text-[#fdfbf7]">Báo Cáo Học Tập</h1>
+                    <p class="text-xs text-[#f3d59b] font-bold tracking-wider mt-0.5">✦ SỔ MAY ĐO TIẾN ĐỘ CÁ NHÂN 1-1 ✦</p>
+                </div>
+
+                <!-- Thẻ Cấp Độ & Thước Dây XP -->
+                <div class="linen-patch rounded-3xl p-4 border-2 border-[#4a2818]">
+                    <div class="border-2 border-dashed border-[#7a1c31] rounded-2xl p-3.5 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2 bg-[#7a1c31] text-[#fdfbf7] px-3 py-1 rounded-xl border border-dashed border-[#f3d59b] shadow-sm">
+                                <i class="fa-solid fa-star text-[#facc15] text-xs"></i>
+                                <span id="dash-level" class="text-xs font-bold uppercase tracking-wide">Cấp 4</span>
+                            </div>
+                            <span id="dash-xp-text" class="font-mono-code text-sm font-bold text-[#5c1626]">1400 XP</span>
+                        </div>
+
+                        <!-- Thanh tiến độ hình Thước Dây Thợ May -->
+                        <div class="space-y-1.5">
+                            <div class="measuring-tape h-7 rounded-lg overflow-hidden relative flex items-center px-2">
+                                <div class="tape-ticks absolute inset-x-0 bottom-0 h-2.5 opacity-60"></div>
+                                <!-- Phần chỉ đỏ đô đã dệt được -->
+                                <div id="dash-xp-bar" class="h-full bg-[#7a1c31]/30 border-r-2 border-[#7a1c31] transition-all duration-500" style="width: 75%;"></div>
+                                <!-- Ghim băng đánh dấu vị trí hiện tại -->
+                                <div id="dash-xp-pin" class="absolute top-0.5 -translate-x-1/2 text-[#7a1c31] drop-shadow transition-all duration-500" style="left: 75%;">
+                                    <i class="fa-solid fa-thumbtack text-sm"></i>
+                                </div>
+                                <div class="relative z-10 w-full flex justify-between text-[10px] font-mono-code font-bold text-[#4a3504] px-1">
+                                    <span>0</span>
+                                    <span>50</span>
+                                    <span>100</span>
+                                    <span>150</span>
+                                    <span>200</span>
+                                </div>
+                            </div>
+                            <p id="dash-xp-remaining" class="text-[11px] text-right font-bold text-[#6e3c23]">
+                                Còn 200 XP nữa tới Cấp 5
+                            </p>
+                        </div>
+
+                        <!-- Lưới 4 chỉ số may đo (Streak, Lượt học, Từ mới, Đã ôn) -->
+                        <div class="grid grid-cols-2 gap-2.5 pt-1">
+                            <div class="bg-[#f7f1e6] rounded-xl p-2.5 border border-dashed border-[#a68a6d] flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-lg bg-[#7a1c31] text-[#f3d59b] flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-fire text-sm"></i>
+                                </div>
+                                <div>
+                                    <div class="text-xs font-bold text-[#2d1b14]">1 ngày</div>
+                                    <div class="text-[10px] font-semibold text-[#6e3c23]">Chuỗi liên tiếp</div>
+                                </div>
+                            </div>
+
+                            <div class="bg-[#f7f1e6] rounded-xl p-2.5 border border-dashed border-[#a68a6d] flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-lg bg-[#4a2818] text-[#f3d59b] flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-layer-group text-sm"></i>
+                                </div>
+                                <div>
+                                    <div id="dash-sessions" class="text-xs font-bold text-[#2d1b14]">14 lượt</div>
+                                    <div class="text-[10px] font-semibold text-[#6e3c23]">Buổi tự luyện</div>
+                                </div>
+                            </div>
+
+                            <div class="bg-[#f7f1e6] rounded-xl p-2.5 border border-dashed border-[#a68a6d] flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-lg bg-[#8f243c] text-[#fdfbf7] flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-seedling text-sm"></i>
+                                </div>
+                                <div>
+                                    <div id="dash-new-words" class="text-xs font-bold text-[#2d1b14]">83 từ mới</div>
+                                    <div class="text-[10px] font-semibold text-[#6e3c23]">Đã dệt vào kho</div>
+                                </div>
+                            </div>
+
+                            <div class="bg-[#f7f1e6] rounded-xl p-2.5 border border-dashed border-[#a68a6d] flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-lg bg-[#6e3c23] text-[#fdfbf7] flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-rotate text-sm"></i>
+                                </div>
+                                <div>
+                                    <div id="dash-reviewed-words" class="text-xs font-bold text-[#2d1b14]">132 lượt</div>
+                                    <div class="text-[10px] font-semibold text-[#6e3c23]">Từ vựng đã ôn</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hộp Cúc Áo Thành Tựu Sưu Tầm -->
+                <div class="linen-patch rounded-3xl p-4 border-2 border-[#4a2818]">
+                    <div class="border-2 border-dashed border-[#6e3c23] rounded-2xl p-3.5 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-[#5c1626] flex items-center gap-1.5">
+                                <i class="fa-solid fa-medal text-[#b45309]"></i> Danh hiệu sưu tầm (2/5)
+                            </span>
+                            <span class="text-[10px] font-semibold text-[#6e3c23]">Chạm cúc áo để xem</span>
+                        </div>
+
+                        <!-- Hàng Cúc Áo 4 Lỗ -->
+                        <div class="flex items-center justify-between gap-2 py-1">
+                            <button onclick="selectBadge('Mũi Chỉ Khởi Đầu — Hoàn thành bài luyện nói đầu tiên trên app.')" class="sewing-button w-11 h-11 bg-gradient-to-br from-[#b45309] to-[#78350f] flex items-center justify-center cursor-pointer" title="Mũi Chỉ Khởi Đầu">
+                                <i class="fa-solid fa-feather-pointed text-[#fef3c7] text-sm"></i>
+                            </button>
+
+                            <button onclick="selectBadge('Người Dệt Ngôn Từ — Cấp 3 • Đạt mốc 50 từ vựng đã học & ôn tập.')" class="sewing-button w-11 h-11 bg-gradient-to-br from-[#9f1239] to-[#5c1626] ring-2 ring-[#f3d59b] flex items-center justify-center cursor-pointer" title="Người Dệt Ngôn Từ">
+                                <i class="fa-solid fa-wand-magic-sparkles text-[#fde68a] text-sm"></i>
+                            </button>
+
+                            <button onclick="selectBadge('Thợ May Bền Bỉ (Chưa mở khóa) — Duy trì chuỗi luyện tập 7 ngày liên tiếp.')" class="sewing-button w-11 h-11 bg-[#d6cfc4] opacity-65 flex items-center justify-center cursor-pointer" title="Chưa mở khóa">
+                                <i class="fa-solid fa-lock text-[#57534e] text-xs"></i>
+                            </button>
+
+                            <button onclick="selectBadge('Đôi Tai Nhạy Bén (Chưa mở khóa) — Hoàn thành 10 bài luyện nghe Shadowing.')" class="sewing-button w-11 h-11 bg-[#d6cfc4] opacity-65 flex items-center justify-center cursor-pointer" title="Chưa mở khóa">
+                                <i class="fa-solid fa-lock text-[#57534e] text-xs"></i>
+                            </button>
+
+                            <button onclick="selectBadge('Nghệ Nhân May Đo (Chưa mở khóa) — Đạt Cấp độ 10 và sở hữu 300 từ vựng.')" class="sewing-button w-11 h-11 bg-[#d6cfc4] opacity-65 flex items-center justify-center cursor-pointer" title="Chưa mở khóa">
+                                <i class="fa-solid fa-lock text-[#57534e] text-xs"></i>
+                            </button>
+                        </div>
+
+                        <div id="badge-description" class="bg-[#f5ede0] rounded-xl px-3 py-2 border border-dashed border-[#a68a6d] text-[11px] font-semibold text-[#4a2818]">
+                            Người Dệt Ngôn Từ — Cấp 3 • Đạt mốc 50 từ vựng đã học & ôn tập.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lời nhắn từ Giáo viên 1-1 dành cho Phụ huynh & Học sinh -->
+                <div class="linen-patch rounded-3xl p-4 border-2 border-[#4a2818]">
+                    <div class="border-2 border-dashed border-[#7a1c31] rounded-2xl p-3.5 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="bg-[#4a2818] text-[#f3d59b] text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+                                <i class="fa-solid fa-note-sticky mr-1"></i>Nhận xét buổi học 1-1
+                            </span>
+                            <span class="text-[10px] font-bold text-[#7a1c31]">Hôm nay</span>
+                        </div>
+                        <p class="text-xs text-[#2d1b14] leading-relaxed font-medium">
+                            "Con phát âm đuôi <span class="font-mono-code font-bold text-[#7a1c31]">/t/</span> và <span class="font-mono-code font-bold text-[#7a1c31]">/d/</span> tiến bộ rõ rệt so với tuần trước. Tuần này con mở app luyện thêm 5 phút phản xạ mỗi tối để giữ nhịp nhé!"
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================== -->
+            <!-- TAB 2: LUYỆN NÓI SPEECH-TO-TEXT (CAM, VÀNG CHANH & XANH LÁ) -->
+            <!-- ========================================================== -->
+            <section id="tab-speaking" class="hidden space-y-4">
+                <div class="text-center py-1">
+                    <h1 class="font-embroidered text-3xl text-[#fdfbf7]">Luyện Nói 1-1</h1>
+                    <p class="text-xs text-[#f4e85c] font-bold tracking-wider mt-0.5">✦ KHÂU TỪNG ÂM TIẾT CHUẨN XÁC ✦</p>
+                </div>
+
+                <!-- Nhãn bài học may đo (Tag giấy màu vàng chanh & viền xanh lá) -->
+                <div class="linen-patch rounded-3xl p-4 border-2 border-[#183616]">
+                    <div class="border-2 border-dashed border-[#244d21] rounded-2xl p-4 space-y-4">
+
+                        <!-- Header Bài học -->
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2 bg-[#fef08a] border border-dashed border-[#244d21] px-3 py-1 rounded-full">
+                                <span class="w-2.5 h-2.5 rounded-full bg-[#ea580c]"></span>
+                                <span class="text-xs font-bold text-[#183616]">Unit 1: Phản xạ giao tiếp</span>
+                            </div>
+                            <span class="text-xs font-bold text-[#ea580c]">Câu 3/10</span>
+                        </div>
+
+                        <!-- Thẻ câu mẫu tiếng Anh -->
+                        <div class="bg-[#f4f9f1] rounded-2xl p-4 border-2 border-dashed border-[#4d7c0f] text-center space-y-2">
+                            <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#dcfce7] text-[#166534]">
+                                Mẫu câu may đo riêng
+                            </span>
+                            <p id="speaking-prompt-en" class="text-lg font-bold text-[#183616]">
+                                "I am stitching my English skills day by day."
+                            </p>
+                            <p id="speaking-prompt-ipa" class="font-mono-code text-xs text-[#ea580c] font-bold">
+                                /aɪ æm ˈstɪtʃ.ɪŋ maɪ ˈɪŋ.ɡlɪʃ skɪlz deɪ baɪ deɪ/
+                            </p>
+                            <p id="speaking-prompt-vi" class="text-xs text-[#4b5563] font-medium">
+                                (Mình đang trau dồi kỹ năng tiếng Anh từng ngày một.)
+                            </p>
+                        </div>
+
+                        <!-- Khu vực Micro Speech-to-Text màu Cam & Vàng Chanh -->
+                        <div class="flex flex-col items-center space-y-3 pt-1">
+                            <button id="mic-btn" onclick="simulateSpeaking()" class="btn-orange relative w-20 h-20 rounded-full border-2 border-dashed border-[#f4e85c] text-white flex items-center justify-center cursor-pointer">
+                                <i class="fa-solid fa-microphone text-2xl"></i>
+                            </button>
+                            <p id="speaking-status" class="text-xs font-bold text-[#244d21] text-center">
+                                Chạm vào nút Cam để đọc to câu trên nhé!
+                            </p>
+                        </div>
+
+                        <!-- Kết quả nhận diện giọng nói -->
+                        <div id="speaking-result-box" class="hidden bg-[#fefce8] rounded-xl p-3 border border-dashed border-[#ea580c] space-y-1.5">
+                            <div class="flex items-center justify-between text-xs font-bold">
+                                <span class="text-[#166534]"><i class="fa-solid fa-circle-check mr-1"></i>Độ chuẩn xác: 94%</span>
+                                <span class="text-[#ea580c]">+20 XP & +1 từ đã ôn</span>
+                            </div>
+                            <p class="text-[11px] text-[#374151]">
+                                Hệ thống nghe được: <span class="font-bold italic text-[#183616]">"I am stitching my English skills day by day."</span>
+                            </p>
+                        </div>
+
+                        <!-- Nút đổi câu tiếp theo -->
+                        <button onclick="nextSpeakingSentence()" class="w-full py-2.5 rounded-xl bg-[#244d21] hover:bg-[#1b3b19] text-[#f4e85c] font-bold text-xs border border-dashed border-[#f4e85c] flex items-center justify-center gap-2 cursor-pointer transition">
+                            <i class="fa-solid fa-forward-step"></i> Đổi sang mẫu câu tiếp theo
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================== -->
+            <!-- TAB 3: SHADOWING LUYỆN NGHE (XANH LAM SỌC TRẮNG & XANH ĐẬM)-->
+            <!-- ========================================================== -->
+            <section id="tab-shadowing" class="hidden space-y-4">
+                <div class="text-center py-1">
+                    <h1 class="font-embroidered text-3xl text-[#fdfbf7]">Shadowing</h1>
+                    <p class="text-xs text-[#dbeafe] font-bold tracking-wider mt-0.5">✦ BẮT NHỊP NGỮ ĐIỆU NGƯỜI BẢN XỨ ✦</p>
+                </div>
+
+                <!-- Khung luyện nghe tông Xanh lam & Xanh dương đậm -->
+                <div class="linen-patch rounded-3xl p-4 border-2 border-[#162f52]">
+                    <div class="border-2 border-dashed border-[#1e40af] rounded-2xl p-4 space-y-4">
+
+                        <div class="flex items-center justify-between border-b border-dashed border-[#93c5fd] pb-2.5">
+                            <span class="bg-[#162f52] text-white text-xs font-bold px-3 py-1 rounded-full border border-dashed border-[#93c5fd]">
+                                <i class="fa-solid fa-headphones mr-1"></i> Hội thoại 1-1
+                            </span>
+                            <button onclick="togglePlaybackSpeed(this)" class="text-xs font-mono-code font-bold text-[#162f52] bg-[#dbeafe] border border-[#3b82f6] px-2.5 py-0.5 rounded-full cursor-pointer">
+                                Tốc độ: 1.0x
+                            </button>
+                        </div>
+
+                        <!-- Thẻ sóng âm & Câu thoại đánh dấu trọng âm -->
+                        <div class="bg-[#eff6ff] rounded-2xl p-4 border border-dashed border-[#2563eb] space-y-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-[#162f52] text-white flex items-center justify-center shrink-0 shadow">
+                                    <i class="fa-solid fa-volume-high text-sm"></i>
+                                </div>
+                                <!-- Thanh sóng âm -->
+                                <div class="flex-1 space-y-1.5">
+                                    <div class="w-full h-2.5 bg-[#bfdbfe] rounded-full overflow-hidden">
+                                        <div id="shadowing-progress" class="h-full bg-[#162f52] rounded-full transition-all duration-300" style="width: 35%;"></div>
+                                    </div>
+                                    <div class="flex justify-between text-[10px] font-mono-code font-bold text-[#1e3a8a]">
+                                        <span id="shadowing-status-text">Sẵn sàng phát mẫu</span>
+                                        <span>00:08</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-white rounded-xl p-3 border border-[#bfdbfe] space-y-1">
+                                <p class="text-[10px] font-bold text-[#2563eb] uppercase">Chú ý nối âm & nhấn trọng âm:</p>
+                                <p class="text-sm font-bold text-[#162f52] leading-relaxed">
+                                    "Take your <span class="underline decoration-wavy decoration-[#2563eb]">time</span>, focus_on <span class="underline decoration-wavy decoration-[#2563eb]">progress</span>, and enjoy the <span class="underline decoration-wavy decoration-[#2563eb]">journey</span>."
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Nút điều khiển Shadowing tông Xanh lam & Xanh dương đậm -->
+                        <div class="grid grid-cols-2 gap-3">
+                            <button onclick="simulateShadowing()" class="btn-navy text-white font-bold text-xs py-3 rounded-xl border border-dashed border-[#93c5fd] flex items-center justify-center gap-2 cursor-pointer">
+                                <i class="fa-solid fa-play"></i> Nghe & Nhại Lại
+                            </button>
+                            <button onclick="completeShadowing()" class="bg-[#36649c] hover:bg-[#2a5282] text-white font-bold text-xs py-3 rounded-xl border border-dashed border-white shadow-md flex items-center justify-center gap-2 cursor-pointer transition active:scale-95">
+                                <i class="fa-solid fa-check-double"></i> Hoàn Thành (+30 XP)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+    </main>
+
+    <!-- THANH ĐIỀU HƯỚNG DƯỚI ĐÁY CỐ ĐỊNH TRÀN VIỀN (3 TÍNH NĂNG CỐT LÕI) -->
+    <div class="fixed bottom-0 inset-x-0 z-30 shadow-[0_-6px_20px_rgba(0,0,0,0.3)]">
+        <!-- ĐƯỜNG THÊU CHỮ THẬP NGĂN CÁCH BOTTOM BAR -->
+        <div id="bottom-stitch-bar" class="cross-stitch-row w-full text-center bg-[#4a2818] text-[#f3d59b] pt-1 transition-colors duration-300">✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕</div>
+
+        <nav id="bottom-nav" class="nav-burgundy w-full px-3 py-2.5 transition-all duration-300">
+            <div class="max-w-lg mx-auto flex justify-around items-center">
+                <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-item flex flex-col items-center gap-1 px-5 py-1.5 rounded-2xl bg-[#6b1d2f] stitched-border-gold text-[#fdfbf7] transition cursor-pointer">
+                    <i class="fa-solid fa-clipboard-check text-base text-[#f3d59b]"></i>
+                    <span class="text-[11px] font-bold">Báo Cáo</span>
+                </button>
+
+                <button onclick="switchTab('speaking')" id="nav-speaking" class="nav-item flex flex-col items-center gap-1 px-5 py-1.5 rounded-2xl text-white/75 hover:text-white transition cursor-pointer">
+                    <i class="fa-solid fa-microphone-lines text-base"></i>
+                    <span class="text-[11px] font-bold">Luyện Nói</span>
+                </button>
+
+                <button onclick="switchTab('shadowing')" id="nav-shadowing" class="nav-item flex flex-col items-center gap-1 px-5 py-1.5 rounded-2xl text-white/75 hover:text-white transition cursor-pointer">
+                    <i class="fa-solid fa-headphones-simple text-base"></i>
+                    <span class="text-[11px] font-bold">Shadowing</span>
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <!-- MODAL ĐỔI ID HỌC SINH (KHÔNG DÙNG ALERT/PROMPT) -->
+    <div id="id-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-5">
+        <div class="linen-patch w-full max-w-[340px] rounded-3xl p-4 border-2 border-[#4a2818] shadow-2xl">
+            <div class="border-2 border-dashed border-[#7a1c31] rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-bold text-[#5c1626]">
+                        <i class="fa-solid fa-id-badge mr-1"></i> Nhập ID Học Sinh
+                    </h3>
+                    <button onclick="closeIdModal()" class="text-[#6e3c23] hover:text-[#2d1b14] cursor-pointer">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <p class="text-[11px] text-[#5c4d3c]">
+                    ID này sẽ tự động đồng bộ cho cả Báo Cáo, Luyện Nói và Shadowing.
+                </p>
+                <input id="student-id-input" type="text" value="vy" placeholder="Ví dụ: vy, minh, an..." class="w-full px-3 py-2 rounded-xl bg-white border-2 border-[#a68a6d] font-mono-code text-sm font-bold text-[#2d1b14] uppercase focus:outline-none focus:border-[#7a1c31]">
+                <div class="flex gap-2 pt-1">
+                    <button onclick="closeIdModal()" class="flex-1 py-2 rounded-xl bg-[#e7dec8] text-[#4a2818] text-xs font-bold cursor-pointer">
+                        Hủy
+                    </button>
+                    <button onclick="saveStudentId()" class="flex-1 py-2 rounded-xl btn-leather text-[#fdfbf7] text-xs font-bold border border-dashed border-[#f3d59b] cursor-pointer">
+                        Lưu ID
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Trạng thái dữ liệu dùng chung toàn hệ sinh thái 3 Tab
+        const appState = {
+            studentId: 'VY',
+            xp: 1400,
+            level: 4,
+            nextLevelXp: 1600,
+            baseLevelXp: 800,
+            sessions: 14,
+            newWords: 83,
+            reviewedWords: 132,
+            speakingIndex: 0,
+            speedIndex: 0
+        };
+
+        const speakingSentences = [
+            {
+                en: '"I am stitching my English skills day by day."',
+                ipa: '/aɪ æm ˈstɪtʃ.ɪŋ maɪ ˈɪŋ.ɡlɪʃ skɪlz deɪ baɪ deɪ/',
+                vi: '(Mình đang trau dồi kỹ năng tiếng Anh từng ngày một.)'
+            },
+            {
+                en: '"Every small step builds real confidence."',
+                ipa: '/ˈev.ri smɔːl step bɪldz rɪəl ˈkɒn.fɪ.dəns/',
+                vi: '(Mỗi bước nhỏ đều xây dựng nên sự tự tin thực thụ.)'
+            },
+            {
+                en: '"Speaking naturally is all about rhythm."',
+                ipa: '/ˈspiː.kɪŋ ˈnætʃ.ər.əl.i ɪz ɔːl əˈbaʊt ˈrɪð.əm/',
+                vi: '(Nói tự nhiên cốt lõi nằm ở nhịp điệu.)'
+            }
+        ];
+
+        const playbackSpeeds = ['1.0x', '0.8x', '1.2x'];
+
+        // Cấu hình giao diện may đo riêng cho từng trang
+        const pageThemes = {
+            dashboard: {
+                shellClass: 'theme-burgundy',
+                navClass: 'nav-burgundy',
+                bottomBarBg: 'bg-[#4a2818]',
+                stitchTextColor: 'text-[#f3d59b]',
+                activeBtnClasses: ['bg-[#6b1d2f]', 'stitched-border-gold', 'text-[#fdfbf7]'],
+                iconColor: 'text-[#f3d59b]',
+                headerAccent: '#7a1c31'
+            },
+            speaking: {
+                shellClass: 'theme-citrus',
+                navClass: 'nav-citrus',
+                bottomBarBg: 'bg-[#183616]',
+                stitchTextColor: 'text-[#f4e85c]',
+                activeBtnClasses: ['bg-[#ea580c]', 'stitched-border-lemon', 'text-[#fdfbf7]'],
+                iconColor: 'text-[#f4e85c]',
+                headerAccent: '#ea580c'
+            },
+            shadowing: {
+                shellClass: 'theme-stripes',
+                navClass: 'nav-stripes',
+                bottomBarBg: 'bg-[#162f52]',
+                stitchTextColor: 'text-[#93c5fd]',
+                activeBtnClasses: ['bg-[#36649c]', 'stitched-border-white', 'text-[#fdfbf7]'],
+                iconColor: 'text-[#ffffff]',
+                headerAccent: '#162f52'
+            }
+        };
+
+        // Khởi tạo dữ liệu từ localStorage an toàn
+        window.onload = function () {
+            try {
+                const savedId = localStorage.getItem('vivid_student_id');
+                if (savedId) {
+                    appState.studentId = savedId.toUpperCase();
+                    document.getElementById('display-student-id').textContent = appState.studentId;
+                    document.getElementById('student-id-input').value = appState.studentId;
+                }
+            } catch (e) {
+                // Bỏ qua nếu trình duyệt chặn storage trong iframe
+            }
+        };
+
+        // Chuyển đổi giữa 3 Tab kèm đổi màu chất liệu vải
+        function switchTab(tabName) {
+            const shell = document.getElementById('app-shell');
+            const bottomNav = document.getElementById('bottom-nav');
+            const topStitch = document.getElementById('top-cross-stitch');
+            const bottomStitch = document.getElementById('bottom-stitch-bar');
+            const theme = pageThemes[tabName];
+
+            shell.classList.remove('theme-burgundy', 'theme-citrus', 'theme-stripes');
+            shell.classList.add(theme.shellClass);
+
+            bottomNav.classList.remove('nav-burgundy', 'nav-citrus', 'nav-stripes');
+            bottomNav.classList.add(theme.navClass);
+
+            topStitch.className = `cross-stitch-row text-center pt-2 pb-1 ${theme.stitchTextColor}`;
+            bottomStitch.className = `cross-stitch-row text-center pt-1 transition-colors duration-300 ${theme.bottomBarBg} ${theme.stitchTextColor}`;
+
+            document.getElementById('logo-icon').style.color = theme.headerAccent;
+            document.getElementById('id-dot').style.backgroundColor = theme.headerAccent;
+            document.getElementById('display-student-id').style.color = theme.headerAccent;
+
+            ['dashboard', 'speaking', 'shadowing'].forEach(t => {
+                document.getElementById('tab-' + t).classList.add('hidden');
+                const navBtn = document.getElementById('nav-' + t);
+                navBtn.className = 'nav-item flex flex-col items-center gap-1 px-5 py-1.5 rounded-2xl text-white/75 hover:text-white transition cursor-pointer';
+                const icon = navBtn.querySelector('i');
+                icon.classList.remove('text-[#f3d59b]', 'text-[#f4e85c]', 'text-[#ffffff]');
+            });
+
+            document.getElementById('tab-' + tabName).classList.remove('hidden');
+            const activeBtn = document.getElementById('nav-' + tabName);
+            activeBtn.classList.remove('text-white/75');
+            activeBtn.classList.add(...theme.activeBtnClasses);
+            activeBtn.querySelector('i').classList.add(theme.iconColor);
+        }
+
+        // Hiển thị thông báo Ruy-băng ngắn gọn
+        function showToast(msg) {
+            const toast = document.getElementById('toast-banner');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2800);
+        }
+
+        // Cập nhật đồng bộ XP & chỉ số lên trang Báo Cáo
+        function addProgress(xpGain, newWordGain = 0, reviewedGain = 0, label = '') {
+            appState.xp += xpGain;
+            appState.sessions += 1;
+            appState.newWords += newWordGain;
+            appState.reviewedWords += reviewedGain;
+
+            if (appState.xp >= appState.nextLevelXp) {
+                appState.level += 1;
+                appState.baseLevelXp = appState.nextLevelXp;
+                appState.nextLevelXp += 800;
+            }
+
+            const progressInLevel = appState.xp - appState.baseLevelXp;
+            const totalNeeded = appState.nextLevelXp - appState.baseLevelXp;
+            const percent = Math.min(95, Math.max(10, Math.round((progressInLevel / totalNeeded) * 100)));
+            const remaining = appState.nextLevelXp - appState.xp;
+
+            document.getElementById('dash-level').textContent = `Cấp ${appState.level}`;
+            document.getElementById('dash-xp-text').textContent = `${appState.xp} XP`;
+            document.getElementById('dash-xp-bar').style.width = `${percent}%`;
+            document.getElementById('dash-xp-pin').style.left = `${percent}%`;
+            document.getElementById('dash-xp-remaining').textContent = `Còn ${remaining} XP nữa tới Cấp ${appState.level + 1}`;
+            document.getElementById('dash-sessions').textContent = `${appState.sessions} lượt`;
+            document.getElementById('dash-new-words').textContent = `${appState.newWords} từ mới`;
+            document.getElementById('dash-reviewed-words').textContent = `${appState.reviewedWords} lượt`;
+
+            showToast(label || `+${xpGain} XP đã đồng bộ về Báo Cáo!`);
+        }
+
+        // Tương tác Tab 1: Xem chi tiết cúc áo thành tựu
+        function selectBadge(description) {
+            document.getElementById('badge-description').textContent = description;
+        }
+
+        // Tương tác Tab 2: Luyện Nói Speech-to-Text
+        function simulateSpeaking() {
+            const micBtn = document.getElementById('mic-btn');
+            const statusText = document.getElementById('speaking-status');
+            const resultBox = document.getElementById('speaking-result-box');
+
+            micBtn.classList.add('recording-pulse');
+            statusText.textContent = 'Đang lắng nghe giọng nói của bạn...';
+            resultBox.classList.add('hidden');
+
+            setTimeout(() => {
+                micBtn.classList.remove('recording-pulse');
+                statusText.textContent = 'Tuyệt vời! Chạm Micro nếu muốn luyện lại câu này.';
+                resultBox.classList.remove('hidden');
+                addProgress(20, 0, 1, 'Luyện nói chuẩn 94%! (+20 XP)');
+            }, 1100);
+        }
+
+        function nextSpeakingSentence() {
+            appState.speakingIndex = (appState.speakingIndex + 1) % speakingSentences.length;
+            const item = speakingSentences[appState.speakingIndex];
+            document.getElementById('speaking-prompt-en').textContent = item.en;
+            document.getElementById('speaking-prompt-ipa').textContent = item.ipa;
+            document.getElementById('speaking-prompt-vi').textContent = item.vi;
+            document.getElementById('speaking-result-box').classList.add('hidden');
+            document.getElementById('speaking-status').textContent = 'Chạm vào nút Cam để đọc to câu mới nhé!';
+        }
+
+        // Tương tác Tab 3: Shadowing
+        function togglePlaybackSpeed(btn) {
+            appState.speedIndex = (appState.speedIndex + 1) % playbackSpeeds.length;
+            btn.textContent = `Tốc độ: ${playbackSpeeds[appState.speedIndex]}`;
+        }
+
+        function simulateShadowing() {
+            const bar = document.getElementById('shadowing-progress');
+            const status = document.getElementById('shadowing-status-text');
+            status.textContent = 'Đang phát giọng mẫu...';
+            bar.style.width = '10%';
+            setTimeout(() => { bar.style.width = '100%'; }, 80);
+            setTimeout(() => {
+                status.textContent = 'Đến lượt bạn nhại lại nhé!';
+            }, 1200);
+        }
+
+        function completeShadowing() {
+            addProgress(30, 0, 2, 'Hoàn thành Shadowing! (+30 XP)');
+        }
+
+        // Quản lý Modal đổi ID học sinh
+        function openIdModal() {
+            document.getElementById('id-modal').classList.remove('hidden');
+        }
+
+        function closeIdModal() {
+            document.getElementById('id-modal').classList.add('hidden');
+        }
+
+        function saveStudentId() {
+            const input = document.getElementById('student-id-input').value.trim();
+            if (!input) return;
+            appState.studentId = input.toUpperCase();
+            document.getElementById('display-student-id').textContent = appState.studentId;
+            try {
+                localStorage.setItem('vivid_student_id', appState.studentId);
+            } catch (e) {}
+            closeIdModal();
+            showToast(`Đã chuyển sang hồ sơ ID: ${appState.studentId}`);
+        }
+
+        // Kích hoạt Service Worker để trình duyệt cho phép cài đặt App
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(() => console.log('Vivid Learning PWA đã sẵn sàng!'))
+      .catch((err) => console.log('Lỗi đăng ký SW:', err));
+  });
+}
+
+    </script>
+</body>
+</html>
