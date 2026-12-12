@@ -4,6 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Vivid Learning - Trang Mở Đầu</title>
+    <!-- Khai báo PWA cho Android & Chrome -->
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#5c1626">
+
+<!-- Khai báo PWA cho iPhone / iPad (Safari) -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Vivid Learning">
+<link rel="apple-touch-icon" href="./icon.png">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts hỗ trợ tiếng Việt & phong cách chữ thêu thủ công -->
@@ -381,6 +390,15 @@ function enterWebApp() {
             document.getElementById('app-preview-screen').classList.add('hidden');
             document.getElementById('welcome-screen').classList.remove('hidden');
         }
+
+        // Kích hoạt Service Worker để trình duyệt cho phép cài đặt App
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(() => console.log('Vivid Learning PWA đã sẵn sàng!'))
+      .catch((err) => console.log('Lỗi đăng ký SW:', err));
+  });
+}
     </script>
 </body>
 </html>
