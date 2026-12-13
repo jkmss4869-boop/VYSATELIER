@@ -2050,10 +2050,33 @@
         const VividSFX = (() => {
             let ctx = null;
             let muted = false;
+            let fireworkUnlocked = false;
 
             try {
                 muted = localStorage.getItem('vivid_sound_muted') === 'true';
             } catch (e) { }
+
+            function unlockFireworkAudio() {
+                if (fireworkUnlocked || !fireworkMp3.paused) return;
+                fireworkUnlocked = true;
+                try {
+                    const prevMuted = fireworkMp3.muted;
+                    fireworkMp3.muted = true;
+                    const p = fireworkMp3.play();
+                    if (p && typeof p.then === 'function') {
+                        p.then(() => {
+                            fireworkMp3.pause();
+                            fireworkMp3.currentTime = 0;
+                            fireworkMp3.muted = prevMuted;
+                        }).catch(() => {
+                            fireworkMp3.muted = prevMuted;
+                            fireworkUnlocked = false;
+                        });
+                    }
+                } catch (e) {
+                    fireworkUnlocked = false;
+                }
+            }
 
             function getContext() {
                 if (!ctx) {
@@ -2093,6 +2116,15 @@
             function play(name) {
                 if (muted) return;
                 try {
+                    if (name === 'correct') {
+                        fireworkUnlocked = true;
+                        fireworkMp3.muted = false;
+                        fireworkMp3.currentTime = 0;
+                        fireworkMp3.play().catch(() => { });
+                        return;
+                    }
+
+                    unlockFireworkAudio();
                     const audio = getContext();
                     if (!audio) return;
                     const now = audio.currentTime;
@@ -2104,10 +2136,6 @@
                         case 'mic':
                             playTone(587.33, now, 0.09, 'sine', 0.14);
                             playTone(880.00, now + 0.07, 0.14, 'sine', 0.15);
-                            break;
-                        case 'correct':
-                            fireworkMp3.currentTime = 0;
-                            fireworkMp3.play().catch(() => { });
                             break;
 
                         case 'wrong':
@@ -2147,6 +2175,7 @@
 
             return { play, toggleMute, isMuted };
         })();
+        window.VividSFX = VividSFX;
 
         // ==========================================
         // HIỆU ỨNG BẮN PHÁO HOA HAI BÊN MÀN HÌNH
@@ -2252,6 +2281,7 @@
 
             return { launchSides };
         })();
+        window.VividFireworks = VividFireworks;
 
         function updateSoundIconUI() {
             const icon = document.getElementById('sound-toggle-icon');
@@ -4160,6 +4190,8 @@
             scoreLabel.textContent = `Kết quả: ${correctCount}/4 ô chính xác!`;
 
             if (!readingState.rewardClaimed && correctCount >= 3) {
+                VividSFX.play('correct');
+                VividFireworks.launchSides();
                 readingState.rewardClaimed = true;
                 const xpReward = correctCount === 4 ? 35 : 20;
                 xpBadge.textContent = `+${xpReward} XP`;
@@ -4171,6 +4203,7 @@
             } else if (readingState.rewardClaimed) {
                 xpBadge.textContent = 'Đã nhận XP';
             } else {
+                VividSFX.play('wrong');
                 xpBadge.textContent = 'Thử lại để nhận XP';
                 if (typeof showToast === 'function') showToast('Đạt từ 3/4 ô đúng để nhận thưởng XP nhé!');
             }
@@ -5018,6 +5051,7 @@
                 if (feedbackArea) feedbackArea.className = 'feedback';
 
                 try {
+                    if (window.VividSFX) window.VividSFX.play('mic');
                     recognition.start();
                     startAudioRecording();
                 } catch (e) {
@@ -5374,6 +5408,7 @@
 
             if (isCorrect) {
                 if (window.VividSFX) window.VividSFX.play('correct');
+                if (window.VividFireworks) window.VividFireworks.launchSides();
                 if (typeof confetti === 'function') {
                     confetti({ particleCount: 75, spread: 65, origin: { x: 0.2, y: 0.6 } });
                     confetti({ particleCount: 75, spread: 65, origin: { x: 0.8, y: 0.6 } });
@@ -5436,6 +5471,7 @@
                 }
                 feedbackArea.innerText = `⚠️ Chưa đúng! Bạn vừa nói/gõ là "${userAnswer}". Thử lại nhé!`;
                 feedbackArea.className = "feedback error";
+                if (window.VividSFX) window.VividSFX.play('wrong');
 
                 const inputEl = document.getElementById('manual-input');
                 inputEl.style.borderColor = "#dc2626";
@@ -5478,6 +5514,7 @@
         function showRoundCompleteScreen() {
             stopSpeechRecognition(true);
             stopTimeTracker();
+            if (window.VividSFX) window.VividSFX.play('stage');
             document.getElementById('round-complete-title').innerText = `🎉 Hoàn thành toàn bộ câu hỏi ở Hiệp ${currentRound}!`;
             document.getElementById('round-complete-desc').innerText = `Điểm hiện tại của bạn: ${score} điểm. Bạn có thể chọn luyện tiếp hiệp khác hoặc nộp điểm về Google Sheets ngay.`;
             switchScreen('round-complete-screen');
@@ -6203,6 +6240,7 @@
 
             if (cleanStudent === cleanTarget) {
                 if (window.VividSFX) window.VividSFX.play('correct');
+                if (window.VividFireworks) window.VividFireworks.launchSides();
                 if (typeof confetti === 'function') {
                     confetti({ particleCount: 75, spread: 65, origin: { x: 0.2, y: 0.6 } });
                     confetti({ particleCount: 75, spread: 65, origin: { x: 0.8, y: 0.6 } });
@@ -6248,6 +6286,7 @@
                     feedback.className = 'feedback error';
                     feedback.innerHTML = `❌ Chưa đúng thứ tự các từ. Bạn xếp là: "${studentSentence}". Hãy bấm Nghe lại video và thử lại nhé!`;
                 }
+                if (window.VividSFX) window.VividSFX.play('wrong');
             }
         }
 
