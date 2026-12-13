@@ -18,14 +18,16 @@
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts hỗ trợ tiếng Việt đẹp & chữ thêu tay -->
+    <!-- Google Fonts hỗ trợ tiếng Việt đẹp, đa ngôn ngữ & chữ thêu tay -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Pacifico&family=Quicksand:wght@500;600;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Kosugi+Maru&family=Pacifico&family=Quicksand:wght@500;600;700&family=ZCOOL+KuaiLe&display=swap"
         rel="stylesheet">
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Canvas Confetti cho hiệu ứng chúc mừng -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
 
     <style>
         /* Ẩn thanh cuộn ngang cho dải chọn Unit trong Tủ Bài Học */
@@ -553,9 +555,14 @@
             transition: all 0.15s ease;
         }
 
-        .btn-navy:active {
+        .btn-navy:active:not(:disabled) {
             transform: translateY(3px);
             box-shadow: 0 1px 0 #0b192e;
+        }
+
+        .btn-navy:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
         }
 
         /* Estilos do Shadowing / Listening */
@@ -825,11 +832,13 @@
     </header>
 
     <!-- THÔNG BÁO RUY-BĂNG VẢI (TOAST NOTIFICATION) -->
-    <div id="toast-banner" class="hidden w-full max-w-lg mx-auto px-4 mb-2">
-        <div
-            class="px-3.5 py-2.5 rounded-xl bg-[#fdfbf7] border-2 border-dashed border-[#7a1c31] text-[#2d1b14] text-xs font-bold shadow-lg flex items-center justify-between transition-all">
+    <div id="toast-banner" class="hidden w-full max-w-lg mx-auto px-4 mb-2 sticky top-2 z-40">
+        <div id="toast-box"
+            class="px-3.5 py-2.5 rounded-xl bg-[#fdfbf7] border-2 border-dashed border-[#7a1c31] text-[#2d1b14] text-xs font-bold shadow-lg flex items-center justify-between gap-2 transition-all">
             <span id="toast-message">Đã cộng +20 XP vào hồ sơ!</span>
-            <i class="fa-solid fa-sparkles text-[#d97706]"></i>
+            <button type="button" onclick="hideToast()" class="text-[#8c7a65] hover:text-[#2d1b14] cursor-pointer" title="Đóng thông báo">
+                <i class="fa-solid fa-sparkles text-[#d97706]"></i>
+            </button>
         </div>
     </div>
 
@@ -1092,6 +1101,14 @@
         <div class="text-center pt-1">
             <h1 class="font-embroidered text-3xl text-[#fdfbf7]">Shadowing Studio</h1>
             <p class="text-xs text-[#dbeafe] font-bold tracking-wider mt-0.5">✦ TỰ DO CHỌN HIỆP • TỦ BÀI HỌC GOOGLE SHEETS ✦</p>
+        </div>
+
+        <!-- BANNER KHÔI PHỤC PHIÊN LÀM BÀI (KHI RỚT MẠNG / F5) -->
+        <div id="network-resume-banner" class="hidden">
+            <div class="px-3.5 py-2 rounded-xl bg-[#dcfce7] border-2 border-dashed border-[#16a34a] text-[#166534] text-xs font-bold shadow flex items-center gap-2">
+                <i class="fa-solid fa-wifi"></i>
+                <span>Đã khôi phục tiến trình bài học từ phiên trước!</span>
+            </div>
         </div>
 
         <!-- ============================================================== -->
@@ -1947,6 +1964,16 @@
         </nav>
     </div>
 
+    <!-- MÀN HÌNH LOADING OVERLAY (CHO TAB LISTENING) -->
+    <div id="loading" class="hidden fixed inset-0 z-50 bg-[#0f2342]/75 backdrop-blur-xs flex-col items-center justify-center p-6 text-center">
+        <div class="linen-patch rounded-3xl p-6 max-w-xs w-full border-2 border-[#162f52] shadow-2xl">
+            <div class="border-2 border-dashed border-[#2563eb] rounded-2xl p-5 space-y-3">
+                <i class="fa-solid fa-spinner fa-spin text-3xl text-[#2563eb]"></i>
+                <p id="loading-text" class="text-xs font-bold text-[#162f52]">Đang tải dữ liệu từ Google Sheets...</p>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL ĐỔI ID HỌC SINH (KHÔNG DÙNG ALERT/PROMPT) -->
     <div id="id-modal"
         class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-5">
@@ -2007,6 +2034,7 @@
         // Trạng thái dữ liệu dùng chung toàn hệ sinh thái
         const appState = {
             studentId: 'VY',
+            activeTab: 'dashboard',
             speakingIndex: 0,
             speedIndex: 0,
             writingIndex: 0,
@@ -2481,7 +2509,14 @@
         };
 
         function switchTab(tabName) {
+            const prevTab = appState.activeTab;
+            appState.activeTab = tabName;
             VividSFX.play('click');
+
+            if (prevTab === 'shadowing' && tabName !== 'shadowing' && typeof window.onLeaveListeningTab === 'function') {
+                window.onLeaveListeningTab();
+            }
+
             const shell = document.getElementById('app-shell');
             const bottomNav = document.getElementById('bottom-nav');
             const topStitch = document.getElementById('top-cross-stitch');
@@ -2517,20 +2552,51 @@
 
             if (tabName === 'speaking' || tabName === 'writing') {
                 loadStudentExercises(appState.studentId);
+            } else if (tabName === 'shadowing' && typeof window.onEnterListeningTab === 'function') {
+                window.onEnterListeningTab();
             } else if (tabName === 'reading') {
                 renderReadingPassage();
             }
 
         }
 
-        function showToast(msg) {
+        function showToast(msg, type = null) {
             const toast = document.getElementById('toast-banner');
-            document.getElementById('toast-message').textContent = msg;
+            const box = document.getElementById('toast-box') || (toast && toast.firstElementChild);
+            const textEl = document.getElementById('toast-message');
+            if (!toast || !textEl) return;
+
+            textEl.textContent = msg;
+            if (box) {
+                if (type === 'error') {
+                    box.style.borderColor = '#dc2626';
+                    box.style.backgroundColor = '#fef2f2';
+                    box.style.color = '#991b1b';
+                } else if (type === 'success') {
+                    box.style.borderColor = '#16a34a';
+                    box.style.backgroundColor = '#f0fdf4';
+                    box.style.color = '#166534';
+                } else if (type === 'info') {
+                    box.style.borderColor = '#1d4ed8';
+                    box.style.backgroundColor = '#fdfbf7';
+                    box.style.color = '#162f52';
+                } else {
+                    box.style.borderColor = '';
+                    box.style.backgroundColor = '';
+                    box.style.color = '';
+                }
+            }
+
             toast.classList.remove('hidden');
             clearTimeout(window.toastTimer);
             window.toastTimer = setTimeout(() => {
                 toast.classList.add('hidden');
-            }, 2800);
+            }, type ? 3800 : 2800);
+        }
+
+        function hideToast() {
+            const toast = document.getElementById('toast-banner');
+            if (toast) toast.classList.add('hidden');
         }
 
         // Cập nhật đồng bộ XP khi luyện tập trên các tab
@@ -4291,12 +4357,16 @@
 
         // Video & Vòng lặp canh giờ
         let player = null;
+        let isPlayerReady = false;
         let timeTracker = null;
+        let seekGraceUntil = 0;
         let selectedInitialRound = 3; // Mặc định chọn Hiệp 3 (Shadowing), người chơi tự đổi được
         let currentRound = 3;
         let isVideoPaused = false;
         let gameMode = 'detail';
         let learningPath = 'teacher';
+        let pendingSessionRestore = false;
+        let isListeningTabActive = false;
 
         const playbackRates = [1.0, 0.8, 1.2];
         let speedIndex = 0;
@@ -4313,38 +4383,36 @@
         let currentAudioUrl = null;
 
         // ==========================================
-        // THÔNG BÁO TOAST (KHÔNG DÙNG ALERT)
+        // THÔNG BÁO TOAST (DÙNG CHUNG TOÀN APP)
         // ==========================================
-        let toastTimer = null;
         function showToast(msg, type = 'info') {
-            const banner = document.getElementById('toast-banner');
-            const box = document.getElementById('toast-box') || (banner && banner.firstElementChild);
-            const textEl = document.getElementById('toast-message');
-            if (!banner || !textEl) return;
-
-            textEl.innerText = msg;
-            if (type === 'error') {
-                box.style.borderColor = '#dc2626';
-                box.style.backgroundColor = '#fef2f2';
-                box.style.color = '#991b1b';
-            } else if (type === 'success') {
-                box.style.borderColor = '#16a34a';
-                box.style.backgroundColor = '#f0fdf4';
-                box.style.color = '#166534';
-            } else {
-                box.style.borderColor = '#1d4ed8';
-                box.style.backgroundColor = '#fdfbf7';
-                box.style.color = '#162f52';
+            if (typeof window.showToast === 'function') {
+                window.showToast(msg, type);
             }
-
-            banner.classList.remove('hidden');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => banner.classList.add('hidden'), 3800);
         }
 
         function hideToast() {
-            const banner = document.getElementById('toast-banner');
-            if (banner) banner.classList.add('hidden');
+            if (typeof window.hideToast === 'function') {
+                window.hideToast();
+            }
+        }
+
+        function clearListeningBodyBackground() {
+            document.body.style.backgroundImage = '';
+            document.body.style.backgroundSize = '';
+            document.body.style.backgroundPosition = '';
+            document.body.style.backgroundAttachment = '';
+        }
+
+        function pauseActiveVideo() {
+            const localPlayer = document.getElementById('local-player');
+            if (localPlayer && !localPlayer.paused) {
+                try { localPlayer.pause(); } catch (e) {}
+            }
+            if (player && isPlayerReady && typeof player.pauseVideo === 'function') {
+                try { player.pauseVideo(); } catch (e) {}
+            }
+            stopTimeTracker();
         }
 
         // ==========================================
@@ -4822,6 +4890,7 @@
 
             recognition.onstart = function () {
                 isListening = true;
+                if (typeof window.duckBgMusic === 'function') window.duckBgMusic(true);
                 const micBtn = document.getElementById('listening-mic-btn');
                 const micStatus = document.getElementById('mic-status');
                 if (micBtn) {
@@ -4882,12 +4951,16 @@
                 currentAudioUrl = null;
                 audioChunks = [];
                 const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                mediaRecorder = new MediaRecorder(stream, { mimeType: 'audio/webm' });
+                const preferredMime = (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/webm'))
+                    ? 'audio/webm'
+                    : '';
+                mediaRecorder = preferredMime ? new MediaRecorder(stream, { mimeType: preferredMime }) : new MediaRecorder(stream);
+                const actualMime = mediaRecorder.mimeType || preferredMime || 'audio/webm';
                 mediaRecorder.ondataavailable = e => {
                     if (e.data.size > 0) audioChunks.push(e.data);
                 };
                 mediaRecorder.onstop = () => {
-                    const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                    const audioBlob = new Blob(audioChunks, { type: actualMime });
                     currentAudioUrl = URL.createObjectURL(audioBlob);
                     const reader = new FileReader();
                     reader.readAsDataURL(audioBlob);
@@ -4900,10 +4973,11 @@
                                 const cleanStudentName = (studentName || "Student").replace(/[^a-zA-Z0-9]/g, "_");
                                 const cleanWord = (lastAns.targetWord || "Word").replace(/[^a-zA-Z0-9]/g, "_");
                                 const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
-                                const fileName = `${cleanStudentName}_${currentSheetName}_${cleanWord}_${timestamp}.webm`;
+                                const ext = actualMime.includes('mp4') ? 'm4a' : 'webm';
+                                const fileName = `${cleanStudentName}_${currentSheetName}_${cleanWord}_${timestamp}.${ext}`;
 
                                 lastAns.audioBase64 = currentAudioBase64;
-                                lastAns.mimeType = 'audio/webm';
+                                lastAns.mimeType = actualMime;
                                 lastAns.audioFileName = fileName;
                                 lastAns.folderId = "1Eft9gMET-986DUu0M0EWRWuAKCySXR_n";
                                 saveSessionToLocalStorage();
@@ -4970,6 +5044,9 @@
             isListening = false;
             clearTimeout(speechTimeout);
             stopAudioRecording();
+            if (isVideoPaused && typeof window.duckBgMusic === 'function') {
+                window.duckBgMusic(false);
+            }
             const micBtn = document.getElementById('listening-mic-btn');
             const micStatus = document.getElementById('mic-status');
             if (micBtn) {
@@ -4989,12 +5066,15 @@
         // 4. THIẾT LẬP & CHỌN HIỆP CHƠI TỰ DO
         // ==========================================
         function showLoading(text = "Đang xử lý...") {
-            document.getElementById('loading-text').innerText = text;
-            document.getElementById('loading').style.display = 'flex';
+            const textEl = document.getElementById('loading-text');
+            const loadingEl = document.getElementById('loading');
+            if (textEl) textEl.innerText = text;
+            if (loadingEl) loadingEl.style.display = 'flex';
         }
 
         function hideLoading() {
-            document.getElementById('loading').style.display = 'none';
+            const loadingEl = document.getElementById('loading');
+            if (loadingEl) loadingEl.style.display = 'none';
         }
 
         function switchScreen(screenId) {
@@ -5188,7 +5268,16 @@
 
             if (currentVocab.bgUrl && currentVocab.bgUrl.trim() !== "") {
                 updateBackground(currentVocab.bgUrl);
+            } else {
+                clearListeningBodyBackground();
             }
+
+            const round1UI = document.getElementById('round1-ui');
+            const round2UI = document.getElementById('round2-ui');
+            const nextBtn = document.getElementById('next-btn');
+            if (round1UI) round1UI.style.display = 'none';
+            if (round2UI) round2UI.style.display = 'none';
+            if (nextBtn) nextBtn.style.display = 'none';
 
             setSpeechAndInputVisible(false);
             setSpeakerBtnVisible(false);
@@ -5284,6 +5373,7 @@
             }
 
             if (isCorrect) {
+                if (window.VividSFX) window.VividSFX.play('correct');
                 if (typeof confetti === 'function') {
                     confetti({ particleCount: 75, spread: 65, origin: { x: 0.2, y: 0.6 } });
                     confetti({ particleCount: 75, spread: 65, origin: { x: 0.8, y: 0.6 } });
@@ -5296,7 +5386,8 @@
                 const contextBox = document.getElementById('context-display');
                 let displayHTML = currentVocab.context || "";
                 if (currentVocab.word && displayHTML.toLowerCase().includes(currentVocab.word.toLowerCase())) {
-                    const regex = new RegExp(`(${currentVocab.word})`, 'gi');
+                    const escapedWord = currentVocab.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                    const regex = new RegExp(`(${escapedWord})`, 'gi');
                     displayHTML = displayHTML.replace(regex, '<b style="color: #15803d; text-decoration: underline;">$1</b>');
                 }
                 if (contextBox) contextBox.innerHTML = displayHTML;
@@ -5353,8 +5444,9 @@
             }
         }
 
-        document.getElementById('manual-input').addEventListener('keypress', function (e) {
+        document.getElementById('manual-input').addEventListener('keydown', function (e) {
             if (e.key === 'Enter') {
+                e.preventDefault();
                 const val = this.value.trim();
                 if (val !== "") checkAnswer(val, 'manual');
             }
@@ -5404,9 +5496,14 @@
         // 7. KẾT THÚC & GỬI DỮ LIỆU VỀ GOOGLE SHEETS
         // ==========================================
         async function endGame() {
-            if (timerInterval) clearInterval(timerInterval);
-            stopTimeTracker();
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            pauseActiveVideo();
             stopSpeechRecognition(true);
+            if (typeof window.duckBgMusic === 'function') window.duckBgMusic(false);
+            clearListeningBodyBackground();
             clearSavedSession();
             markLessonCompleted(studentName, currentSheetName);
 
@@ -5452,10 +5549,20 @@
         }
 
         function restartGame() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            pauseActiveVideo();
+            stopSpeechRecognition(true);
+            if (typeof window.duckBgMusic === 'function') window.duckBgMusic(false);
+            clearListeningBodyBackground();
             clearSavedSession();
             score = 0;
             currentIndex = 0;
             detailedAnswers = [];
+            vocabList = [];
+            answerReviewState = null;
             renderCabinetLessonCards();
             switchScreen('setup-screen');
         }
@@ -5703,6 +5810,7 @@
                 if (!player) onYouTubeIframeAPIReady();
                 return;
             }
+            if (document.querySelector('script[src*="youtube.com/iframe_api"]')) return;
             const tag = document.createElement('script');
             tag.src = "https://www.youtube.com/iframe_api";
             const firstScriptTag = document.getElementsByTagName('script')[0];
@@ -5710,26 +5818,35 @@
         }
 
         function onYouTubeIframeAPIReady() {
+            if (player) return;
+            const playerVars = {
+                'autoplay': 0,
+                'controls': 1,
+                'disablekb': 1,
+                'modestbranding': 1,
+                'rel': 0
+            };
+            if (window.location.origin && window.location.origin !== 'null' && /^https?:/i.test(window.location.protocol)) {
+                playerVars.origin = window.location.origin;
+            }
             player = new YT.Player('youtube-player', {
                 height: '360',
                 width: '640',
                 videoId: '',
-                playerVars: {
-                    'autoplay': 0,
-                    'controls': 1,
-                    'disablekb': 1,
-                    'modestbranding': 1,
-                    'rel': 0,
-                    'origin': window.location.origin
-                },
+                playerVars: playerVars,
                 events: {
                     'onReady': onPlayerReady,
                     'onStateChange': onPlayerStateChange
                 }
             });
         }
+        window.onYouTubeIframeAPIReady = onYouTubeIframeAPIReady;
 
         function onPlayerReady() {
+            isPlayerReady = true;
+            if (!isListeningTabActive) return;
+            const gameScreen = document.getElementById('game-screen');
+            if (!gameScreen || !gameScreen.classList.contains('active')) return;
             const segment = vocabList[currentIndex];
             if (segment) {
                 const videoInfo = extractVideoInfo(segment.videoId);
@@ -5741,9 +5858,13 @@
 
         function onPlayerStateChange(event) {
             if (event.data === YT.PlayerState.PLAYING) {
+                if (typeof window.duckBgMusic === 'function') window.duckBgMusic(true);
                 startTimeTracker();
             } else {
                 stopTimeTracker();
+                if (!isListening && typeof window.duckBgMusic === 'function') {
+                    window.duckBgMusic(false);
+                }
             }
         }
 
@@ -5758,19 +5879,24 @@
                 let currentSec = 0;
                 if (isLocal) {
                     currentSec = localPlayer.currentTime;
-                } else if (player && typeof player.getCurrentTime === 'function') {
+                } else if (player && isPlayerReady && typeof player.getCurrentTime === 'function') {
                     currentSec = player.getCurrentTime();
                 } else {
                     return;
                 }
 
                 const stopSec = parseTimeToSeconds(vocabList[currentIndex].stopTime);
+                if (stopSec <= 0) return;
+                if (Date.now() < seekGraceUntil && currentSec > stopSec) return;
 
                 if (currentSec >= stopSec && !isVideoPaused) {
                     isVideoPaused = true;
                     if (isLocal) localPlayer.pause();
                     else if (player && typeof player.pauseVideo === 'function') player.pauseVideo();
                     stopTimeTracker();
+                    if (!isListening && typeof window.duckBgMusic === 'function') {
+                        window.duckBgMusic(false);
+                    }
 
                     if (restoreAnswerReviewUI()) return;
                     if (currentRound === 1) triggerRound1_DragDrop();
@@ -5798,8 +5924,10 @@
             const ytContainer = document.getElementById('youtube-player');
             const localPlayer = document.getElementById('local-player');
 
+            seekGraceUntil = Date.now() + 450;
+
             if (videoInfo.type === 'local') {
-                if (player && typeof player.pauseVideo === 'function') {
+                if (player && isPlayerReady && typeof player.pauseVideo === 'function') {
                     try { player.pauseVideo(); } catch (e) {}
                 }
                 if (ytContainer) ytContainer.style.display = 'none';
@@ -5810,16 +5938,18 @@
                     }
                     localPlayer.playbackRate = rate;
                     localPlayer.currentTime = startSec;
+                    if (typeof window.duckBgMusic === 'function') window.duckBgMusic(true);
                     localPlayer.play().catch(() => {});
                 }
-            } else {
+            } else if (videoInfo.type === 'youtube') {
                 if (localPlayer) {
                     localPlayer.pause();
                     localPlayer.style.display = 'none';
                 }
                 if (ytContainer) ytContainer.style.display = 'block';
 
-                if (player && typeof player.loadVideoById === 'function') {
+                if (player && isPlayerReady && typeof player.loadVideoById === 'function') {
+                    if (typeof window.duckBgMusic === 'function') window.duckBgMusic(true);
                     const currentVideoUrl = typeof player.getVideoUrl === 'function' ? player.getVideoUrl() : '';
                     if (!currentVideoUrl || !currentVideoUrl.includes(videoInfo.id)) {
                         player.loadVideoById({ videoId: videoInfo.id, startSeconds: startSec });
@@ -5829,6 +5959,12 @@
                     }
                     try { player.setPlaybackRate(rate); } catch (e) {}
                 }
+            } else {
+                if (localPlayer) {
+                    localPlayer.pause();
+                    localPlayer.style.display = 'none';
+                }
+                if (ytContainer) ytContainer.style.display = 'none';
             }
 
             isVideoPaused = false;
@@ -5841,6 +5977,13 @@
 
             setSpeechAndInputVisible(false);
             setSpeakerBtnVisible(false);
+
+            if (videoInfo.type === 'none') {
+                isVideoPaused = true;
+                if (currentRound === 1) triggerRound1_DragDrop();
+                else if (currentRound === 2) triggerRound2_Dictation();
+                else triggerRound3_Shadowing();
+            }
         }
 
         // ==========================================
@@ -6059,6 +6202,7 @@
             const cleanTarget = round1TargetSentence.trim().toLowerCase().replace(/[.,/#!$%^&*;:{}=\-_`~()。、！？「」\s]/g, "");
 
             if (cleanStudent === cleanTarget) {
+                if (window.VividSFX) window.VividSFX.play('correct');
                 if (typeof confetti === 'function') {
                     confetti({ particleCount: 75, spread: 65, origin: { x: 0.2, y: 0.6 } });
                     confetti({ particleCount: 75, spread: 65, origin: { x: 0.8, y: 0.6 } });
@@ -6149,9 +6293,43 @@
         }
 
         // ==========================================
-        // KHỞI TẠO KHI MỞ TRANG
+        // KHỞI TẠO KHI MỞ TRANG & CHUYỂN TAB AN TOÀN
         // ==========================================
-        document.addEventListener('DOMContentLoaded', async () => {
+        async function onEnterListeningTab() {
+            isListeningTabActive = true;
+            if (pendingSessionRestore) {
+                pendingSessionRestore = false;
+                const restored = await tryRestoreSession('teacher');
+                if (restored) return;
+            }
+
+            const gameScreen = document.getElementById('game-screen');
+            if (gameScreen && gameScreen.classList.contains('active') && vocabList.length > 0) {
+                if (timeRemaining > 0 && !timerInterval) {
+                    startTimer(timeRemaining);
+                }
+                const currentVocab = vocabList[currentIndex];
+                if (currentVocab && currentVocab.bgUrl && currentVocab.bgUrl.trim() !== "") {
+                    updateBackground(currentVocab.bgUrl);
+                }
+            } else if (allLessonItems.length === 0) {
+                fetchLessonTabs(studentName);
+            }
+        }
+
+        function onLeaveListeningTab() {
+            isListeningTabActive = false;
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            pauseActiveVideo();
+            stopSpeechRecognition(true);
+            clearListeningBodyBackground();
+            if (typeof window.duckBgMusic === 'function') window.duckBgMusic(false);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
             let savedId = 'VY';
             try {
                 const stored = localStorage.getItem('vivid_student_id');
@@ -6162,16 +6340,23 @@
 
             const localPlayer = document.getElementById('local-player');
             if (localPlayer) {
-                localPlayer.addEventListener('play', () => startTimeTracker());
-                localPlayer.addEventListener('pause', () => stopTimeTracker());
-                localPlayer.addEventListener('ended', () => stopTimeTracker());
+                localPlayer.addEventListener('play', () => {
+                    if (typeof window.duckBgMusic === 'function') window.duckBgMusic(true);
+                    startTimeTracker();
+                });
+                localPlayer.addEventListener('pause', () => {
+                    stopTimeTracker();
+                    if (!isListening && typeof window.duckBgMusic === 'function') window.duckBgMusic(false);
+                });
+                localPlayer.addEventListener('ended', () => {
+                    stopTimeTracker();
+                    if (!isListening && typeof window.duckBgMusic === 'function') window.duckBgMusic(false);
+                });
             }
 
             selectInitialRound(3);
-            const restored = await tryRestoreSession('teacher');
-            if (!restored) {
-                fetchLessonTabs(studentName);
-            }
+            pendingSessionRestore = Boolean(loadSavedSession('teacher'));
+            fetchLessonTabs(studentName);
         });
     
         Object.assign(window, {
@@ -6181,11 +6366,16 @@
             switchRoundFreely, changeLanguage, toggleKeywordMode,
             checkRound1DragDrop, resetRound1DragDrop, cyclePlaybackSpeed,
             endGame, jumpQuestion, nextQuestion, replayVideoSegment,
-            submitManualInput, toggleSpeechRecognition, hideToast, restartGame
+            submitManualInput, toggleSpeechRecognition, hideToast, restartGame,
+            onEnterListeningTab, onLeaveListeningTab
         });
         window.addEventListener('vivid:student-id-updated', event => {
             const nextId = event.detail && event.detail.studentId;
-            if (nextId) syncStudentNameInput(nextId, true);
+            if (nextId) {
+                pendingSessionRestore = false;
+                restartGame();
+                syncStudentNameInput(nextId, true);
+            }
         });
     })();
     </script>
