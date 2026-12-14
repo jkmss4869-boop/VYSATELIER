@@ -3245,10 +3245,14 @@
                 card.className = `w-full text-left bg-white hover:bg-[#fffdf9] rounded-2xl p-3 border border-dashed border-[#bfa88e] ${hoverBorder} shadow-2xs flex items-center justify-between gap-2.5 cursor-pointer transition active:scale-[0.99] group`;
                 card.onclick = () => openCabinetLesson(mode, ex);
 
-                const statusBadge = ex.completed
-                    ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#ecfdf5] text-[#059669] border border-[#a7f3d0]"><i class="fa-solid fa-circle-check mr-1"></i>${ex.bestScore || 'Xong'}</span>`
-                    : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#fefce8] text-[#b45309] border border-[#fde68a]">Mới</span>`;
+                let statusBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#fefce8] text-[#b45309] border border-[#fde68a]">Mới</span>`;
 
+                if (ex.completed) {
+                    statusBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#ecfdf5] text-[#059669] border border-[#a7f3d0]"><i class="fa-solid fa-circle-check mr-1"></i>${ex.bestScore || 'Xong'}</span>`;
+                } else if (ex.bestScore || ex.resumeIndex > 0) {
+                    statusBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#fff7ed] text-[#ea580c] border border-[#fed7aa]"><i class="fa-solid fa-clock-rotate-left mr-1"></i>${ex.bestScore || 'Đang học'}</span>`;
+                }
+                
                 card.innerHTML = `
             <div class="space-y-0.5 min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
