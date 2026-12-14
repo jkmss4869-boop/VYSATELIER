@@ -3416,10 +3416,13 @@
             const state = appState.cabinet.speaking.activeExercise
                 ? appState.cabinet.speaking
                 : appState.cabinet.writing;
-            const sheetName = state.activeExercise ? state.activeExercise.sheetName : '';
-            const seedStr = `${normalizeStudentId(appState.studentId)}::${sheetName}`;
+            const ex = state.activeExercise;
+            const sheetName = ex ? ex.sheetName : '';
+            const attemptCount = ex ? (Number(ex.attempts) || 0) : 0;
 
-            // Tạo hạt giống (seed) cố định theo từng học sinh + từng bài
+            // Gắn thêm attemptCount: Hết 1 vòng bài (attempts tăng +1) -> Tự xáo bộ mới hoàn toàn!
+            const seedStr = `${normalizeStudentId(appState.studentId)}::${sheetName}::${attemptCount}`;
+
             let seed = 2166136261;
             for (let i = 0; i < seedStr.length; i++) {
                 seed ^= seedStr.charCodeAt(i);
@@ -3432,7 +3435,6 @@
                 return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
             };
 
-            // Xáo trộn TOÀN BỘ danh sách theo thứ tự cố định của bài đó
             for (let i = list.length - 1; i > 0; i--) {
                 const j = Math.floor(seededRandom() * (i + 1));
                 [list[i], list[j]] = [list[j], list[i]];
@@ -4145,6 +4147,7 @@
                 if (isFinishedAll) {
                     state.activeExercise.completed = true;
                     state.activeExercise.resumeIndex = 0;
+                    state.activeExercise.attempts = (Number(state.activeExercise.attempts) || 0) + 1;
                 } else {
                     state.activeExercise.resumeIndex = nextResumeIndex;
                     state.activeExercise.totalQuestions = meta.totalQuestions;
