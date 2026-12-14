@@ -3981,9 +3981,12 @@
                 : `Đã lưu Màn ${meta.currentStage} (Câu ${nextResumeIndex}/${meta.totalQuestions})!`);
 
             if (state.activeExercise) {
+                const prevScoreNum = parseInt(String(state.activeExercise.bestScore || '').replace('%', ''), 10);
+                const bestScoreNum = !isNaN(prevScoreNum) ? Math.max(prevScoreNum, totalScorePercent) : totalScorePercent;
+                state.activeExercise.bestScore = `${bestScoreNum}%`;
+
                 if (isFinishedAll) {
                     state.activeExercise.completed = true;
-                    state.activeExercise.bestScore = `${totalScorePercent}%`;
                     state.activeExercise.resumeIndex = 0;
                 } else {
                     state.activeExercise.resumeIndex = nextResumeIndex;
