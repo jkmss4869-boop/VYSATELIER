@@ -830,6 +830,30 @@
         .music-playing-spin {
             animation: spin-slow 6s linear infinite;
         }
+
+        /* Thẻ tranh trong Tủ Bài Đọc (Gallery Card) */
+        .gallery-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .gallery-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(80, 7, 36, 0.2);
+        }
+
+        /* Thanh cuộn tinh gọn bên trong khung app */
+        .app-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .app-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .app-scroll::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 9999px;
+        }
     </style>
 </head>
 
@@ -1730,22 +1754,101 @@
         <section id="tab-reading" class="hidden space-y-4">
             <div class="text-center py-1">
                 <h1 class="font-embroidered text-3xl text-[#fdfbf7]">Reading</h1>
-                <p class="text-xs text-[#fbcfe8] font-bold tracking-wider mt-0.5">✦ VÁ MẢNH TỪ VỰNG & NGỮ PHÁP ✦</p>
+                <p class="text-xs text-[#fbcfe8] font-bold tracking-wider mt-0.5">✦ TỦ SÁCH MAY ĐO & VÁ MẢNH NGÔN TỪ ✦
+                </p>
             </div>
 
-            <!-- Khung game Cloze Test chất liệu vải lanh -->
-            <div class="linen-patch rounded-3xl p-4 border-2 border-[#500724]">
+            <!-- ========================================================== -->
+            <!-- TẦNG 1: CÁC NGĂN PHÂN LOẠI CHUYÊN ĐỀ (TOPIC DRAWERS)        -->
+            <!-- ========================================================== -->
+            <div id="reading-drawers-view" class="linen-patch rounded-3xl p-4 border-2 border-[#500724]">
+                <div class="border-2 border-dashed border-[#db2777] rounded-2xl p-4 space-y-3.5">
+                    <div class="flex items-center justify-between gap-2 border-b border-dashed border-[#f9a8d4] pb-2.5">
+                        <span
+                            class="bg-[#831843] text-[#fbcfe8] text-xs font-bold px-3 py-1 rounded-full border border-dashed border-[#f9a8d4]">
+                            <i class="fa-solid fa-box-archive mr-1"></i> Ngăn Chuyên Đề
+                        </span>
+                        <div class="flex items-center gap-2">
+                            <span id="reading-total-stats" class="text-[11px] font-bold text-[#9d174d]">
+                                0/5 bài
+                            </span>
+                            <button onclick="syncReadingFromSheet(true)"
+                                class="text-[11px] font-bold text-[#831843] bg-[#fce7f3] hover:bg-[#fbcfe8] border border-dashed border-[#ec4899] px-2.5 py-0.5 rounded-full cursor-pointer transition"
+                                title="Tải lại dữ liệu từ Google Sheet">
+                                <i id="reading-sync-icon" class="fa-solid fa-rotate"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 text-[11px] text-[#831843]">
+                        <span>Chạm vào từng ngăn chuyên đề để mở kệ bài đọc:</span>
+                        <span id="reading-source-badge"
+                            class="shrink-0 font-mono-code text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#fdf2f8] border border-[#f9a8d4] text-[#be185d]">
+                            Dữ liệu mẫu
+                        </span>
+                    </div>
+
+                    <!-- Trạng thái đang tải dữ liệu từ Google Sheet -->
+                    <div id="reading-loading-box" class="hidden py-6 text-center space-y-2">
+                        <i class="fa-solid fa-spinner fa-spin text-xl text-[#db2777]"></i>
+                        <p class="text-xs font-bold text-[#831843]">Đang mở tủ bài đọc từ Google Sheet...</p>
+                    </div>
+
+                    <!-- Danh sách các ngăn tủ phân loại (Wish, Everyday Stories...) -->
+                    <div id="reading-drawers-grid" class="grid grid-cols-1 gap-3">
+                        <!-- Tự động render bằng JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- TẦNG 2: KỆ TRANH BÀI ĐỌC TRONG NGĂN (GALLERY)              -->
+            <!-- ========================================================== -->
+            <div id="reading-gallery-view" class="hidden linen-patch rounded-3xl p-4 border-2 border-[#500724]">
+                <div class="border-2 border-dashed border-[#db2777] rounded-2xl p-4 space-y-3.5">
+                    <div class="flex items-center justify-between gap-2 border-b border-dashed border-[#f9a8d4] pb-2.5">
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="backToReadingDrawers()"
+                                class="text-[11px] font-bold text-[#831843] bg-[#fbcfe8]/70 hover:bg-[#fbcfe8] border border-dashed border-[#be185d] px-2.5 py-1 rounded-full cursor-pointer transition flex items-center gap-1">
+                                <i class="fa-solid fa-arrow-left"></i> Các ngăn
+                            </button>
+                            <span id="reading-active-topic-badge"
+                                class="bg-[#831843] text-[#fbcfe8] text-xs font-bold px-3 py-1 rounded-full border border-dashed border-[#f9a8d4]">
+                                Wish
+                            </span>
+                        </div>
+                        <span id="reading-gallery-stats" class="text-[11px] font-bold text-[#9d174d]">
+                            0/4 bài
+                        </span>
+                    </div>
+
+                    <p class="text-xs text-[#500724] font-medium">
+                        Chạm vào bức tranh bên dưới để mở bài đọc và luyện vá từ vựng theo ngữ cảnh nhé!
+                    </p>
+
+                    <!-- Lưới Gallery các bài đọc gắn hình ảnh -->
+                    <div id="reading-gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <!-- Tự động render bằng JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- TẦNG 3: TRANG CHƠI CLOZE TEST (ẢNH ĐỒNG BỘ TỪ GALLERY)     -->
+            <!-- ========================================================== -->
+            <div id="reading-game-view" class="hidden linen-patch rounded-3xl p-4 border-2 border-[#500724]">
                 <div class="border-2 border-dashed border-[#db2777] rounded-2xl p-4 space-y-3.5">
 
-                    <!-- Thanh thông tin bài đọc & nút dịch gợi ý -->
+                    <!-- Thanh điều hướng quay lại Ngăn bài đọc & nút Tóm tắt ý -->
                     <div class="flex items-center justify-between gap-2 border-b border-dashed border-[#f9a8d4] pb-2.5">
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="backToTopicGallery()"
+                                class="text-[11px] font-bold text-[#831843] bg-[#fbcfe8]/70 hover:bg-[#fbcfe8] border border-dashed border-[#be185d] px-2.5 py-1 rounded-full cursor-pointer transition flex items-center gap-1">
+                                <i class="fa-solid fa-arrow-left"></i> <span id="reading-back-topic-label">Wish</span>
+                            </button>
                             <span id="reading-progress-badge"
                                 class="bg-[#831843] text-[#fbcfe8] text-[11px] font-bold px-2.5 py-1 rounded-full border border-dashed border-[#f9a8d4]">
-                                Bài 1/3
-                            </span>
-                            <span id="reading-level-tag" class="text-[11px] font-bold text-[#be185d]">
-                                A2 • Ngữ cảnh
+                                Bài 1/4
                             </span>
                         </div>
                         <button onclick="toggleReadingSummary()"
@@ -1754,10 +1857,27 @@
                         </button>
                     </div>
 
+                    <!-- Khung Ảnh Minh Họa (Đồng bộ trực tiếp từ bức ảnh đã bấm ở Gallery) -->
+                    <div
+                        class="relative rounded-2xl overflow-hidden border-2 border-dashed border-[#ec4899] bg-[#fdf2f8] shadow-xs">
+                        <img id="reading-lesson-image" src="" alt="Minh họa bài đọc"
+                            class="w-full h-44 sm:h-48 object-cover block">
+                        <div
+                            class="px-3 py-1.5 bg-[#fff5f9]/95 border-t border-dashed border-[#f9a8d4] flex items-center justify-between gap-2">
+                            <span id="reading-lesson-caption" class="text-[11px] font-semibold text-[#831843] truncate">
+                                Minh họa bối cảnh câu chuyện
+                            </span>
+                            <span id="reading-level-tag"
+                                class="shrink-0 text-[10px] font-bold text-[#be185d] bg-[#fce7f3] px-2 py-0.5 rounded-full">
+                                A2 • Ngữ cảnh
+                            </span>
+                        </div>
+                    </div>
+
                     <!-- Tiêu đề câu chuyện & nút Gợi ý -->
                     <div class="flex items-center justify-between gap-2">
                         <h2 id="reading-title" class="text-sm font-bold text-[#500724]">
-                            A Cozy Morning at the Tailor Shop
+                            Stuck in Saigon Traffic
                         </h2>
                         <button onclick="showReadingHint()"
                             class="shrink-0 text-[11px] font-bold text-[#b45309] bg-[#fef3c7] border border-dashed border-[#d97706] px-2.5 py-0.5 rounded-full cursor-pointer hover:brightness-95 transition">
@@ -2132,8 +2252,9 @@
     <!-- Canvas hiệu ứng pháo hoa hai bên màn hình -->
     <canvas id="vivid-firework-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
 
-
+    // SPEAKING & WRITING & READING
     <script>
+        // #region 1. CẤU HÌNH, ÂM THANH & PHÁO HOA
         // ==========================================
         // 1. CẤU HÌNH API GOOGLE SHEETS & DANH SÁCH ID
         // ==========================================
@@ -2419,6 +2540,9 @@
             updateSoundIconUI();
         }
 
+        // #endregion
+
+        // #region 2. BÁO CÁO & 10 HUY HIỆU
         const speakingSentences = [
             {
                 en: '"I am stitching my English skills day by day."',
@@ -2641,8 +2765,9 @@
             count.textContent = `🏅 Danh hiệu sưu tầm (${unlockedCount}/10)`;
         }
 
+        // #endregion
         // ==========================================
-        // 3. KHỞI TẠO & CHUYỂN ĐỔI CÁC TAB TRONG APP
+        // #region 3. CHUYỂN TAB & ĐỔI ID
         // ==========================================
         window.onload = function () {
             updateSoundIconUI();
@@ -2659,6 +2784,7 @@
             loadStudentProgress(appState.studentId);
             loadStudentExercises(appState.studentId);
             initWritingGame();
+            syncReadingFromSheet(false);
         };
 
         function switchTab(tabName) {
@@ -2708,7 +2834,15 @@
             } else if (tabName === 'shadowing' && typeof window.onEnterListeningTab === 'function') {
                 window.onEnterListeningTab();
             } else if (tabName === 'reading') {
-                renderReadingPassage();
+                if (readingPassages.length === 0) {
+                    syncReadingFromSheet(false);
+                } else if (readingState.viewMode === 'lesson') {
+                    renderReadingPassage();
+                } else if (readingState.viewMode === 'gallery') {
+                    renderReadingGallery();
+                } else {
+                    renderReadingDrawers();
+                }
             }
 
         }
@@ -3043,6 +3177,7 @@
             backToCabinet('speaking');
             backToCabinet('writing');
             loadStudentExercises(appState.studentId, true);
+            syncReadingFromSheet(false);
             window.dispatchEvent(new CustomEvent('vivid:student-id-updated', {
                 detail: { studentId: appState.studentId }
             }));
@@ -3056,10 +3191,12 @@
             });
         }
 
+        // #endregion
         // ==========================================
         // KẾT NỐI GOOGLE SHEETS & TỦ BÀI HỌC
         // ==========================================
 
+        // #region 4. TỦ BÀI HỌC GOOGLE SHEETS (SPEAKING & WRITING)
         let exercisesLookupId = '';
         let studentExercises = [];
         const lessonQuestionsCache = {};
@@ -3252,7 +3389,7 @@
                 } else if (ex.bestScore || ex.resumeIndex > 0) {
                     statusBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#fff7ed] text-[#ea580c] border border-[#fed7aa]"><i class="fa-solid fa-clock-rotate-left mr-1"></i>${ex.bestScore || 'Đang học'}</span>`;
                 }
-                
+
                 card.innerHTML = `
             <div class="space-y-0.5 min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
@@ -4045,140 +4182,414 @@
             backToCabinet(mode);
         }
 
+        // #endregion
         // =============================================================
-        // LOGIC GAME READING (CLOZE TEST VÁ MẢNH NGÔN TỪ)
+        // LOGIC TỦ BÀI ĐỌC (GALLERY) & GAME READING (CLOZE TEST)
         // =============================================================
-        const readingPassages = [
+        // #region 5. TAB READING (GALLERY & CLOZE TEST)
+        const READING_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzaZZTqksv8-NiEbc863isSvmZ9UFiE7POXA3z176mh1n5NDiOfSqmETp6z9tOuGVON5g/exec';
+
+        const fallbackReadingImages = [
+            'https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=800&q=80',
+            'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=800&q=80',
+            'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=800&q=80',
+            'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80',
+            'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=800&q=80'
+        ];
+
+        const defaultSheetRows = [
             {
+                topic: 'Wish',
+                title: 'Stuck in Saigon Traffic',
+                titleVi: 'Kẹt xe giờ tan tầm ở Sài Gòn',
+                levelTag: 'A2 • Wish hiện tại',
+                imageUrl: 'https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=800&q=80',
+                summaryVi: 'Nhân vật đang kẹt giữa dòng xe đông đúc ở Sài Gòn và ước mình có phương tiện đi học nhanh hơn hoặc sống gần trung tâm.',
+                passage: 'Living in a big city, Nam often wishes he {1} a faster way to get to school. Right now, the streets are crowded, and he wishes the rain {2} not so heavy. He also wishes he {3} closer to the city center so he could walk every morning. Sometimes, he even wishes he {4} a magic bicycle!',
+                ans1: 'had', ans2: 'were', ans3: 'lived', ans4: 'owned',
+                dist1: 'have', dist2: 'will have',
+                hint1: 'Cấu trúc Wish ở hiện tại: S + wish(es) + S + V2/ed ("had").',
+                hint2: 'Động từ "to be" trong câu ước hiện tại luôn dùng "were" cho mọi ngôi.',
+                hint3: 'Ước sống gần trung tâm hơn ở hiện tại -> lùi thì về quá khứ đơn ("lived").',
+                hint4: 'Ước sở hữu một chiếc xe đạp thần kỳ -> quá khứ đơn của "own" ("owned").',
+                exp1: '1. had — Câu ước ở hiện tại (Wish + V2/ed), lùi thì từ "has/have" thành "had".',
+                exp2: '2. were — Trong mệnh đề Wish hiện tại, "to be" chia là "were" cho cả chủ ngữ số ít.',
+                exp3: '3. lived — Diễn tả điều ước trái với thực tế hiện tại nên dùng quá khứ đơn "lived".',
+                exp4: '4. owned — Lùi thì quá khứ đơn ("owned") sau "wishes he".'
+            },
+            {
+                topic: 'A Cozy Tailor Shop',
                 title: 'A Cozy Morning at the Tailor Shop',
+                titleVi: 'Buổi sáng ấm áp ở tiệm may của bà',
                 levelTag: 'A2 • Từ vựng & Giới từ',
+                imageUrl: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=800&q=80',
                 summaryVi: 'Mỗi sáng Chủ nhật, Mai thường ghé tiệm may nhỏ của bà để học cách chọn vải và khâu từng đường kim mũi chỉ thật kiên nhẫn.',
-                segments: [
-                    'Every Sunday morning, Mai ',
-                    {
-                        id: 0,
-                        answer: 'visits',
-                        hint: 'Thì hiện tại đơn với chủ ngữ ngôi thứ 3 số ít "Mai" (thêm -s).',
-                        explanation: '1. visits — Thì hiện tại đơn diễn tả thói quen ("Every Sunday morning"), chủ ngữ Mai nên động từ thêm "s".'
-                    },
-                    ' her grandmother’s cozy tailor shop. She is very interested ',
-                    {
-                        id: 1,
-                        answer: 'in',
-                        hint: 'Cụm tính từ cố định: "interested + giới từ" (quan tâm, hứng thú với).',
-                        explanation: '2. in — Cụm từ cố định "be interested in + V-ing/N" nghĩa là hứng thú với việc gì.'
-                    },
-                    ' choosing colorful fabrics and matching wooden buttons. Her grandmother always tells her to be ',
-                    {
-                        id: 2,
-                        answer: 'patient',
-                        hint: 'Cần một tính từ sau động từ "to be" mang nghĩa "kiên nhẫn".',
-                        explanation: '3. patient — Tính từ (kiên nhẫn) đứng sau động từ "be", phù hợp ngữ cảnh may vá tỉ mỉ.'
-                    },
-                    ' because every neat stitch takes time to ',
-                    {
-                        id: 3,
-                        answer: 'complete',
-                        hint: 'Sau "to" cần một động từ nguyên mẫu mang nghĩa "hoàn thành".',
-                        explanation: '4. complete — Động từ nguyên mẫu sau "takes time to + V" (mất thời gian để hoàn thành).'
-                    },
-                    '.'
-                ],
-                wordBank: ['visits', 'visit', 'in', 'on', 'patient', 'complete']
-            },
-            {
-                title: 'The Secret to Speaking Confidently',
-                levelTag: 'B1 • Ngữ pháp & Liên từ',
-                summaryVi: 'Nhiều người học ngại nói tiếng Anh vì sợ mắc lỗi, nhưng luyện tập mỗi ngày dù chỉ 10 phút sẽ tạo nên sự tiến bộ lớn.',
-                segments: [
-                    'Many learners feel shy when speaking English ',
-                    {
-                        id: 0,
-                        answer: 'because',
-                        hint: 'Liên từ chỉ nguyên nhân ("bởi vì") nối hai mệnh đề.',
-                        explanation: '1. because — Liên từ chỉ nguyên nhân (bởi vì họ sợ mắc lỗi).'
-                    },
-                    ' they are afraid of making mistakes. However, language is a skill that ',
-                    {
-                        id: 1,
-                        answer: 'improves',
-                        hint: 'Mệnh đề quan hệ bổ nghĩa cho danh từ số ít "a skill".',
-                        explanation: '2. improves — Động từ chia theo danh từ số ít "a skill" ở thì hiện tại đơn.'
-                    },
-                    ' through daily practice. If you spend just ten minutes ',
-                    {
-                        id: 2,
-                        answer: 'practicing',
-                        hint: 'Cấu trúc: "spend + thời gian + V-ing" (dành thời gian làm gì).',
-                        explanation: '3. practicing — Cấu trúc ngữ pháp "spend time + V-ing".'
-                    },
-                    ' aloud every evening, you will soon notice a big ',
-                    {
-                        id: 3,
-                        answer: 'difference',
-                        hint: 'Sau mạo từ "a" và tính từ "big" cần một danh từ ("sự khác biệt").',
-                        explanation: '4. difference — Danh từ (sự khác biệt) đứng sau cụm "a big".'
-                    },
-                    '.'
-                ],
-                wordBank: ['because', 'although', 'improves', 'practicing', 'practice', 'difference']
-            },
-            {
-                title: 'A Rainy Afternoon in Da Lat',
-                levelTag: 'A2-B1 • Thì quá khứ & Từ vựng',
-                summaryVi: 'Chiều hôm qua trời đổ mưa nhẹ ở Đà Lạt, hai anh em đã trú mưa trong một quán cà phê ấm cúng và đọc sách cùng nhau.',
-                segments: [
-                    'Yesterday afternoon, it suddenly ',
-                    {
-                        id: 0,
-                        answer: 'started',
-                        hint: 'Dấu hiệu "Yesterday afternoon" -> chia động từ ở thì quá khứ đơn.',
-                        explanation: '1. started — Thì quá khứ đơn diễn tả sự việc đã xảy ra chiều hôm qua.'
-                    },
-                    ' to rain while we were walking near Xuan Huong Lake. We quickly found a ',
-                    {
-                        id: 1,
-                        answer: 'warm',
-                        hint: 'Tính từ miêu tả không gian quán cà phê dễ chịu ngày mưa ("ấm áp").',
-                        explanation: '2. warm — Tính từ (ấm áp) bổ nghĩa cho danh từ "café" trong ngày trời mưa.'
-                    },
-                    ' café and ordered two cups of hot chocolate. While waiting ',
-                    {
-                        id: 2,
-                        answer: 'for',
-                        hint: 'Cụm động từ quen thuộc: "wait + giới từ + ai/cái gì" (chờ đợi).',
-                        explanation: '3. for — Cụm động từ "wait for" (chờ đợi cơn mưa tạnh).'
-                    },
-                    ' the rain to stop, we shared stories and ',
-                    {
-                        id: 3,
-                        answer: 'enjoyed',
-                        hint: 'Song song với động từ quá khứ "shared" phía trước ("shared ... and ...").',
-                        explanation: '4. enjoyed — Cấu trúc song song ở thì quá khứ đơn ("shared ... and enjoyed").'
-                    },
-                    ' the peaceful view.'
-                ],
-                wordBank: ['started', 'starts', 'warm', 'for', 'at', 'enjoyed']
+                passage: 'Every Sunday morning, Mai {1} her grandmother’s cozy tailor shop. She is very interested {2} choosing colorful fabrics and matching wooden buttons. Her grandmother always tells her to be {3} because every neat stitch takes time to {4}.',
+                ans1: 'visits', ans2: 'in', ans3: 'patient', ans4: 'complete',
+                dist1: 'visit', dist2: 'on',
+                hint1: 'Thì hiện tại đơn với chủ ngữ ngôi thứ 3 số ít "Mai" (thêm -s).',
+                hint2: 'Cụm tính từ cố định: "interested + giới từ" (quan tâm, hứng thú với).',
+                hint3: 'Cần một tính từ sau động từ "to be" mang nghĩa "kiên nhẫn".',
+                hint4: 'Sau "to" cần một động từ nguyên mẫu mang nghĩa "hoàn thành".',
+                exp1: '1. visits — Thì hiện tại đơn diễn tả thói quen ("Every Sunday morning"), chủ ngữ Mai nên thêm "s".',
+                exp2: '2. in — Cụm từ cố định "be interested in + V-ing/N" nghĩa là hứng thú với việc gì.',
+                exp3: '3. patient — Tính từ (kiên nhẫn) đứng sau động từ "be", phù hợp ngữ cảnh may vá tỉ mỉ.',
+                exp4: '4. complete — Động từ nguyên mẫu sau "takes time to + V" (mất thời gian để hoàn thành).'
             }
         ];
 
+        let readingPassages = [];
+        let readingLookupId = '';
+
         const readingState = {
+            viewMode: 'drawers', // 'drawers' | 'gallery' | 'lesson'
+            activeTopic: '',
             currentIndex: 0,
             activeBlank: 0,
             userAnswers: [null, null, null, null],
             checked: false,
             rewardClaimed: false,
-            showSummary: false
+            showSummary: false,
+            completedIds: new Set()
         };
+
+        function normalizeReadingImageUrl(rawUrl, fallbackUrl) {
+            const url = (rawUrl || '').toString().trim();
+            if (!url) return fallbackUrl;
+            const driveMatch = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+            if (driveMatch && driveMatch[1]) {
+                return `https://lh3.googleusercontent.com/d/${driveMatch[1]}`;
+            }
+            return url;
+        }
+
+        function normalizeSheetRowToPassage(row, idx) {
+            const topic = (row.topic || 'Chuyên đề chung').toString().trim();
+            const title = (row.title || `Bài đọc #${idx + 1}`).toString().trim();
+            const levelTag = (row.levelTag || 'A2-B1 • Ngữ cảnh').toString().trim();
+            const summaryVi = (row.summaryVi || 'Đọc kỹ ngữ cảnh và chọn mảnh từ vựng phù hợp nhất để điền vào chỗ trống.').toString().trim();
+            const rawPassage = (row.passage || '').toString();
+
+            const answers = [row.ans1, row.ans2, row.ans3, row.ans4].map(v => (v || '').toString().trim());
+            const hints = [row.hint1, row.hint2, row.hint3, row.hint4].map(v => (v || '').toString().trim());
+            const exps = [row.exp1, row.exp2, row.exp3, row.exp4].map(v => (v || '').toString().trim());
+            const distractors = [row.dist1, row.dist2].map(v => (v || '').toString().trim()).filter(Boolean);
+
+            const parts = rawPassage.split(/(\{[1-4]\}|\[[1-4]\]|\([1-4]\)|_{3,})/g);
+            const segments = [];
+            let blankCounter = 0;
+
+            parts.forEach(part => {
+                if (!part) return;
+                if (/^(\{[1-4]\}|\[[1-4]\]|\([1-4]\)|_{3,})$/.test(part) && blankCounter < 4) {
+                    const bIdx = blankCounter;
+                    const ans = answers[bIdx] || '___';
+                    segments.push({
+                        id: bIdx,
+                        answer: ans,
+                        hint: hints[bIdx] || `Xem xét thì và từ loại phù hợp cho ô trống số (${bIdx + 1}).`,
+                        explanation: exps[bIdx] || `${bIdx + 1}. ${ans} — Đáp án phù hợp với ngữ pháp và ngữ cảnh của câu.`
+                    });
+                    blankCounter++;
+                } else {
+                    segments.push(part);
+                }
+            });
+
+            const rawBank = [...answers.filter(Boolean), ...distractors];
+            const shuffledBank = rawBank
+                .map((word, i) => ({ word, sortKey: ((idx + 1) * 31 + i * 17) % 13 + Math.random() }))
+                .sort((a, b) => a.sortKey - b.sortKey)
+                .map(item => item.word);
+
+            const fallbackImg = fallbackReadingImages[idx % fallbackReadingImages.length];
+            const imageUrl = normalizeReadingImageUrl(row.imageUrl, fallbackImg);
+
+            return {
+                uid: `${topic}__${title}`.toLowerCase(),
+                topic,
+                title,
+                titleVi: (row.titleVi || summaryVi).toString().trim(),
+                levelTag,
+                imageUrl,
+                fallbackUrl: fallbackImg,
+                captionVi: `${topic} • ${title}`,
+                summaryVi,
+                segments,
+                wordBank: shuffledBank
+            };
+        }
+
+        // Tải bài đọc + trạng thái đã hoàn thành từ Google Apps Script (GET)
+        async function syncReadingFromSheet(notifyUser = false) {
+            const studentKey = normalizeStudentId(appState.studentId);
+            const loadingBox = document.getElementById('reading-loading-box');
+            const drawersGrid = document.getElementById('reading-drawers-grid');
+            const syncIcon = document.getElementById('reading-sync-icon');
+            const sourceBadge = document.getElementById('reading-source-badge');
+
+            if (!READING_WEB_APP_URL) {
+                readingPassages = defaultSheetRows.map((r, i) => normalizeSheetRowToPassage(r, i));
+                if (sourceBadge) sourceBadge.textContent = 'Mẫu (Chưa gắn GAS)';
+                renderReadingDrawers();
+                return;
+            }
+
+            readingLookupId = studentKey;
+            if (syncIcon) syncIcon.classList.add('fa-spin');
+            if (loadingBox) loadingBox.classList.remove('hidden');
+            if (drawersGrid) drawersGrid.classList.add('hidden');
+
+            try {
+                const url = `${READING_WEB_APP_URL}?action=getReading&studentId=${encodeURIComponent(studentKey)}`;
+                const res = await fetch(url);
+                const data = await res.json();
+
+                if (readingLookupId !== studentKey) return;
+
+                if (data && data.ok && Array.isArray(data.passages) && data.passages.length > 0) {
+                    readingPassages = data.passages.map((r, i) => normalizeSheetRowToPassage(r, i));
+                    readingState.completedIds = new Set(
+                        Array.isArray(data.completedKeys) ? data.completedKeys.map(k => String(k).toLowerCase()) : []
+                    );
+                    if (sourceBadge) sourceBadge.textContent = `Sheet • ${studentKey.toUpperCase()}`;
+                    if (notifyUser) showToast(`Đã tải ${readingPassages.length} bài đọc của ${studentKey.toUpperCase()}!`);
+                } else {
+                    readingPassages = defaultSheetRows.map((r, i) => normalizeSheetRowToPassage(r, i));
+                    readingState.completedIds = new Set();
+                    if (sourceBadge) sourceBadge.textContent = 'Dữ liệu mẫu';
+                    if (notifyUser) showToast((data && data.message) || 'Chưa có bài đọc trên Sheet, đang hiển thị bài mẫu.');
+                }
+            } catch (err) {
+                if (readingLookupId !== studentKey) return;
+                readingPassages = defaultSheetRows.map((r, i) => normalizeSheetRowToPassage(r, i));
+                if (sourceBadge) sourceBadge.textContent = 'Offline • Mẫu';
+                if (notifyUser) showToast('Không kết nối được Google Sheet Reading, đang dùng bộ bài mẫu.');
+            } finally {
+                if (syncIcon) syncIcon.classList.remove('fa-spin');
+                if (loadingBox) loadingBox.classList.add('hidden');
+                if (drawersGrid) drawersGrid.classList.remove('hidden');
+                backToReadingDrawers();
+            }
+        }
+
+        // Gửi POST lưu trạng thái hoàn thành bài đọc về Google Sheet
+        function saveReadingCompletionToSheet(passage, correctCount, totalBlanks, xpReward) {
+            const studentKey = normalizeStudentId(appState.studentId);
+            if (!READING_WEB_APP_URL || !GUIDED_STUDENT_IDS.has(studentKey)) return;
+
+            fetch(READING_WEB_APP_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                    action: 'saveReadingProgress',
+                    studentId: studentKey,
+                    topic: passage.topic,
+                    title: passage.title,
+                    score: correctCount,
+                    total: totalBlanks,
+                    xpGain: xpReward,
+                    userAnswers: readingState.userAnswers.slice(0, totalBlanks)
+                })
+            }).catch(() => { });
+        }
+
+        // TẦNG 1: RENDER CÁC NGĂN PHÂN LOẠI CHUYÊN ĐỀ (TOPIC DRAWERS)
+        function renderReadingDrawers() {
+            const drawersGrid = document.getElementById('reading-drawers-grid');
+            const totalStatsEl = document.getElementById('reading-total-stats');
+            if (!drawersGrid) return;
+
+            if (readingPassages.length === 0) {
+                readingPassages = defaultSheetRows.map((r, i) => normalizeSheetRowToPassage(r, i));
+            }
+
+            const totalDone = readingPassages.filter(p => readingState.completedIds.has(p.uid)).length;
+            if (totalStatsEl) totalStatsEl.textContent = `${totalDone}/${readingPassages.length} bài`;
+
+            const topicMap = new Map();
+            readingPassages.forEach(p => {
+                if (!topicMap.has(p.topic)) topicMap.set(p.topic, []);
+                topicMap.get(p.topic).push(p);
+            });
+
+            drawersGrid.innerHTML = '';
+            topicMap.forEach((items, topicName) => {
+                const doneInTopic = items.filter(p => readingState.completedIds.has(p.uid)).length;
+                const coverImg = items[0].imageUrl;
+                const fallbackImg = items[0].fallbackUrl;
+                const levelPreview = [...new Set(items.map(i => i.levelTag.split('•')[0].trim()))].join(', ');
+
+                const drawerBtn = document.createElement('button');
+                drawerBtn.type = 'button';
+                drawerBtn.onclick = () => openReadingTopic(topicName);
+                drawerBtn.className = 'gallery-card w-full text-left bg-[#fff5f9] hover:bg-[#fdf2f8] rounded-2xl p-3 border-2 border-dashed border-[#ec4899] flex items-center gap-3.5 cursor-pointer focus:outline-none';
+
+                drawerBtn.innerHTML = `
+                    <div class="relative w-20 h-20 rounded-xl overflow-hidden border border-dashed border-[#db2777] shrink-0 bg-[#fce7f3]">
+                        <img src="${coverImg}"
+                          onerror="this.onerror=null;this.src='${fallbackImg}';"
+                          alt="${topicName}"
+                          class="w-full h-full object-cover transition-all duration-500 ${doneInTopic === items.length ? 'grayscale-0 opacity-100' : (doneInTopic > 0 ? 'grayscale-[45%] opacity-90' : 'grayscale opacity-70')}">
+                        <span class="absolute bottom-1 right-1 bg-[#831843]/90 text-[#fbcfe8] text-[9px] font-bold px-1.5 py-0.5 rounded-md">
+                            ${items.length} bài
+                        </span>
+                    </div>
+                    <div class="flex-1 min-w-0 space-y-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#be185d] bg-[#fce7f3] px-2 py-0.5 rounded-full">
+                                <i class="fa-solid fa-folder-open"></i> Ngăn chuyên đề
+                            </span>
+                            <span class="text-[11px] font-bold ${doneInTopic === items.length ? 'text-[#16a34a]' : 'text-[#9d174d]'}">
+                                ${doneInTopic}/${items.length} xong
+                            </span>
+                        </div>
+                        <h3 class="text-base font-bold text-[#500724] truncate">${topicName}</h3>
+                        <p class="text-[11px] text-[#831843]/80 truncate">
+                            Trình độ: <span class="font-semibold">${levelPreview}</span> • Chạm để mở ngăn
+                        </p>
+                    </div>
+                    <div class="w-8 h-8 rounded-full bg-[#fce7f3] border border-dashed border-[#ec4899] text-[#be185d] flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-chevron-right text-xs"></i>
+                    </div>
+                `;
+                drawersGrid.appendChild(drawerBtn);
+            });
+        }
+
+        function openReadingTopic(topicName) {
+            readingState.viewMode = 'gallery';
+            readingState.activeTopic = topicName;
+
+            document.getElementById('reading-drawers-view').classList.add('hidden');
+            document.getElementById('reading-game-view').classList.add('hidden');
+            document.getElementById('reading-gallery-view').classList.remove('hidden');
+
+            renderReadingGallery();
+        }
+
+        function backToReadingDrawers() {
+            readingState.viewMode = 'drawers';
+            document.getElementById('reading-gallery-view').classList.add('hidden');
+            document.getElementById('reading-game-view').classList.add('hidden');
+            document.getElementById('reading-drawers-view').classList.remove('hidden');
+            renderReadingDrawers();
+        }
+
+        // TẦNG 2: RENDER KỆ TRANH BÀI ĐỌC TRONG NGĂN (GALLERY)
+        function renderReadingGallery() {
+            const grid = document.getElementById('reading-gallery-grid');
+            const statsEl = document.getElementById('reading-gallery-stats');
+            const topicBadge = document.getElementById('reading-active-topic-badge');
+            if (!grid) return;
+
+            const topicItems = readingPassages
+                .map((p, globalIdx) => ({ ...p, globalIdx }))
+                .filter(p => p.topic === readingState.activeTopic);
+
+            const doneCount = topicItems.filter(p => readingState.completedIds.has(p.uid)).length;
+            if (topicBadge) topicBadge.innerHTML = `<i class="fa-solid fa-folder-open mr-1"></i> ${readingState.activeTopic}`;
+            if (statsEl) statsEl.textContent = `${doneCount}/${topicItems.length} bài`;
+
+            grid.innerHTML = '';
+
+            topicItems.forEach((passage, localIdx) => {
+                const isDone = readingState.completedIds.has(passage.uid);
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.onclick = () => openReadingLesson(passage.globalIdx);
+                card.className = 'gallery-card text-left bg-[#fff5f9] rounded-2xl overflow-hidden border-2 border-dashed border-[#ec4899] flex flex-col cursor-pointer focus:outline-none';
+
+                card.innerHTML = `
+                    <div class="relative w-full h-32 bg-[#fce7f3] overflow-hidden">
+                     <img src="${passage.imageUrl}"
+                          onerror="this.onerror=null;this.src='${passage.fallbackUrl}';"
+                          alt="${passage.title}"
+                          class="w-full h-full object-cover transition-all duration-500 ${isDone ? 'grayscale-0 opacity-100' : 'grayscale opacity-75 blur-[0.5px]'}">
+                     <span class="absolute top-2 left-2 bg-[#831843]/90 text-[#fbcfe8] text-[10px] font-bold px-2 py-0.5 rounded-full border border-dashed border-[#f9a8d4]">
+                         Bài ${localIdx + 1}
+                     </span>
+                     ${isDone
+                        ? `<span class="absolute top-2 right-2 bg-[#16a34a] text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-xs">
+                              <i class="fa-solid fa-check mr-0.5"></i>Đã tô màu
+                            </span>`
+                        : `<span class="absolute top-2 right-2 bg-[#500724]/75 text-[#fbcfe8] text-[10px] font-bold px-2 py-0.5 rounded-full">
+                              <i class="fa-solid fa-wand-magic-sparkles mr-0.5"></i>Chưa mở màu
+                            </span>`
+                    }
+                    </div>
+                    <div class="p-3 flex-1 flex flex-col justify-between space-y-1.5">
+                        <div>
+                            <div class="text-[10px] font-bold text-[#db2777] uppercase tracking-wide">${passage.levelTag}</div>
+                            <h3 class="text-xs font-bold text-[#500724] leading-snug mt-0.5">${passage.title}</h3>
+                            <p class="text-[11px] text-[#831843]/80 mt-0.5 line-clamp-1">${passage.titleVi}</p>
+                        </div>
+                        <div class="pt-1 border-t border-dashed border-[#f9a8d4] flex items-center justify-between text-[11px] font-bold text-[#be185d]">
+                            <span>Chạm ảnh để đọc</span>
+                            <i class="fa-solid fa-arrow-right-long"></i>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // TẦNG 3: MỞ BÀI ĐỌC CLOZE TEST CÓ ẢNH MINH HỌA ĐỒNG BỘ
+        function openReadingLesson(globalIndex) {
+            const passage = readingPassages[globalIndex];
+            if (!passage) return;
+
+            const blankCount = passage.segments.filter(seg => typeof seg === 'object').length || 4;
+            readingState.viewMode = 'lesson';
+            readingState.activeTopic = passage.topic;
+            readingState.currentIndex = globalIndex;
+            readingState.activeBlank = 0;
+            readingState.userAnswers = Array(blankCount).fill(null);
+            readingState.checked = false;
+            readingState.rewardClaimed = readingState.completedIds.has(passage.uid);
+            readingState.showSummary = false;
+
+            document.getElementById('reading-hint-box').classList.add('hidden');
+            document.getElementById('reading-drawers-view').classList.add('hidden');
+            document.getElementById('reading-gallery-view').classList.add('hidden');
+            document.getElementById('reading-game-view').classList.remove('hidden');
+
+            renderReadingPassage();
+        }
+
+        function backToTopicGallery() {
+            readingState.viewMode = 'gallery';
+            document.getElementById('reading-game-view').classList.add('hidden');
+            document.getElementById('reading-gallery-view').classList.remove('hidden');
+            renderReadingGallery();
+        }
 
         function renderReadingPassage() {
             const passage = readingPassages[readingState.currentIndex];
             if (!passage) return;
 
-            document.getElementById('reading-progress-badge').textContent = `Bài ${readingState.currentIndex + 1}/${readingPassages.length}`;
+            const sameTopicList = readingPassages.filter(p => p.topic === passage.topic);
+            const posInTopic = sameTopicList.findIndex(p => p.uid === passage.uid) + 1;
+
+            document.getElementById('reading-back-topic-label').textContent = passage.topic;
+            document.getElementById('reading-progress-badge').textContent = `Bài ${posInTopic}/${sameTopicList.length}`;
             document.getElementById('reading-level-tag').textContent = passage.levelTag;
             document.getElementById('reading-title').textContent = passage.title;
             document.getElementById('reading-summary-text').textContent = passage.summaryVi;
+
+            const lessonImg = document.getElementById('reading-lesson-image');
+            const isUnlocked = readingState.rewardClaimed || readingState.completedIds.has(passage.uid);
+            lessonImg.onerror = function () {
+                this.onerror = null;
+                this.src = passage.fallbackUrl;
+            };
+            lessonImg.src = passage.imageUrl;
+            lessonImg.className = isUnlocked
+                ? 'w-full h-full object-cover transition-all duration-700 grayscale-0 opacity-100 scale-100'
+                : 'w-full h-full object-cover transition-all duration-700 grayscale opacity-75 blur-[0.5px]';
+
+            document.getElementById('reading-lesson-caption').textContent = passage.captionVi;
 
             const summaryBox = document.getElementById('reading-summary-box');
             summaryBox.classList.toggle('hidden', !readingState.showSummary);
@@ -4260,7 +4671,7 @@
 
         function pickWordPatch(word) {
             if (readingState.checked) {
-                if (typeof showToast === 'function') showToast('Bấm "Làm lại" hoặc sang "Bài Đọc Tiếp Theo" nhé!');
+                showToast('Bấm "Làm lại" hoặc sang "Bài Đọc Tiếp Theo" nhé!');
                 return;
             }
 
@@ -4298,15 +4709,16 @@
         }
 
         function checkReadingAnswers() {
-            if (readingState.userAnswers.includes(null)) {
-                if (typeof showToast === 'function') showToast('Bạn hãy điền đủ cả 4 ô trống trước khi kiểm tra nhé!');
+            const passage = readingPassages[readingState.currentIndex];
+            const blanks = passage.segments.filter(seg => typeof seg === 'object');
+            const totalBlanks = blanks.length;
+
+            if (readingState.userAnswers.slice(0, totalBlanks).includes(null)) {
+                showToast(`Bạn hãy điền đủ cả ${totalBlanks} ô trống trước khi kiểm tra nhé!`);
                 return;
             }
 
-            const passage = readingPassages[readingState.currentIndex];
-            const blanks = passage.segments.filter(seg => typeof seg === 'object');
             let correctCount = 0;
-
             const explanationsEl = document.getElementById('reading-explanations');
             explanationsEl.innerHTML = '';
 
@@ -4328,50 +4740,64 @@
             const xpBadge = document.getElementById('reading-xp-badge');
 
             feedbackBox.classList.remove('hidden');
-            scoreLabel.textContent = `Kết quả: ${correctCount}/4 ô chính xác!`;
+            scoreLabel.textContent = `Kết quả: ${correctCount}/${totalBlanks} ô chính xác!`;
 
-            if (!readingState.rewardClaimed && correctCount >= 3) {
+            const minPass = Math.max(1, totalBlanks - 1);
+            if (!readingState.rewardClaimed && correctCount >= minPass) {
                 VividSFX.play('correct');
                 VividFireworks.launchSides();
                 readingState.rewardClaimed = true;
-                const xpReward = correctCount === 4 ? 35 : 20;
+                readingState.completedIds.add(passage.uid);
+
+                const xpReward = correctCount === totalBlanks ? 35 : 20;
                 xpBadge.textContent = `+${xpReward} XP`;
 
-                // 👉 KẾT NỐI VỚI HÀM CỘNG ĐIỂM / GOOGLE SHEET CỦA BẠN TẠI ĐÂY:
+                // 1. Gửi POST lưu trạng thái hoàn thành về Google Sheet Reading
+                saveReadingCompletionToSheet(passage, correctCount, totalBlanks, xpReward);
+
+                // 2. Cộng XP vào Tab Báo Cáo tổng của app
                 if (typeof addProgress === 'function') {
-                    addProgress(xpReward, 2, 2, `Hoàn thành Reading (${correctCount}/4)! (+${xpReward} XP)`);
+                    addProgress(xpReward, 2, 2, `Hoàn thành Reading (${correctCount}/${totalBlanks})! (+${xpReward} XP)`);
                 }
             } else if (readingState.rewardClaimed) {
-                xpBadge.textContent = 'Đã nhận XP';
+                if (correctCount >= minPass) {
+                    VividSFX.play('correct');
+                    readingState.completedIds.add(passage.uid);
+                }
+                xpBadge.textContent = 'Đã lưu hoàn thành';
             } else {
                 VividSFX.play('wrong');
                 xpBadge.textContent = 'Thử lại để nhận XP';
-                if (typeof showToast === 'function') showToast('Đạt từ 3/4 ô đúng để nhận thưởng XP nhé!');
+                showToast(`Đạt từ ${minPass}/${totalBlanks} ô đúng để lưu hoàn thành & nhận XP nhé!`);
             }
         }
 
         function resetCurrentReading() {
+            const passage = readingPassages[readingState.currentIndex];
+            const blankCount = passage ? passage.segments.filter(seg => typeof seg === 'object').length : 4;
             readingState.activeBlank = 0;
-            readingState.userAnswers = [null, null, null, null];
+            readingState.userAnswers = Array(blankCount || 4).fill(null);
             readingState.checked = false;
             document.getElementById('reading-hint-box').classList.add('hidden');
             renderReadingPassage();
         }
 
         function nextReadingPassage() {
-            readingState.currentIndex = (readingState.currentIndex + 1) % readingPassages.length;
-            readingState.activeBlank = 0;
-            readingState.userAnswers = [null, null, null, null];
-            readingState.checked = false;
-            readingState.rewardClaimed = false;
-            readingState.showSummary = false;
-            document.getElementById('reading-hint-box').classList.add('hidden');
-            renderReadingPassage();
-        }
+            const currentPassage = readingPassages[readingState.currentIndex];
+            const sameTopicIndices = readingPassages
+                .map((p, idx) => ({ p, idx }))
+                .filter(item => item.p.topic === currentPassage.topic)
+                .map(item => item.idx);
 
+            const pos = sameTopicIndices.indexOf(readingState.currentIndex);
+            const nextGlobalIdx = sameTopicIndices[(pos + 1) % sameTopicIndices.length];
+            openReadingLesson(nextGlobalIdx);
+        }
+        // #endregion
         // =============================================================
         // QUẢN LÝ NHẠC NỀN (TỰ ĐỘNG BẬT KHI VÀO GAME)
         // =============================================================
+        // #region 6. NHẠC NỀN (BGM)
         const bgmState = {
             isPlaying: false,
             userEnabled: true, // Mặc định BẬT sẵn khi vào game
@@ -4481,9 +4907,10 @@
             if (!audio || !bgmState.isPlaying) return;
             audio.volume = isSpeakingOrListening ? 0.04 : bgmState.defaultVolume;
         }
-
+        // #endregion
     </script>
-
+    // ==========================================
+    // LISTENING
     <script>
         (() => {
             // ==========================================
