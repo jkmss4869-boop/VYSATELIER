@@ -3962,7 +3962,7 @@
             }
         }
 
-        // Gửi XP, vị trí dừng & mảng chi tiết từng câu trả lời về Google Sheets qua POST
+        // Gửi XP, số từ học được, vị trí dừng & chi tiết từng câu trả lời về Google Sheets qua POST
         function sendStageDataToSheet(mode, isFinishedAll) {
             const state = appState.cabinet[mode];
             const meta = getStageMeta(mode);
@@ -3970,8 +3970,13 @@
             const totalScorePercent = Math.round((state.correctCount / Math.max(1, meta.totalQuestions)) * 100);
             const nextResumeIndex = isFinishedAll ? 0 : (state.qIndex + 1);
 
-            // Cộng thưởng +15 XP hoàn thành màn trên giao diện
-            addProgress(15, 0, 0, isFinishedAll
+            // Đếm số câu làm đúng trong chặng vừa rồi từ stageLogs
+            const stageLogs = state.stageLogs || [];
+            const stageCorrectWords = stageLogs.filter(item => item && item.isCorrect).length;
+            const totalStageXp = 15 + (stageCorrectWords * 10); // 15 XP thưởng màn + 10 XP mỗi câu đúng
+
+            // Cộng thưởng +15 XP hoàn thành màn và số từ vào giao diện
+            addProgress(15, stageCorrectWords, 0, isFinishedAll
                 ? `Hoàn thành trọn bài ${sheetName} (${totalScorePercent}%)!`
                 : `Đã lưu Màn ${meta.currentStage} (Câu ${nextResumeIndex}/${meta.totalQuestions})!`);
 
@@ -3990,17 +3995,21 @@
             if (GUIDED_STUDENT_IDS.has(studentId)) {
                 fetch(WEB_APP_URL, {
                     method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify({
                         action: 'saveProgress',
                         studentId: studentId,
                         mode: mode === 'speaking' ? 'Speaking' : 'Writing',
                         sheetName: sheetName,
-                        xpGain: 15,
+                        xpGain: totalStageXp,
+                        wordsLearnedGain: stageCorrectWords,
+                        wordsReviewedGain: 0,
                         scorePercent: totalScorePercent,
                         lessonCompleted: isFinishedAll,
                         resumeIndex: nextResumeIndex,
                         totalQuestions: meta.totalQuestions,
-                        details: state.stageLogs || []
+                        details: stageLogs
                     })
                 }).catch(() => { });
             }
