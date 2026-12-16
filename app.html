@@ -3588,7 +3588,7 @@
                 return;
             }
 
-            stopAllSpeakingEngines(false);
+            stopAllSpeakingEngines(mode === 'webspeech');
             SpeakingSpeechEngine.preferredMode = mode;
             SpeakingSpeechEngine.activeMode = mode;
             SpeakingSpeechEngine.isTempFallback = false;
@@ -3713,17 +3713,14 @@
         }
 
         // Mượn Vosk AI tạm thời khi Web Speech gặp trục trặc (không khóa vĩnh viễn)
-        function triggerTemporaryVoskFallback(reasonMessage, autoStart = true) {
+        function triggerTemporaryVoskFallback(reasonMessage) {
             stopAllSpeakingEngines(false);
-            SpeakingSpeechEngine.activeMode = 'vosk';
-            SpeakingSpeechEngine.isTempFallback = (SpeakingSpeechEngine.preferredMode === 'webspeech');
-            renderSpeakingEngineSwitcher();
-
+            const statusText = document.getElementById('speaking-status');
+            if (statusText) {
+                statusText.textContent = `${reasonMessage} Chạm nút Cam để thử lại hoặc chọn Vosk AI thủ công.`;
+            }
             if (reasonMessage && typeof showToast === 'function') {
                 showToast(reasonMessage, 'info');
-            }
-            if (autoStart) {
-                startVoskSpeakingCheck();
             }
         }
 
@@ -4115,15 +4112,17 @@
                 ? '⌨️'
                 : (inputType === 'vosk' ? `🧠${confPercent !== null ? ` (${confPercent}%)` : ''}` : '🎙️');
 
-            state.loggedCurrent = true;
-            state.stageLogs = state.stageLogs || [];
-            state.stageLogs.push({
-                stage: getStageMeta('speaking').currentStage,
-                question: item.question,
-                expectedAnswer: item.answer,
-                studentAnswer: `${userText} ${modeBadge}`,
-                isCorrect: Boolean(isMatch)
-            });
+            if (!state.solvedCurrent) {
+                state.loggedCurrent = true;
+                state.stageLogs = state.stageLogs || [];
+                state.stageLogs.push({
+                    stage: getStageMeta('speaking').currentStage,
+                    question: item.question,
+                    expectedAnswer: item.answer,
+                    studentAnswer: `${userText} ${modeBadge}`,
+                    isCorrect: Boolean(isMatch)
+                });
+            }
 
             const resultBox = document.getElementById('speaking-result-box');
             const statusText = document.getElementById('speaking-status');
@@ -4207,15 +4206,17 @@
                 })
             );
 
-            state.loggedCurrent = true;
-            state.stageLogs = state.stageLogs || [];
-            state.stageLogs.push({
-                stage: getStageMeta('writing').currentStage,
-                question: item.question,
-                expectedAnswer: item.answer,
-                studentAnswer: rawUserText,
-                isCorrect: isCorrect
-            });
+            if (!state.solvedCurrent) {
+                state.loggedCurrent = true;
+                state.stageLogs = state.stageLogs || [];
+                state.stageLogs.push({
+                    stage: getStageMeta('writing').currentStage,
+                    question: item.question,
+                    expectedAnswer: item.answer,
+                    studentAnswer: rawUserText,
+                    isCorrect: Boolean(isCorrect)
+                });
+            }
 
             if (isCorrect) {
                 const nextBtn = document.getElementById('writing-next-btn');
@@ -4225,20 +4226,20 @@
                 }
                 VividSFX.play('correct');
                 VividFireworks.launchSides();
+
                 feedbackBox.className = 'rounded-xl p-3 border border-dashed border-[#15803d] bg-[#f0fdf4] text-[#14532d] text-xs space-y-1';
                 feedbackBox.innerHTML = `
-            <div class="font-bold text-[#15803d] flex items-center justify-between">
-                <span><i class="fa-solid fa-circle-check mr-1"></i>Chính xác!</span>
-                <span class="text-[#9d174d]">+10 XP</span>
-            </div>
-            <div>Đáp án đầy đủ: <b class="font-mono-code">${escapeHTML(item.answer)}</b></div>
-        `;
-                input.disabled = true;
+                    <div class="font-bold text-[#15803d] flex items-center justify-between">
+                        <span><i class="fa-solid fa-circle-check mr-1"></i>Chính xác!</span>
+                        <span class="text-[#9d174d]">+10 XP</span>
+                    </div>
+                    <div>Đáp án chuẩn: <b class="font-mono-code">${escapeHTML(item.answer)}</b></div>
+                `;
 
                 if (!state.solvedCurrent) {
                     state.solvedCurrent = true;
                     state.correctCount += 1;
-                    addProgress(10, 1, 0, 'Viết chính xác! (+10 XP & +1 từ mới)');
+                    addProgress(10, 0, 1, 'Viết câu chuẩn xác! (+10 XP)');
                 }
             } else {
                 VividSFX.play('wrong');
@@ -4251,6 +4252,7 @@
                 input.focus();
             }
         }
+
         const QUESTIONS_PER_STAGE = 5;
 
         function getStageMeta(mode) {
