@@ -1449,12 +1449,12 @@
                         </div>
 
                         <!-- ==================================================== -->
-                        <!-- GIAO DIỆN HIỆP 2 & 3: MICRO THU ÂM + Ô NHẬP CHÍNH TẢ -->
+                        <!-- GIAO DIỆN HIỆP 2 & 3: MICRO NHẬN DIỆN + Ô NHẬP DỰ PHÒNG -->
                         <!-- ==================================================== -->
                         <div id="round2-ui" style="display: none;" class="text-center">
                             <span
                                 class="inline-block text-[11px] font-bold text-[#b45309] bg-[#fef3c7] px-3 py-1 rounded-full">
-                                🎙️ Bấm Micro để đọc nhại theo giọng bản xứ & lưu bản ghi âm
+                                🎙️ Bấm Micro để đọc nhại theo giọng bản xứ
                             </span>
                         </div>
 
@@ -3795,6 +3795,87 @@
             return [...tokens, '[unk]'];
         }
 
+        // #region NHẬN DIỆN WEB SPEECH DÙNG CHUNG CHO SPEAKING & LISTENING
+        let sharedWebSpeechRecognition = null;
+
+        function startSharedWebSpeechRecognition(options = {}) {
+            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRec) return null;
+
+            if (sharedWebSpeechRecognition) {
+                stopSharedWebSpeechRecognition(sharedWebSpeechRecognition);
+            }
+
+            const recognition = new SpeechRec();
+            let sentFinalResult = false;
+            recognition.lang = options.lang || 'en-US';
+            recognition.continuous = false;
+            recognition.interimResults = true;
+            recognition.maxAlternatives = 1;
+
+            recognition.onstart = () => {
+                if (sharedWebSpeechRecognition === recognition && typeof options.onStart === 'function') {
+                    options.onStart();
+                }
+            };
+
+            recognition.onresult = event => {
+                if (sharedWebSpeechRecognition !== recognition || sentFinalResult) return;
+
+                let interimTranscript = '';
+                let finalTranscript = '';
+                for (let i = 0; i < event.results.length; i++) {
+                    const transcript = event.results[i][0].transcript;
+                    if (event.results[i].isFinal) finalTranscript += transcript;
+                    else interimTranscript += transcript;
+                }
+
+                if (interimTranscript && !finalTranscript && typeof options.onInterim === 'function') {
+                    options.onInterim(interimTranscript.trim());
+                }
+                if (finalTranscript.trim()) {
+                    sentFinalResult = true;
+                    if (typeof options.onResult === 'function') options.onResult(finalTranscript.trim());
+                }
+            };
+
+            recognition.onerror = event => {
+                if (sharedWebSpeechRecognition === recognition && typeof options.onError === 'function') {
+                    options.onError(event);
+                }
+            };
+            recognition.__sharedOnEnd = options.onEnd;
+
+            recognition.onend = () => {
+                if (sharedWebSpeechRecognition !== recognition) return;
+                sharedWebSpeechRecognition = null;
+                if (typeof options.onEnd === 'function') options.onEnd();
+            };
+
+            sharedWebSpeechRecognition = recognition;
+            try {
+                recognition.start();
+            } catch (error) {
+                if (sharedWebSpeechRecognition === recognition) sharedWebSpeechRecognition = null;
+                throw error;
+            }
+            return recognition;
+        }
+
+        function stopSharedWebSpeechRecognition(recognition = sharedWebSpeechRecognition, forceAbort = true) {
+            if (!recognition) return;
+            const wasActive = sharedWebSpeechRecognition === recognition;
+            if (wasActive) sharedWebSpeechRecognition = null;
+            try {
+                if (forceAbort) recognition.abort();
+                else recognition.stop();
+            } catch (e) { }
+            if (wasActive && typeof recognition.__sharedOnEnd === 'function') {
+                recognition.__sharedOnEnd();
+            }
+        }
+        // #endregion
+
         // 2. Giải phóng sạch cả timer lẫn bộ nhớ WebAssembly của Vosk
         function stopAllSpeakingEngines(releaseMicStream = false) {
             clearTimeout(SpeakingSpeechEngine.webWatchdog);
@@ -3803,7 +3884,8 @@
             SpeakingSpeechEngine.voskTranscriptBuffer = [];
 
             if (SpeakingSpeechEngine.webRecognition) {
-                try { SpeakingSpeechEngine.webRecognition.abort(); } catch (e) { }
+                stopSharedWebSpeechRecognition(SpeakingSpeechEngine.webRecognition, true);
+                SpeakingSpeechEngine.webRecognition = null;
             }
             SpeakingSpeechEngine.webIsListening = false;
             SpeakingSpeechEngine.voskIsListening = false;
@@ -3927,14 +4009,6 @@
             if (typeof duckBgMusic === 'function') duckBgMusic(true);
 
             try {
-                const recognition = new SpeechRec();
-                SpeakingSpeechEngine.webRecognition = recognition;
-                SpeakingSpeechEngine.webIsListening = true;
-
-                recognition.lang = langCfg.speechLang;
-                recognition.interimResults = true;
-                recognition.maxAlternatives = 1;
-
                 let gotFinalResult = false;
 
                 clearTimeout(SpeakingSpeechEngine.webWatchdog);
@@ -3944,73 +4018,59 @@
                     }
                 }, 8000);
 
-                recognition.onresult = (event) => {
-                    if (gotFinalResult) return;
-
-                    let interimTranscript = '';
-                    let finalTranscript = '';
-
-                    for (let i = event.resultIndex; i < event.results.length; i++) {
-                        const transcript = event.results[i][0].transcript;
-                        if (event.results[i].isFinal) {
-                            finalTranscript += transcript;
-                        } else {
-                            interimTranscript += transcript;
-                        }
-                    }
-
-                    if (interimTranscript && !finalTranscript) {
-                        statusText.textContent = `🎙️ "${interimTranscript.trim()}..."`;
-                    }
-
-                    if (finalTranscript) {
+                const recognition = startSharedWebSpeechRecognition({
+                    lang: langCfg.speechLang,
+                    onInterim: transcript => {
+                        statusText.textContent = `🎙️ "${transcript}..."`;
+                    },
+                    onResult: transcript => {
+                        if (gotFinalResult) return;
                         gotFinalResult = true;
                         clearTimeout(SpeakingSpeechEngine.webWatchdog);
                         SpeakingSpeechEngine.webIsListening = false;
                         SpeakingSpeechEngine.webNoSpeechCount = 0;
                         micBtn.classList.remove('recording-pulse');
                         if (typeof duckBgMusic === 'function') duckBgMusic(false);
+                        evaluateSpeakingTranscript(transcript, 'speech');
+                    },
+                    onError: event => {
+                        clearTimeout(SpeakingSpeechEngine.webWatchdog);
+                        SpeakingSpeechEngine.webIsListening = false;
+                        micBtn.classList.remove('recording-pulse');
+                        if (typeof duckBgMusic === 'function') duckBgMusic(false);
 
-                        evaluateSpeakingTranscript(finalTranscript.trim(), 'speech');
-                    }
-                };
+                        const errCode = event?.error || 'unknown';
+                        if (errCode === 'aborted') return;
 
-                recognition.onerror = (event) => {
-                    clearTimeout(SpeakingSpeechEngine.webWatchdog);
-                    SpeakingSpeechEngine.webIsListening = false;
-                    micBtn.classList.remove('recording-pulse');
-                    if (typeof duckBgMusic === 'function') duckBgMusic(false);
-
-                    const errCode = event?.error || 'unknown';
-                    if (errCode === 'aborted') return;
-
-                    if (errCode === 'not-allowed') {
-                        statusText.textContent = 'Chưa cấp quyền Micro — mời bạn gõ đáp án bên dưới nhé!';
-                        openSpeakingTypingFallback('Trình duyệt đang chặn Micro — mời bạn đánh máy thay thế:');
-                        return;
-                    }
-
-                    if (errCode === 'no-speech') {
-                        SpeakingSpeechEngine.webNoSpeechCount += 1;
-                        if (SpeakingSpeechEngine.webNoSpeechCount >= 2) {
-                            triggerTemporaryVoskFallback('Chưa bắt được âm liên tiếp 2 lần.');
-                        } else {
-                            statusText.textContent = 'Chưa nghe rõ giọng nói — bấm nút Cam nói to hơn chút nhé!';
+                        if (errCode === 'not-allowed') {
+                            statusText.textContent = 'Chưa cấp quyền Micro — mời bạn gõ đáp án bên dưới nhé!';
+                            openSpeakingTypingFallback('Trình duyệt đang chặn Micro — mời bạn đánh máy thay thế:');
+                            return;
                         }
-                        return;
+
+                        if (errCode === 'no-speech') {
+                            SpeakingSpeechEngine.webNoSpeechCount += 1;
+                            if (SpeakingSpeechEngine.webNoSpeechCount >= 2) {
+                                triggerTemporaryVoskFallback('Chưa bắt được âm liên tiếp 2 lần.');
+                            } else {
+                                statusText.textContent = 'Chưa nghe rõ giọng nói — bấm nút Cam nói to hơn chút nhé!';
+                            }
+                            return;
+                        }
+
+                        triggerTemporaryVoskFallback(`Web Speech lỗi tạm (${errCode}).`);
+                    },
+                    onEnd: () => {
+                        clearTimeout(SpeakingSpeechEngine.webWatchdog);
+                        SpeakingSpeechEngine.webIsListening = false;
+                        SpeakingSpeechEngine.webRecognition = null;
+                        micBtn.classList.remove('recording-pulse');
+                        if (typeof duckBgMusic === 'function') duckBgMusic(false);
                     }
-
-                    triggerTemporaryVoskFallback(`Web Speech lỗi tạm (${errCode}).`);
-                };
-
-                recognition.onend = () => {
-                    clearTimeout(SpeakingSpeechEngine.webWatchdog);
-                    SpeakingSpeechEngine.webIsListening = false;
-                    micBtn.classList.remove('recording-pulse');
-                    if (typeof duckBgMusic === 'function') duckBgMusic(false);
-                };
-
-                recognition.start();
+                });
+                if (!recognition) throw new Error('Web Speech unavailable');
+                SpeakingSpeechEngine.webRecognition = recognition;
+                SpeakingSpeechEngine.webIsListening = true;
             } catch (e) {
                 triggerTemporaryVoskFallback('Không bật được Web Speech.');
             }
@@ -5389,6 +5449,7 @@
 
             // Web Speech API Variables
             let recognition = null;
+            let recognitionSupported = false;
             let isListening = false;
             let speechResultReceived = false;
             let speechTimeout = null;
@@ -5942,14 +6003,15 @@
             }
 
             // #endregion
-            // #region LISTENING: WEB SPEECH API & THU ÂM
+            // #region LISTENING: NHẬN DIỆN GIỌNG NÓI DÙNG CHUNG
             // ==========================================
-            // 3. KHỞI TẠO WEB SPEECH API & THU ÂM
+            // 3. KHỞI TẠO NHẬN DIỆN GIỌNG NÓI DÙNG CHUNG
             // ==========================================
             function initSpeechRecognition() {
                 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
                 if (!SpeechRecognition) {
+                    recognitionSupported = false;
                     showToast("Trình duyệt chưa hỗ trợ nhận diện giọng nói. Bạn có thể gõ phím trực tiếp!", "error");
                     const micBtn = document.getElementById('listening-mic-btn');
                     if (micBtn) micBtn.style.display = 'none';
@@ -5958,91 +6020,7 @@
                     return;
                 }
 
-                if (recognition) return;
-
-                recognition = new SpeechRecognition();
-                recognition.lang = LANG_CONFIG[currentLang].speechLang;
-                recognition.continuous = false;
-                recognition.interimResults = true;
-                recognition.maxAlternatives = 1;
-
-                recognition.onstart = function () {
-                    isListening = true;
-                    if (typeof window.duckBgMusic === 'function') window.duckBgMusic(true);
-                    const micBtn = document.getElementById('listening-mic-btn');
-                    const micStatus = document.getElementById('mic-status');
-                    if (micBtn) {
-                        micBtn.classList.add('listening');
-                        micBtn.innerHTML = "🔴";
-                    }
-                    if (micStatus) {
-                        micStatus.innerText = "Đang lắng nghe... Hãy nói nhại theo video!";
-                        micStatus.style.color = "#dc2626";
-                    }
-
-                    clearTimeout(speechTimeout);
-                    speechTimeout = setTimeout(() => {
-                        if (isListening) {
-                            stopSpeechRecognition(true);
-                        }
-                    }, 10000);
-                };
-
-                recognition.onresult = function (event) {
-                    clearTimeout(speechTimeout);
-                    if (speechResultReceived) return;
-
-                    let interimTranscript = '';
-                    let finalTranscript = '';
-                    for (let i = 0; i < event.results.length; i++) {
-                        const transcript = event.results[i][0].transcript;
-                        if (event.results[i].isFinal) finalTranscript += transcript;
-                        else interimTranscript += transcript;
-                    }
-
-                    if (interimTranscript && !finalTranscript) {
-                        const micStatus = document.getElementById('mic-status');
-                        if (micStatus) micStatus.innerText = `🎙️ Đang lắng nghe: "${interimTranscript.trim()}..."`;
-                        return;
-                    }
-
-                    const speechResult = finalTranscript.trim();
-                    if (!speechResult) return;
-                    speechResultReceived = true;
-                    const manualInput = document.getElementById('manual-input');
-
-                    if (manualInput) manualInput.value = speechResult;
-                    const micStatus = document.getElementById('mic-status');
-                    if (micStatus) micStatus.innerText = `Đã nghe thấy: "${speechResult}"`;
-
-                    checkAnswer(speechResult, 'speech');
-                    stopAudioRecording();
-                };
-
-                recognition.onerror = function (event) {
-                    clearTimeout(speechTimeout);
-                    console.error("Speech Recognition Error:", event.error);
-                    const micStatus = document.getElementById('mic-status');
-                    if (micStatus) {
-                        if (event.error === 'no-speech') {
-                            micStatus.innerText = "Không nghe thấy giọng nói, bạn thử bấm nói lại nhé.";
-                        } else if (event.error === 'not-allowed') {
-                            micStatus.innerText = "Chưa cấp quyền Micro. Vui lòng bật Micro trên trình duyệt.";
-                        } else if (event.error === 'audio-capture') {
-                            micStatus.innerText = "Không truy cập được Micro. Hãy kiểm tra thiết bị hoặc quyền Micro rồi thử lại nhé.";
-                        } else if (event.error === 'network') {
-                            micStatus.innerText = "Kết nối nhận diện giọng nói bị gián đoạn. Bạn thử lại khi mạng ổn định nhé.";
-                        } else {
-                            micStatus.innerText = "Có lỗi xảy ra, bạn có thể gõ đáp án bên dưới.";
-                        }
-                    }
-                    resetMicUI();
-                };
-
-                recognition.onend = function () {
-                    clearTimeout(speechTimeout);
-                    resetMicUI();
-                };
+                recognitionSupported = true;
             }
 
 
@@ -6188,8 +6166,8 @@
             }
 
             async function toggleSpeechRecognition() {
-                if (!recognition) initSpeechRecognition();
-                if (!recognition) return;
+                if (!recognitionSupported) initSpeechRecognition();
+                if (!recognitionSupported) return;
 
                 if (isListening || isRecordingRequested) {
                     stopSpeechRecognition(true);
@@ -6204,20 +6182,81 @@
                 const mySessionId = ++recordingSessionId;
                 isRecordingRequested = true;
                 speechResultReceived = false;
-                recognition.lang = LANG_CONFIG[currentLang].speechLang;
 
                 try {
                     if (window.VividSFX) window.VividSFX.play('mic');
-                    if (currentRound === 3) {
-                        await startAudioRecording(mySessionId);
-                        if (!isRecordingRequested || mySessionId !== recordingSessionId) return;
-                    }
-                    recognition.start();
+                    recognition = startSharedWebSpeechRecognition({
+                        lang: LANG_CONFIG[currentLang].speechLang,
+                        onStart: () => {
+                            if (mySessionId !== recordingSessionId) return;
+                            isListening = true;
+                            if (typeof window.duckBgMusic === 'function') window.duckBgMusic(true);
+                            const micBtn = document.getElementById('listening-mic-btn');
+                            const micStatus = document.getElementById('mic-status');
+                            if (micBtn) {
+                                micBtn.classList.add('listening');
+                                micBtn.innerHTML = "🔴";
+                            }
+                            if (micStatus) {
+                                micStatus.innerText = "Đang lắng nghe... Hãy nói nhại theo video!";
+                                micStatus.style.color = "#dc2626";
+                            }
+                            clearTimeout(speechTimeout);
+                            speechTimeout = setTimeout(() => {
+                                if (isListening && mySessionId === recordingSessionId) {
+                                    stopSpeechRecognition(true);
+                                    const status = document.getElementById('mic-status');
+                                    if (status) status.innerText = "Chưa nhận được câu trả lời. Bạn thử nói lại nhé.";
+                                }
+                            }, 10000);
+                        },
+                        onInterim: transcript => {
+                            if (mySessionId !== recordingSessionId) return;
+                            const micStatus = document.getElementById('mic-status');
+                            if (micStatus) micStatus.innerText = `🎙️ Đang lắng nghe: "${transcript}..."`;
+                        },
+                        onResult: speechResult => {
+                            if (mySessionId !== recordingSessionId || speechResultReceived) return;
+                            clearTimeout(speechTimeout);
+                            speechResultReceived = true;
+                            const manualInput = document.getElementById('manual-input');
+                            const micStatus = document.getElementById('mic-status');
+                            if (manualInput) manualInput.value = speechResult;
+                            if (micStatus) micStatus.innerText = `Đã nghe thấy: "${speechResult}"`;
+                            checkAnswer(speechResult, 'speech');
+                        },
+                        onError: event => {
+                            if (mySessionId !== recordingSessionId) return;
+                            clearTimeout(speechTimeout);
+                            console.error("Speech Recognition Error:", event.error);
+                            const micStatus = document.getElementById('mic-status');
+                            if (!micStatus || event.error === 'aborted') return;
+                            if (event.error === 'no-speech') {
+                                micStatus.innerText = "Không nghe thấy giọng nói, bạn thử bấm nói lại nhé.";
+                            } else if (event.error === 'not-allowed') {
+                                micStatus.innerText = "Chưa cấp quyền Micro. Vui lòng bật Micro trên trình duyệt.";
+                            } else if (event.error === 'audio-capture') {
+                                micStatus.innerText = "Không truy cập được Micro. Hãy kiểm tra thiết bị hoặc quyền Micro rồi thử lại nhé.";
+                            } else if (event.error === 'network') {
+                                micStatus.innerText = "Kết nối nhận diện giọng nói bị gián đoạn. Bạn thử lại khi mạng ổn định nhé.";
+                            } else {
+                                micStatus.innerText = "Có lỗi xảy ra, bạn có thể gõ đáp án bên dưới.";
+                            }
+                        },
+                        onEnd: () => {
+                            if (mySessionId !== recordingSessionId) return;
+                            clearTimeout(speechTimeout);
+                            recognition = null;
+                            resetMicUI();
+                        }
+                    });
+                    if (!recognition) throw new Error('Web Speech unavailable');
                 } catch (e) {
                     console.error('Error starting speech recognition:', e);
                     isRecordingRequested = false;
                     stopAudioRecording();
-                    try { recognition.abort(); } catch (err) { }
+                    stopSharedWebSpeechRecognition(recognition, true);
+                    recognition = null;
                     resetMicUI();
                 }
             }
@@ -6225,12 +6264,8 @@
             function stopSpeechRecognition(forceAbort = false) {
                 clearTimeout(speechTimeout);
                 stopAudioRecording();
-                if (recognition) {
-                    try {
-                        if (forceAbort) recognition.abort();
-                        else recognition.stop();
-                    } catch (e) { }
-                }
+                if (recognition) stopSharedWebSpeechRecognition(recognition, forceAbort);
+                recognition = null;
                 resetMicUI();
             }
 
@@ -6611,7 +6646,7 @@
                     if (manualInput) manualInput.disabled = true;
                     const micBtn = document.getElementById('listening-mic-btn');
                     if (micBtn) { micBtn.disabled = true; micBtn.style.pointerEvents = 'none'; }
-                    if (isListening && recognition) recognition.stop();
+                    if (isListening && recognition) stopSharedWebSpeechRecognition(recognition, false);
 
                     const answerEntry = {
                         question: currentVocab.context,
@@ -6833,7 +6868,7 @@
 
             async function saveResultsToGAS() {
                 const statusEl = document.getElementById('save-status');
-                statusEl.innerText = "⏳ Đang kiểm tra bản ghi âm...";
+                statusEl.innerText = "⏳ Đang hoàn tất dữ liệu bài làm...";
                 statusEl.style.color = "#475569";
 
                 if (pendingAudioTasks.length > 0) {
@@ -6928,7 +6963,7 @@
                     if (timeRemaining <= 0) {
                         clearInterval(timerInterval);
                         timerDisplay.innerHTML = "⏰ HẾT GIỜ!";
-                        if (isListening && recognition) recognition.stop();
+                        if (isListening && recognition) stopSharedWebSpeechRecognition(recognition, false);
                         showToast("⏰ Đã hết thời gian! Hệ thống tự động tổng kết điểm.", "info");
                         endGame();
                     }
