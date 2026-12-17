@@ -2263,6 +2263,7 @@
         const GUIDED_STUDENT_IDS = new Set(['trinh', 'duong gia dat', 'minh', 'vy']);
 
         let progressLookupId = '';
+        let progressLoadedForId = '';
         let currentStudentProgress = {
             level: 5,
             totalXp: 1935,
@@ -2542,7 +2543,7 @@
         }
 
         // #endregion
-
+        // ==========================================
         // #region 2. BÁO CÁO & 10 HUY HIỆU
         const speakingSentences = [
             {
@@ -2627,7 +2628,7 @@
 
             if (!GUIDED_STUDENT_IDS.has(studentId)) {
                 progressLookupId = '';
-                syncStatus.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1 text-[#b91c1c]"></i>ID "${rawId}" chưa có trong danh sách lớp 1-1`;
+                syncStatus.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1 text-[#b91c1c]"></i>ID "${escapeHTML(rawId)}" chưa có trong danh sách lớp 1-1`;
                 card.innerHTML = `<span style="color:#991b1b; font-weight:700; font-size:12.5px;">ID không hợp lệ. Hãy bấm vào ô ID góc trên bên phải và nhập ID được cấp (vy, minh, trinh, duong gia dat).</span>`;
                 return;
             }
@@ -2648,13 +2649,18 @@
                 if (!progress.allowed) throw new Error('ID không hợp lệ');
 
                 currentStudentProgress = progress;
+                progressLoadedForId = studentId;
                 renderStudentProgress(card, progress);
                 syncStatus.innerHTML = `<i class="fa-solid fa-circle-check mr-1 text-[#15803d]"></i>Đã đồng bộ dữ liệu thật của ${studentId.toUpperCase()}`;
             } catch (error) {
                 if (progressLookupId !== studentId) return;
-                // Hiển thị dữ liệu mẫu gần nhất nếu đang xem offline trong môi trường thử nghiệm
-                renderStudentProgress(card, currentStudentProgress);
-                syncStatus.innerHTML = `<i class="fa-solid fa-wifi mr-1 text-[#b45309]"></i>Chế độ xem ngoại tuyến (sẽ tự đồng bộ khi có mạng)`;
+                if (progressLoadedForId === studentId) {
+                    renderStudentProgress(card, currentStudentProgress);
+                    syncStatus.innerHTML = `<i class="fa-solid fa-wifi mr-1 text-[#b45309]"></i>Chế độ ngoại tuyến — đang giữ dữ liệu gần nhất của ${studentId.toUpperCase()}`;
+                } else {
+                    card.innerHTML = `<span style="color:#b45309; font-weight:700; font-size:12.5px;">Chưa tải được dữ liệu của ${studentId.toUpperCase()} do mất kết nối mạng. Khi có mạng bạn đổi ID hoặc tải lại trang để đồng bộ nhé.</span>`;
+                    syncStatus.innerHTML = `<i class="fa-solid fa-wifi mr-1 text-[#b45309]"></i>Chưa kết nối được Google Sheets`;
+                }
             }
         }
 
@@ -2885,8 +2891,8 @@
         }
 
         function hideToast() {
-            const toast = document.getElementById('toast-banner');
-            if (toast) toast.classList.add('hidden');
+            clearTimeout(window.toastTimer);
+            document.getElementById('toast-banner')?.classList.add('hidden');
         }
 
         // Cập nhật đồng bộ XP khi luyện tập trên các tab
@@ -2978,6 +2984,7 @@
             backToCabinet('speaking');
             backToCabinet('writing');
             loadStudentExercises(appState.studentId, true);
+            backToReadingDrawers();
             syncReadingFromSheet(false);
             window.dispatchEvent(new CustomEvent('vivid:student-id-updated', {
                 detail: { studentId: appState.studentId }
@@ -2996,7 +3003,6 @@
         // ==========================================
         // KẾT NỐI GOOGLE SHEETS & TỦ BÀI HỌC
         // ==========================================
-
         // #region 4. TỦ BÀI HỌC GOOGLE SHEETS (SPEAKING & WRITING)
         let exercisesLookupId = '';
         let studentExercises = [];
@@ -3186,28 +3192,28 @@
                 let statusBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#fefce8] text-[#b45309] border border-[#fde68a]">Mới</span>`;
 
                 if (ex.completed) {
-                    statusBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#ecfdf5] text-[#059669] border border-[#a7f3d0]"><i class="fa-solid fa-circle-check mr-1"></i>${ex.bestScore || 'Xong'}</span>`;
+                    statusBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#ecfdf5] text-[#059669] border border-[#a7f3d0]"><i class="fa-solid fa-circle-check mr-1"></i>${escapeHTML(ex.bestScore || 'Xong')}</span>`;
                 } else if (ex.bestScore || ex.resumeIndex > 0) {
-                    statusBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#fff7ed] text-[#ea580c] border border-[#fed7aa]"><i class="fa-solid fa-clock-rotate-left mr-1"></i>${ex.bestScore || 'Đang học'}</span>`;
+                    statusBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#fff7ed] text-[#ea580c] border border-[#fed7aa]"><i class="fa-solid fa-clock-rotate-left mr-1"></i>${escapeHTML(ex.bestScore || 'Đang học')}</span>`;
                 }
 
                 card.innerHTML = `
-            <div class="space-y-0.5 min-w-0">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md ${unitTagBg}">${formatUnitLabel(ex.unit)}</span>
-                    <span class="font-mono-code text-[10px] text-[#6b7280] truncate">${ex.sheetName}</span>
-                </div>
-                <div class="text-xs sm:text-sm font-bold text-[#1f2937] truncate group-hover:underline">
-                    ${formatSheetTitle(ex.sheetName, ex.customTitle)}
-                </div>
+        <div class="space-y-0.5 min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md ${unitTagBg}">${escapeHTML(formatUnitLabel(ex.unit))}</span>
+                <span class="font-mono-code text-[10px] text-[#6b7280] truncate">${escapeHTML(ex.sheetName)}</span>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-                ${statusBadge}
-                <span class="w-7 h-7 rounded-full bg-[#f3ead8] text-[#4a2818] flex items-center justify-center text-xs group-hover:translate-x-0.5 transition">
-                    <i class="fa-solid fa-play"></i>
-                </span>
+            <div class="text-xs sm:text-sm font-bold text-[#1f2937] truncate group-hover:underline">
+                ${escapeHTML(formatSheetTitle(ex.sheetName, ex.customTitle))}
             </div>
-        `;
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+            ${statusBadge}
+            <span class="w-7 h-7 rounded-full bg-[#f3ead8] text-[#4a2818] flex items-center justify-center text-xs group-hover:translate-x-0.5 transition">
+                <i class="fa-solid fa-play"></i>
+            </span>
+        </div>
+    `;
                 listEl.appendChild(card);
             });
         }
@@ -3259,41 +3265,59 @@
                 .replace(/'/g, '&#39;');
         }
 
-        function normalizeAnswerForComparison(text) {
-            return String(text || '')
+        function normalizeAnswerForComparison(text, lang = 'en') {
+            let s = String(text || '')
+                .normalize('NFKC')
                 .toLowerCase()
-                .replace(/[’‘]/g, "'")
-                .replace(/\bwon't\b/g, 'will not')
-                .replace(/\bcan't\b/g, 'can not')
-                .replace(/\bcannot\b/g, 'can not')
-                .replace(/\b(don't|doesn't|didn't|isn't|aren't|wasn't|weren't|haven't|hasn't|hadn't|wouldn't|couldn't|shouldn't)\b/g, m => `${m.slice(0, -3)} not`)
-                .replace(/\b(i'm|you're|we're|they're|he's|she's|it's)\b/g, m => ({
-                    "i'm": 'i am', "you're": 'you are', "we're": 'we are', "they're": 'they are',
-                    "he's": 'he is', "she's": 'she is', "it's": 'it is'
-                })[m])
-                .replace(/[^a-z0-9\s]/g, ' ')
+                .replace(/[’‘]/g, "'");
+
+            if (lang === 'en') {
+                s = s
+                    .replace(/\bwon't\b/g, 'will not')
+                    .replace(/\bcan't\b/g, 'can not')
+                    .replace(/\bcannot\b/g, 'can not')
+                    .replace(/\b(don't|doesn't|didn't|isn't|aren't|wasn't|weren't|haven't|hasn't|hadn't|wouldn't|couldn't|shouldn't)\b/g, m => `${m.slice(0, -3)} not`)
+                    .replace(/\b(i'm|you're|we're|they're|he's|she's|it's)\b/g, m => ({
+                        "i'm": 'i am', "you're": 'you are', "we're": 'we are', "they're": 'they are',
+                        "he's": 'he is', "she's": 'she is', "it's": 'it is'
+                    })[m]);
+            }
+
+            s = s
+                .replace(/[^\p{L}\p{N}\s]/gu, ' ')
                 .replace(/\s+/g, ' ')
                 .trim();
+
+            if (lang === 'ja' || lang === 'zh') {
+                s = s.replace(/\s+/g, '');
+            }
+            return s;
         }
 
-        function buildSmartDiffHTML(userText, targetText, label = 'Bạn nhập') {
-            const userWords = String(userText || '').trim().split(/\s+/).filter(Boolean);
-            const targetWords = String(targetText || '').trim().split(/\s+/).filter(Boolean);
-            const normTargetSet = new Set(targetWords.map(w => normalizeAnswerForComparison(w)));
+        function buildSmartDiffHTML(userText, targetText, label = 'Bạn nhập', lang = 'en') {
+            const isNoSpaceLang = lang === 'ja' || lang === 'zh';
+            const splitTokens = (str) => isNoSpaceLang
+                ? [...String(str || '').replace(/\s+/g, '')]
+                : String(str || '').trim().split(/\s+/).filter(Boolean);
+
+            const userWords = splitTokens(userText);
+            const targetWords = splitTokens(targetText);
+            const normTargetSet = new Set(targetWords.map(w => normalizeAnswerForComparison(w, lang)));
 
             const highlightedUser = userWords.map(w => {
-                const isOk = normTargetSet.has(normalizeAnswerForComparison(w));
+                const isOk = normTargetSet.has(normalizeAnswerForComparison(w, lang));
                 return isOk
                     ? `<span class="text-[#15803d] font-bold">${escapeHTML(w)}</span>`
                     : `<span class="underline decoration-wavy decoration-[#dc2626] text-[#dc2626] font-bold">${escapeHTML(w)}</span>`;
-            }).join(' ');
+            }).join(isNoSpaceLang ? '' : ' ');
 
             return `
-        <div class="font-bold text-[#b45309]"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Chưa khớp hoàn toàn — đối chiếu từng từ bên dưới nhé:</div>
+        <div class="font-bold text-[#b45309]"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Chưa khớp hoàn toàn — đối chiếu từng ${isNoSpaceLang ? 'ký tự' : 'từ'} bên dưới nhé:</div>
         <div>${escapeHTML(label)}: ${highlightedUser || '<i>(trống)</i>'}</div>
         <div>Đáp án đúng: <b class="font-mono-code">${escapeHTML(targetText)}</b></div>
     `;
         }
+
 
         function speakReferenceAnswer() {
             const state = appState.cabinet.speaking;
@@ -3308,7 +3332,7 @@
 
             window.speechSynthesis.cancel();
             const utter = new SpeechSynthesisUtterance(cleanText);
-            utter.lang = 'en-US';
+            utter.lang = getSpeakingLangConfig().ttsLang;
             utter.rate = 0.92;
             if (typeof duckBgMusic === 'function') duckBgMusic(true);
             utter.onend = () => { if (typeof duckBgMusic === 'function') duckBgMusic(false); };
@@ -3414,7 +3438,7 @@
                 }
 
                 const statusText = document.getElementById('speaking-status');
-                if (statusText) statusText.textContent = 'Chạm vào nút Cam để đọc đáp án tiếng Anh nhé!';
+                if (statusText) statusText.textContent = `Chạm vào nút Cam để đọc đáp án ${getSpeakingLangConfig().shortName} nhé!`;
 
                 const fbInput = document.getElementById('speaking-fallback-input');
                 const fbSubmit = document.getElementById('speaking-fallback-submit');
@@ -3500,6 +3524,45 @@
         // ==========================================
         // HỆ THỐNG NHẬN DIỆN GIỌNG NÓI KÉP: CHỌN MODEL + FALLBACK TẠM THỜI
         // ==========================================
+        const SPEAKING_LANG_CONFIG = {
+            en: {
+                code: 'en',
+                label: '🇬🇧 Tiếng Anh',
+                shortName: 'tiếng Anh',
+                speechLang: 'en-US',
+                ttsLang: 'en-US',
+                placeholder: 'Nhập đáp án tiếng Anh...',
+                voskModelUrl: 'https://ccoreilly.github.io/vosk-browser/models/vosk-model-small-en-us-0.15.tar.gz'
+            },
+            ja: {
+                code: 'ja',
+                label: '🇯🇵 Tiếng Nhật',
+                shortName: 'tiếng Nhật',
+                speechLang: 'ja-JP',
+                ttsLang: 'ja-JP',
+                placeholder: 'Nhập đáp án tiếng Nhật...',
+                voskModelUrl: '' // Chưa gắn model Vosk offline -> tự dùng Web Speech
+            },
+            zh: {
+                code: 'zh',
+                label: '🇨🇳 Tiếng Trung',
+                shortName: 'tiếng Trung',
+                speechLang: 'zh-CN',
+                ttsLang: 'zh-CN',
+                placeholder: 'Nhập đáp án tiếng Trung...',
+                voskModelUrl: '' // Chưa gắn model Vosk offline -> tự dùng Web Speech
+            }
+        };
+
+        function getSpeakingLangCode() {
+            const code = SpeakingSpeechEngine.lang || 'en';
+            return SPEAKING_LANG_CONFIG[code] ? code : 'en';
+        }
+
+        function getSpeakingLangConfig() {
+            return SPEAKING_LANG_CONFIG[getSpeakingLangCode()];
+        }
+
         const SpeakingSpeechEngine = {
             preferredMode: 'webspeech', // Lựa chọn gốc của người dùng: 'webspeech' | 'vosk'
             activeMode: 'webspeech',    // Chế độ đang chạy thực tế ở lượt hiện tại
@@ -3523,21 +3586,29 @@
             voskGrammarKey: '',
             voskWatchdog: null,
             voskSilenceTimer: null,
-            voskTranscriptBuffer: []
+            voskTranscriptBuffer: [],
+            lang: 'en',
+            voskLoadedModelUrl: '',
         };
 
         // Khôi phục lựa chọn model đã lưu trước đó (mặc định: Web Speech)
         (function initSpeakingEnginePref() {
             try {
+                const savedLang = localStorage.getItem('vivid_speaking_lang');
+                if (savedLang && SPEAKING_LANG_CONFIG[savedLang]) {
+                    SpeakingSpeechEngine.lang = savedLang;
+                }
                 const saved = localStorage.getItem('vivid_speaking_engine');
                 if (saved === 'vosk' || saved === 'webspeech') {
                     SpeakingSpeechEngine.preferredMode = saved;
                     SpeakingSpeechEngine.activeMode = saved;
                 }
+                if (!getSpeakingLangConfig().voskModelUrl && SpeakingSpeechEngine.activeMode === 'vosk') {
+                    SpeakingSpeechEngine.activeMode = 'webspeech';
+                }
             } catch (e) { }
         })();
 
-        // Tự động gắn thanh chuyển đổi [Web Speech | Vosk AI] ngay phía trên #speaking-status
         function renderSpeakingEngineSwitcher() {
             const statusText = document.getElementById('speaking-status');
             if (!statusText || !statusText.parentNode) return;
@@ -3546,12 +3617,14 @@
             if (!bar) {
                 bar = document.createElement('div');
                 bar.id = 'speaking-engine-switcher';
-                bar.className = 'flex items-center justify-center gap-1.5 mb-2';
+                bar.className = 'flex flex-wrap items-center justify-center gap-1.5 mb-2';
                 statusText.parentNode.insertBefore(bar, statusText);
             }
 
+            const langCfg = getSpeakingLangConfig();
+            const hasVoskForLang = Boolean(langCfg.voskModelUrl);
             const isWebActive = SpeakingSpeechEngine.activeMode === 'webspeech';
-            const isVoskActive = SpeakingSpeechEngine.activeMode === 'vosk';
+            const isVoskActive = hasVoskForLang && SpeakingSpeechEngine.activeMode === 'vosk';
             const hasSpeechAPI = Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
 
             const webBtnClass = isWebActive
@@ -3566,29 +3639,81 @@
                 ? '🧠 Vosk AI (Tạm)'
                 : '🧠 Vosk AI';
 
+            const langOptions = Object.values(SPEAKING_LANG_CONFIG)
+                .map(cfg => `<option value="${cfg.code}" ${cfg.code === langCfg.code ? 'selected' : ''}>${cfg.label}</option>`)
+                .join('');
+
             bar.innerHTML = `
-                <button type="button" onclick="setSpeakingEngine('webspeech')"
-                    ${!hasSpeechAPI ? 'disabled title="Trình duyệt này không hỗ trợ Web Speech"' : ''}
-                    class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition cursor-pointer ${webBtnClass} ${!hasSpeechAPI ? 'opacity-40 cursor-not-allowed' : ''}">
-                    🎙️ Web Speech
-                </button>
-                <button type="button" onclick="setSpeakingEngine('vosk')"
-                    class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition cursor-pointer ${voskBtnClass}">
-                    ${voskLabel}
-                </button>
-            `;
+        <label class="inline-flex items-center">
+            <span class="sr-only">Chọn ngôn ngữ luyện nói</span>
+            <select id="speaking-lang-select" onchange="setSpeakingLanguage(this.value)"
+                class="px-2.5 py-1 rounded-full text-[11px] font-bold border border-[#ea580c] bg-[#fff7ed] text-[#9a3412] cursor-pointer focus:outline-none">
+                ${langOptions}
+            </select>
+        </label>
+        <button type="button" onclick="setSpeakingEngine('webspeech')"
+            ${!hasSpeechAPI ? 'disabled title="Trình duyệt này không hỗ trợ Web Speech"' : ''}
+            class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition cursor-pointer ${webBtnClass} ${!hasSpeechAPI ? 'opacity-40 cursor-not-allowed' : ''}">
+            🎙️ Web Speech
+        </button>
+        <button type="button" onclick="setSpeakingEngine('vosk')"
+            ${!hasVoskForLang ? `disabled title="Chưa gắn model Vosk offline cho ${langCfg.shortName}"` : ''}
+            class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition cursor-pointer ${voskBtnClass} ${!hasVoskForLang ? 'opacity-40 cursor-not-allowed' : ''}">
+            ${voskLabel}
+        </button>
+    `;
+
+            const fbInput = document.getElementById('speaking-fallback-input');
+            if (fbInput) fbInput.placeholder = langCfg.placeholder;
         }
 
-        // Người dùng chủ động chọn mô hình
+        function setSpeakingLanguage(langCode) {
+            if (!SPEAKING_LANG_CONFIG[langCode]) return;
+
+            stopAllSpeakingEngines(true);
+            SpeakingSpeechEngine.lang = langCode;
+            SpeakingSpeechEngine.webNoSpeechCount = 0;
+
+            const langCfg = getSpeakingLangConfig();
+            if (!langCfg.voskModelUrl && SpeakingSpeechEngine.activeMode === 'vosk') {
+                // Ngôn ngữ chưa có model Vosk -> tạm chuyển sang Web Speech, giữ nguyên preferredMode
+                SpeakingSpeechEngine.activeMode = 'webspeech';
+                SpeakingSpeechEngine.isTempFallback = false;
+            } else if (langCfg.voskModelUrl && SpeakingSpeechEngine.activeMode !== SpeakingSpeechEngine.preferredMode) {
+                SpeakingSpeechEngine.activeMode = SpeakingSpeechEngine.preferredMode;
+                SpeakingSpeechEngine.isTempFallback = false;
+            }
+
+            try {
+                localStorage.setItem('vivid_speaking_lang', langCode);
+            } catch (e) { }
+
+            renderSpeakingEngineSwitcher();
+
+            const statusText = document.getElementById('speaking-status');
+            if (statusText) {
+                const extra = !langCfg.voskModelUrl ? ' (dùng Web Speech)' : '';
+                statusText.textContent = `${langCfg.label}${extra} — chạm nút Cam để đọc nhé!`;
+            }
+            if (typeof showToast === 'function') {
+                showToast(`Đã chuyển Luyện Nói sang ${langCfg.label}`, 'info');
+            }
+        }
+
         function setSpeakingEngine(mode) {
+            if (mode !== 'webspeech' && mode !== 'vosk') return;
+            const langCfg = getSpeakingLangConfig();
+
+            if (mode === 'vosk' && !langCfg.voskModelUrl) {
+                showToast(`Chưa gắn model Vosk offline cho ${langCfg.shortName}.`, 'info');
+                return;
+            }
             if (mode === 'webspeech' && !(window.SpeechRecognition || window.webkitSpeechRecognition)) {
-                if (typeof showToast === 'function') {
-                    showToast('Trình duyệt này chưa hỗ trợ Web Speech API.', 'info');
-                }
+                showToast('Trình duyệt này không hỗ trợ Web Speech.', 'info');
                 return;
             }
 
-            stopAllSpeakingEngines(mode === 'webspeech');
+            stopAllSpeakingEngines(true);
             SpeakingSpeechEngine.preferredMode = mode;
             SpeakingSpeechEngine.activeMode = mode;
             SpeakingSpeechEngine.isTempFallback = false;
@@ -3602,9 +3727,9 @@
 
             const statusText = document.getElementById('speaking-status');
             if (statusText) {
-                statusText.textContent = mode === 'webspeech'
-                    ? '🎙️ Đã chuyển sang Web Speech. Chạm nút Cam để nói nhé!'
-                    : '🧠 Đã chuyển sang Vosk AI. Chạm nút Cam để nói nhé!';
+                statusText.textContent = mode === 'vosk'
+                    ? `🧠 Đã chọn Vosk AI (${langCfg.shortName}). Chạm nút Cam để đọc nhé!`
+                    : `🎙️ Đã chọn Web Speech (${langCfg.shortName}). Chạm nút Cam để đọc nhé!`;
             }
         }
 
@@ -3715,9 +3840,13 @@
         // Mượn Vosk AI tạm thời khi Web Speech gặp trục trặc (không khóa vĩnh viễn)
         function triggerTemporaryVoskFallback(reasonMessage) {
             stopAllSpeakingEngines(false);
+            const langCfg = getSpeakingLangConfig();
+            const hint = langCfg.voskModelUrl
+                ? 'Chạm nút Cam để thử lại hoặc chọn Vosk AI thủ công.'
+                : 'Chạm nút Cam để thử lại hoặc bấm gõ đáp án bên dưới nhé!';
             const statusText = document.getElementById('speaking-status');
             if (statusText) {
-                statusText.textContent = `${reasonMessage} Chạm nút Cam để thử lại hoặc chọn Vosk AI thủ công.`;
+                statusText.textContent = `${reasonMessage} ${hint}`;
             }
             if (reasonMessage && typeof showToast === 'function') {
                 showToast(reasonMessage, 'info');
@@ -3731,6 +3860,7 @@
             }
             appState.cabinet[mode].activeExercise = null;
             document.getElementById(`${mode}-practice`).classList.add('hidden');
+            document.getElementById(`${mode}-checkpoint`)?.classList.add('hidden');
             document.getElementById(`${mode}-cabinet`).classList.remove('hidden');
             renderCabinet(mode);
         }
@@ -3750,22 +3880,36 @@
             const item = state.questions[state.qIndex];
             if (!item) return;
 
+            const langCfg = getSpeakingLangConfig();
             renderSpeakingEngineSwitcher();
             document.getElementById('speaking-result-box').classList.add('hidden');
 
             const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
             if (!SpeechRec) {
-                SpeakingSpeechEngine.preferredMode = 'vosk';
-                SpeakingSpeechEngine.activeMode = 'vosk';
-                SpeakingSpeechEngine.isTempFallback = false;
-                renderSpeakingEngineSwitcher();
-                startVoskSpeakingCheck();
+                if (langCfg.voskModelUrl) {
+                    SpeakingSpeechEngine.preferredMode = 'vosk';
+                    SpeakingSpeechEngine.activeMode = 'vosk';
+                    SpeakingSpeechEngine.isTempFallback = false;
+                    renderSpeakingEngineSwitcher();
+                    startVoskSpeakingCheck();
+                } else {
+                    const statusText = document.getElementById('speaking-status');
+                    if (statusText) {
+                        statusText.textContent = `Trình duyệt này chưa hỗ trợ Web Speech cho ${langCfg.shortName} — mời bạn gõ đáp án nhé!`;
+                    }
+                    openSpeakingTypingFallback(`Chưa hỗ trợ mic cho ${langCfg.shortName} trên trình duyệt này — mời bạn đánh máy thay thế:`);
+                }
                 return;
             }
 
             if (SpeakingSpeechEngine.activeMode === 'vosk') {
-                startVoskSpeakingCheck();
-                return;
+                if (langCfg.voskModelUrl) {
+                    startVoskSpeakingCheck();
+                    return;
+                }
+                SpeakingSpeechEngine.activeMode = 'webspeech';
+                SpeakingSpeechEngine.isTempFallback = false;
+                renderSpeakingEngineSwitcher();
             }
 
             // Nếu đang nghe bằng Web Speech mà bấm lại nút Mic -> tạm dừng
@@ -3779,7 +3923,7 @@
             const statusText = document.getElementById('speaking-status');
 
             micBtn.classList.add('recording-pulse');
-            statusText.textContent = '🎙️ [Web Speech] Đang lắng nghe giọng nói của bạn...';
+            statusText.textContent = `🎙️ [Web Speech] Đang lắng nghe (${langCfg.shortName})...`;
             if (typeof duckBgMusic === 'function') duckBgMusic(true);
 
             try {
@@ -3787,7 +3931,7 @@
                 SpeakingSpeechEngine.webRecognition = recognition;
                 SpeakingSpeechEngine.webIsListening = true;
 
-                recognition.lang = 'en-US';
+                recognition.lang = langCfg.speechLang;
                 recognition.interimResults = true;
                 recognition.maxAlternatives = 1;
 
@@ -3796,11 +3940,13 @@
                 clearTimeout(SpeakingSpeechEngine.webWatchdog);
                 SpeakingSpeechEngine.webWatchdog = setTimeout(() => {
                     if (SpeakingSpeechEngine.webIsListening && !gotFinalResult) {
-                        triggerTemporaryVoskFallback('Web Speech phản hồi chậm — mượn tạm Vosk AI cho lượt này...', true);
+                        triggerTemporaryVoskFallback('Web Speech phản hồi chậm.');
                     }
                 }, 8000);
 
                 recognition.onresult = (event) => {
+                    if (gotFinalResult) return;
+
                     let interimTranscript = '';
                     let finalTranscript = '';
 
@@ -3836,6 +3982,7 @@
                     if (typeof duckBgMusic === 'function') duckBgMusic(false);
 
                     const errCode = event?.error || 'unknown';
+                    if (errCode === 'aborted') return;
 
                     if (errCode === 'not-allowed') {
                         statusText.textContent = 'Chưa cấp quyền Micro — mời bạn gõ đáp án bên dưới nhé!';
@@ -3846,14 +3993,14 @@
                     if (errCode === 'no-speech') {
                         SpeakingSpeechEngine.webNoSpeechCount += 1;
                         if (SpeakingSpeechEngine.webNoSpeechCount >= 2) {
-                            triggerTemporaryVoskFallback('Mượn tạm Vosk AI để bắt âm nhạy hơn (bấm Web Speech để đổi lại)...', true);
+                            triggerTemporaryVoskFallback('Chưa bắt được âm liên tiếp 2 lần.');
                         } else {
                             statusText.textContent = 'Chưa nghe rõ giọng nói — bấm nút Cam nói to hơn chút nhé!';
                         }
                         return;
                     }
 
-                    triggerTemporaryVoskFallback(`Web Speech lỗi tạm (${errCode}) — mượn tạm Vosk AI...`, true);
+                    triggerTemporaryVoskFallback(`Web Speech lỗi tạm (${errCode}).`);
                 };
 
                 recognition.onend = () => {
@@ -3865,10 +4012,9 @@
 
                 recognition.start();
             } catch (e) {
-                triggerTemporaryVoskFallback('Không bật được Web Speech — mượn tạm Vosk AI...', true);
+                triggerTemporaryVoskFallback('Không bật được Web Speech.');
             }
         }
-
         // 3. Khởi động Vosk có Watchdog 12s & chống bật ngầm khi đã rời tab
         async function startVoskSpeakingCheck() {
             const micBtn = document.getElementById('mic-btn');
@@ -3882,6 +4028,13 @@
             }
 
             if (SpeakingSpeechEngine.voskIsLoading) return;
+            const langCfg = getSpeakingLangConfig();
+            const modelUrl = langCfg.voskModelUrl;
+            if (!modelUrl) {
+                statusText.textContent = `Chưa gắn model Vosk offline cho ${langCfg.shortName} — mời bạn dùng Web Speech hoặc gõ đáp án nhé!`;
+                openSpeakingTypingFallback(`Chưa có model Vosk cho ${langCfg.shortName} — mời bạn đánh máy thay thế:`);
+                return;
+            }
 
             if (typeof window.Vosk === 'undefined') {
                 statusText.textContent = 'Chưa tải được thư viện Vosk — mời bạn gõ đáp án bên dưới!';
@@ -3906,13 +4059,30 @@
                     });
                 }
 
-                if (!SpeakingSpeechEngine.voskModel) {
-                    statusText.textContent = '⏳ Đang tải gói AI dự phòng (~40MB, chỉ tải 1 lần)...';
-                    SpeakingSpeechEngine.voskModel = await Vosk.createModel(SpeakingSpeechEngine.MODEL_URL);
+                const isStillValid = () =>
+                    appState.activeTab === 'speaking' &&
+                    Boolean(appState.cabinet.speaking.activeExercise) &&
+                    SpeakingSpeechEngine.activeMode === 'vosk' &&
+                    getSpeakingLangConfig().voskModelUrl === modelUrl;
+
+                if (!isStillValid()) {
+                    SpeakingSpeechEngine.voskIsLoading = false;
+                    stopAllSpeakingEngines(true);
+                    return;
                 }
 
-                // Chặn kích hoạt nếu người dùng đã rời tab Speaking trong lúc chờ tải model
-                if (appState.activeTab !== 'speaking' || !appState.cabinet.speaking.activeExercise) {
+                if (!SpeakingSpeechEngine.voskModel || SpeakingSpeechEngine.voskLoadedModelUrl !== modelUrl) {
+                    if (SpeakingSpeechEngine.voskRecognizer) {
+                        try { SpeakingSpeechEngine.voskRecognizer.remove(); } catch (e) { }
+                        SpeakingSpeechEngine.voskRecognizer = null;
+                        SpeakingSpeechEngine.voskGrammarKey = '';
+                    }
+                    statusText.textContent = `⏳ Đang tải gói AI dự phòng (${langCfg.shortName}, ~40MB, chỉ tải 1 lần)...`;
+                    SpeakingSpeechEngine.voskModel = await Vosk.createModel(modelUrl);
+                    SpeakingSpeechEngine.voskLoadedModelUrl = modelUrl;
+                }
+
+                if (!isStillValid()) {
                     SpeakingSpeechEngine.voskIsLoading = false;
                     stopAllSpeakingEngines(true);
                     return;
@@ -3991,7 +4161,7 @@
                 SpeakingSpeechEngine.voskIsLoading = false;
                 SpeakingSpeechEngine.voskIsListening = true;
                 if (typeof duckBgMusic === 'function') duckBgMusic(true);
-                statusText.textContent = '🧠 [Vosk AI] Đang nghe... Hãy đọc đáp án tiếng Anh nhé!';
+                statusText.textContent = `🧠 [Vosk AI] Đang nghe... Hãy đọc đáp án ${langCfg.shortName} nhé!`;
                 resetVoskWatchdog();
 
             } catch (err) {
@@ -4093,13 +4263,14 @@
             const state = appState.cabinet.speaking;
             const item = state.questions[state.qIndex];
             if (!item) return;
+            const langCode = getSpeakingLangCode();
 
             const cleanTargetRaw = stripParentheticalNotes(item.answer);
             const targetVariants = cleanTargetRaw.split('/').map(s => s.trim()).filter(Boolean);
-            const normUser = normalizeAnswerForComparison(userText);
+            const normUser = normalizeAnswerForComparison(userText, langCode);
 
             const isMatch = Boolean(normUser) && targetVariants.some(variant => {
-                const normTarget = normalizeAnswerForComparison(variant);
+                const normTarget = normalizeAnswerForComparison(variant, langCode);
                 if (!normTarget) return false;
                 if (normUser === normTarget) return true;
                 if ((inputType === 'speech' || inputType === 'vosk') && normTarget.length >= 3 && normUser.includes(normTarget)) {
@@ -4170,7 +4341,7 @@
                     : (inputType === 'vosk' ? `Vosk AI nghe được${confPercent !== null ? ` (${confPercent}%)` : ''}` : 'Hệ thống nghe được');
                 const primaryTarget = targetVariants[0] || cleanTargetRaw;
                 resultBox.className = 'rounded-xl p-3 border border-dashed border-[#ea580c] bg-[#fefce8] text-[#7c2d12] text-xs space-y-1';
-                resultBox.innerHTML = buildSmartDiffHTML(userText, primaryTarget, labelText).replace(
+                resultBox.innerHTML = buildSmartDiffHTML(userText, primaryTarget, labelText, langCode).replace(
                     `<b class="font-mono-code">${escapeHTML(primaryTarget)}</b>`,
                     `<b class="font-mono-code">${escapeHTML(item.answer)}</b>`
                 );
@@ -4307,7 +4478,7 @@
             const listEl = document.getElementById(`${mode}-cp-list`);
             listEl.innerHTML = logs.map(d => `
         <div class="flex items-center justify-between gap-2 py-1 border-b border-dashed border-[#e5e7eb] last:border-none">
-            <span class="truncate"><b>${d.question}</b> → <code class="font-mono-code">${d.studentAnswer}</code></span>
+            <span class="truncate"><b>${escapeHTML(d.question)}</b> → <code class="font-mono-code">${escapeHTML(d.studentAnswer)}</code></span>
             <span class="shrink-0 font-bold ${d.isCorrect ? 'text-[#059669]' : 'text-[#be185d]'}">${d.isCorrect ? '✅ Đúng' : '❌ Sai'}</span>
         </div>
     `).join('');
@@ -4589,10 +4760,23 @@
                 if (sourceBadge) sourceBadge.textContent = 'Offline • Mẫu';
                 if (notifyUser) showToast('Không kết nối được Google Sheet Reading, đang dùng bộ bài mẫu.');
             } finally {
+                if (readingLookupId !== studentKey) return;
                 if (syncIcon) syncIcon.classList.remove('fa-spin');
                 if (loadingBox) loadingBox.classList.add('hidden');
                 if (drawersGrid) drawersGrid.classList.remove('hidden');
-                backToReadingDrawers();
+
+                if (readingState.viewMode === 'lesson' && readingPassages.length > 0) {
+                    const current = readingPassages[readingState.currentIndex];
+                    if (current && current.topic === readingState.activeTopic) {
+                        renderReadingPassage();
+                    } else {
+                        backToReadingDrawers();
+                    }
+                } else if (readingState.viewMode === 'gallery' && readingPassages.some(p => p.topic === readingState.activeTopic)) {
+                    renderReadingGallery();
+                } else {
+                    backToReadingDrawers();
+                }
             }
         }
 
@@ -4651,9 +4835,9 @@
 
                 drawerBtn.innerHTML = `
                     <div class="relative w-20 h-20 rounded-xl overflow-hidden border border-dashed border-[#db2777] shrink-0 bg-[#fce7f3]">
-                        <img src="${coverImg}"
-                          onerror="this.onerror=null;this.src='${fallbackImg}';"
-                          alt="${topicName}"
+                        <img src="${escapeHTML(coverImg)}"
+                          onerror="this.onerror=null;this.src='${escapeHTML(fallbackImg)}';"
+                          alt="${escapeHTML(topicName)}"
                           class="w-full h-full object-cover transition-all duration-500 ${doneInTopic === items.length ? 'grayscale-0 opacity-100' : (doneInTopic > 0 ? 'grayscale-[45%] opacity-90' : 'grayscale opacity-70')}">
                         <span class="absolute bottom-1 right-1 bg-[#831843]/90 text-[#fbcfe8] text-[9px] font-bold px-1.5 py-0.5 rounded-md">
                             ${items.length} bài
@@ -4668,9 +4852,9 @@
                                 ${doneInTopic}/${items.length} xong
                             </span>
                         </div>
-                        <h3 class="text-base font-bold text-[#500724] truncate">${topicName}</h3>
+                        <h3 class="text-base font-bold text-[#500724] truncate">${escapeHTML(topicName)}</h3>
                         <p class="text-[11px] text-[#831843]/80 truncate">
-                            Trình độ: <span class="font-semibold">${levelPreview}</span> • Chạm để mở ngăn
+                            Trình độ: <span class="font-semibold">${escapeHTML(levelPreview)}</span> • Chạm để mở ngăn
                         </p>
                     </div>
                     <div class="w-8 h-8 rounded-full bg-[#fce7f3] border border-dashed border-[#ec4899] text-[#be185d] flex items-center justify-center shrink-0">
@@ -4712,7 +4896,7 @@
                 .filter(p => p.topic === readingState.activeTopic);
 
             const doneCount = topicItems.filter(p => readingState.completedIds.has(p.uid)).length;
-            if (topicBadge) topicBadge.innerHTML = `<i class="fa-solid fa-folder-open mr-1"></i> ${readingState.activeTopic}`;
+            if (topicBadge) topicBadge.innerHTML = `<i class="fa-solid fa-folder-open mr-1"></i> ${escapeHTML(readingState.activeTopic)}`;
             if (statsEl) statsEl.textContent = `${doneCount}/${topicItems.length} bài`;
 
             grid.innerHTML = '';
@@ -4726,9 +4910,9 @@
 
                 card.innerHTML = `
                     <div class="relative w-full h-32 bg-[#fce7f3] overflow-hidden">
-                     <img src="${passage.imageUrl}"
-                          onerror="this.onerror=null;this.src='${passage.fallbackUrl}';"
-                          alt="${passage.title}"
+                     <img src="${escapeHTML(passage.imageUrl)}"
+                          onerror="this.onerror=null;this.src='${escapeHTML(passage.fallbackUrl)}';"
+                          alt="${escapeHTML(passage.title)}"
                           class="w-full h-full object-cover transition-all duration-500 ${isDone ? 'grayscale-0 opacity-100' : 'grayscale opacity-75 blur-[0.5px]'}">
                      <span class="absolute top-2 left-2 bg-[#831843]/90 text-[#fbcfe8] text-[10px] font-bold px-2 py-0.5 rounded-full border border-dashed border-[#f9a8d4]">
                          Bài ${localIdx + 1}
@@ -4744,9 +4928,9 @@
                     </div>
                     <div class="p-3 flex-1 flex flex-col justify-between space-y-1.5">
                         <div>
-                            <div class="text-[10px] font-bold text-[#db2777] uppercase tracking-wide">${passage.levelTag}</div>
-                            <h3 class="text-xs font-bold text-[#500724] leading-snug mt-0.5">${passage.title}</h3>
-                            <p class="text-[11px] text-[#831843]/80 mt-0.5 line-clamp-1">${passage.titleVi}</p>
+                            <div class="text-[10px] font-bold text-[#db2777] uppercase tracking-wide">${escapeHTML(passage.levelTag)}</div>
+                            <h3 class="text-xs font-bold text-[#500724] leading-snug mt-0.5">${escapeHTML(passage.title)}</h3>
+                            <p class="text-[11px] text-[#831843]/80 mt-0.5 line-clamp-1">${escapeHTML(passage.titleVi)}</p>
                         </div>
                         <div class="pt-1 border-t border-dashed border-[#f9a8d4] flex items-center justify-between text-[11px] font-bold text-[#be185d]">
                             <span>Chạm ảnh để đọc</span>
@@ -4838,10 +5022,10 @@
                         const isCorrect = chosenWord === seg.answer;
                         if (isCorrect) {
                             slotClasses += 'bg-[#dcfce7] text-[#166534] border-2 border-solid border-[#16a34a]';
-                            slotBtn.innerHTML = `<i class="fa-solid fa-check text-[10px] mr-1"></i>${chosenWord}`;
+                            slotBtn.innerHTML = `<i class="fa-solid fa-check text-[10px] mr-1"></i>${escapeHTML(chosenWord)}`;
                         } else {
                             slotClasses += 'bg-[#fee2e2] text-[#991b1b] border-2 border-dashed border-[#dc2626]';
-                            slotBtn.innerHTML = `<i class="fa-solid fa-xmark text-[10px] mr-1"></i>${chosenWord || '___'}`;
+                            slotBtn.innerHTML = `<i class="fa-solid fa-xmark text-[10px] mr-1"></i>${escapeHTML(chosenWord || '___')}`;
                         }
                     } else if (chosenWord) {
                         slotClasses += 'bg-[#fce7f3] text-[#9d174d] border-2 border-dashed border-[#db2777]';
@@ -4953,7 +5137,7 @@
 
                 const item = document.createElement('div');
                 item.className = `p-2 rounded-xl border ${isRight ? 'bg-[#f0fdf4] border-[#86efac] text-[#14532d]' : 'bg-[#fef2f2] border-[#fca5a5] text-[#7f1d1d]'}`;
-                item.innerHTML = `<strong>${isRight ? '✓' : '✗'}</strong> ${b.explanation}`;
+                item.innerHTML = `<strong>${isRight ? '✓' : '✗'}</strong> ${escapeHTML(b.explanation)}`;
                 explanationsEl.appendChild(item);
             });
 
@@ -5057,6 +5241,12 @@
 
             if (playPromise !== undefined) {
                 playPromise.then(() => {
+                    if (!bgmState.userEnabled) {
+                        audio.pause();
+                        bgmState.isPlaying = false;
+                        updateBgmButtonUI();
+                        return;
+                    }
                     bgmState.isPlaying = true;
                     updateBgmButtonUI();
                     removeUnlockListeners();
@@ -5137,6 +5327,7 @@
     <!-- LISTENING -->
     <script>
         (() => {
+            // #region LISTENING: CẤU HÌNH & TỦ BÀI HỌC
             // ==========================================
             // 1. CẤU HÌNH ĐA NGÔN NGỮ & GOOGLE APPS SCRIPT
             // ==========================================
@@ -5206,6 +5397,55 @@
             let audioChunks = [];
             let currentAudioBase64 = null;
             let currentAudioUrl = null;
+            let recordingSessionId = 0;
+            let isRecordingRequested = false;
+            let activeRecordingSession = null;
+            let pendingAudioTasks = [];
+
+
+            function pickSupportedAudioMimeType() {
+                if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported) return '';
+                const candidates = [
+                    'audio/webm;codecs=opus',
+                    'audio/webm',
+                    'audio/mp4',
+                    'audio/ogg;codecs=opus'
+                ];
+                return candidates.find(type => {
+                    try { return MediaRecorder.isTypeSupported(type); } catch (e) { return false; }
+                }) || '';
+            }
+
+            function getSafeRecordingErrorMessage(err) {
+                if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+                    return 'Trang đang mở không qua HTTPS/localhost nên trình duyệt khóa Micro thu âm.';
+                }
+                const name = err?.name || '';
+                if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+                    return 'Chưa cấp quyền Micro để thu âm. Hãy bật quyền Micro trên trình duyệt.';
+                }
+                if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+                    return 'Không tìm thấy Micro trên thiết bị.';
+                }
+                if (name === 'NotReadableError' || name === 'TrackStartError') {
+                    return 'Micro đang bị ứng dụng hoặc tab khác chiếm dụng.';
+                }
+                return `Không thu âm được (${err?.message || name || 'lỗi không xác định'}).`;
+            }
+
+            function attachAudioToEntry(entry, base64, mimeType, meta) {
+                if (!entry || !base64) return;
+                const cleanStudentName = (meta.studentName || 'Student').replace(/[^a-zA-Z0-9]/g, '_');
+                const cleanWord = (entry.targetWord || meta.targetWord || 'Word').replace(/[^a-zA-Z0-9]/g, '_');
+                const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+                const ext = mimeType.includes('mp4') ? 'm4a' : (mimeType.includes('ogg') ? 'ogg' : 'webm');
+                const fileName = `${cleanStudentName}_${meta.sheetName}_${cleanWord}_${timestamp}.${ext}`;
+
+                entry.audioBase64 = base64;
+                entry.mimeType = mimeType;
+                entry.audioFileName = fileName;
+                entry.folderId = '1Eft9gMET-986DUu0M0EWRWuAKCySXR_n';
+            }
 
             // ==========================================
             // THÔNG BÁO TOAST (DÙNG CHUNG TOÀN APP)
@@ -5217,9 +5457,8 @@
             }
 
             function hideToast() {
-                if (typeof window.hideToast === 'function') {
-                    window.hideToast();
-                }
+                clearTimeout(window.toastTimer);
+                document.getElementById('toast-banner')?.classList.add('hidden');
             }
 
             function clearListeningBodyBackground() {
@@ -5392,13 +5631,19 @@
 
                 const pills = [{ key: 'ALL', label: 'Tất cả Unit' }, ...sortedUnits.map(u => ({ key: u, label: u }))];
 
-                bar.innerHTML = pills.map(p => {
+                bar.innerHTML = '';
+                pills.forEach(p => {
                     const isActive = selectedUnitFilter === p.key;
                     const cls = isActive
                         ? 'px-3.5 py-1.5 rounded-full bg-[#162f52] text-white text-xs font-bold whitespace-nowrap shadow-xs cursor-pointer transition'
                         : 'px-3.5 py-1.5 rounded-full bg-white hover:bg-[#eff6ff] text-[#162f52] border border-[#cbd5e1] text-xs font-bold whitespace-nowrap cursor-pointer transition';
-                    return `<button type="button" onclick="selectUnitFilter('${p.key.replace(/'/g, "\\'")}')" class="${cls}">${p.label}</button>`;
-                }).join('');
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = cls;
+                    btn.textContent = p.label;
+                    btn.onclick = () => selectUnitFilter(p.key);
+                    bar.appendChild(btn);
+                });
             }
 
             function renderCabinetLessonCards() {
@@ -5414,7 +5659,7 @@
                     listEl.innerHTML = `
                     <div class="bg-white rounded-2xl p-5 border border-dashed border-[#93c5fd] text-center space-y-1.5">
                         <div class="text-xl">📭</div>
-                        <p class="text-xs font-bold text-[#162f52]">Chưa có bài học nào trong tủ của ${studentName}</p>
+                        <p class="text-xs font-bold text-[#162f52]">Chưa có bài học nào trong tủ của ${escapeHTML(studentName)}</p>
                         <p class="text-[11px] text-[#64748b]">Kiểm tra lại ID học sinh hoặc bấm nút làm mới ở góc trên.</p>
                     </div>
                 `;
@@ -5446,26 +5691,23 @@
 
                 listEl.innerHTML = filtered.map(item => {
                     const isDone = completedSet.has(stuPrefix + item.rawName);
-                    const safeSheetName = item.rawName
-                        .replace(/\\/g, '\\\\')
-                        .replace(/'/g, "\\'")
-                        .replace(/"/g, '&quot;');
+                    const safeSheetAttr = escapeHTML(item.rawName);
                     return `
-                    <div onclick="launchLessonFromCabinet('${safeSheetName}')" class="group bg-white hover:bg-[#eff6ff] rounded-2xl p-3 border border-dashed border-[#93c5fd] hover:border-[#1d4ed8] transition cursor-pointer flex items-center justify-between gap-2.5 shadow-2xs">
+                    <div data-sheet="${safeSheetAttr}" onclick="launchLessonFromCabinet(this.dataset.sheet)" class="group bg-white hover:bg-[#eff6ff] rounded-2xl p-3 border border-dashed border-[#93c5fd] hover:border-[#1d4ed8] transition cursor-pointer flex items-center justify-between gap-2.5 shadow-2xs">
                         <div class="min-w-0 flex-1 space-y-1">
                             <div class="flex items-center gap-1.5">
-                                <span class="px-2 py-0.5 rounded-md bg-[#dbeafe] text-[#1e40af] text-[10px] font-bold shrink-0">${item.unitLabel}</span>
-                                <span class="font-mono-code text-[11px] text-[#64748b] truncate">${item.rawName}</span>
+                                <span class="px-2 py-0.5 rounded-md bg-[#dbeafe] text-[#1e40af] text-[10px] font-bold shrink-0">${escapeHTML(item.unitLabel)}</span>
+                                <span class="font-mono-code text-[11px] text-[#64748b] truncate">${escapeHTML(item.rawName)}</span>
                             </div>
                             <div class="text-xs sm:text-sm font-bold text-[#162f52] truncate group-hover:text-[#1d4ed8] transition">
-                                ${item.displayTitle}
+                                ${escapeHTML(item.displayTitle)}
                             </div>
                         </div>
 
                         <!-- Khung thumbnail minh họa nằm giữa -->
                         <div class="w-20 h-[45px] sm:w-24 sm:h-[54px] rounded-xl overflow-hidden border border-[#bfdbfe] bg-[#eff6ff] shrink-0 flex items-center justify-center shadow-2xs">
                             ${item.thumbUrl
-                            ? `<img src="${item.thumbUrl}" alt="${item.displayTitle}" loading="lazy"
+                            ? `<img src="${escapeHTML(item.thumbUrl)}" alt="${escapeHTML(item.displayTitle)}" loading="lazy"
                                         onerror="this.parentElement.innerHTML='<span class=\\'text-lg\\'>🎧</span>'"
                                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200">`
                             : `<span class="text-lg">🎧</span>`
@@ -5505,7 +5747,7 @@
                     listEl.innerHTML = `
                     <div class="bg-white rounded-2xl p-6 border border-dashed border-[#93c5fd] text-center space-y-2">
                         <i class="fa-solid fa-spinner fa-spin text-xl text-[#2563eb]"></i>
-                        <p class="text-xs font-bold text-[#475569]">Đang mở tủ bài học của ${cleanId}...</p>
+                        <p class="text-xs font-bold text-[#475569]">Đang mở tủ bài học của ${escapeHTML(cleanId)}...</p>
                     </div>
                 `;
                 }
@@ -5521,7 +5763,7 @@
                         if (listEl) {
                             listEl.innerHTML = `
                             <div class="bg-[#fef2f2] rounded-2xl p-4 border border-dashed border-[#dc2626] text-center space-y-1">
-                                <p class="text-xs font-bold text-[#991b1b]">⚠️ ${result.message}</p>
+                                <p class="text-xs font-bold text-[#991b1b]">⚠️ ${escapeHTML(result.message)}</p>
                                 <button type="button" onclick="openIdModal()" class="text-[11px] font-bold text-[#1d4ed8] underline cursor-pointer">Đổi ID học sinh</button>
                             </div>
                         `;
@@ -5576,6 +5818,8 @@
                 startGame();
             }
 
+            // #endregion
+            // #region LISTENING: SESSION PERSISTENCE
             // ==========================================
             // 2. SESSION PERSISTENCE (TIẾP TỤC BÀI KHI RỚT MẠNG / F5)
             // ==========================================
@@ -5592,7 +5836,7 @@
                         studentName, currentSheetName, gameMode, currentLang,
                         learningPath,
                         score, currentIndex, currentRound,
-                        detailedAnswers: JSON.parse(JSON.stringify(detailedAnswers)),
+                        detailedAnswers: detailedAnswers.map(({ audioBase64, mimeType, audioFileName, folderId, ...rest }) => rest),
                         isKeywordOnlyMode,
                         timeRemaining,
                         savedAt: Date.now()
@@ -5602,6 +5846,7 @@
             }
 
             function loadSavedSession(pathFilter) {
+                const currentId = (studentName || '').trim().toUpperCase();
                 try {
                     for (let i = 0; i < localStorage.length; i++) {
                         const key = localStorage.key(i);
@@ -5611,9 +5856,11 @@
                                 const s = JSON.parse(raw);
                                 if (s && s.savedAt && (Date.now() - s.savedAt) < 86400000) {
                                     const savedPath = s.learningPath || 'teacher';
-                                    if (savedPath === pathFilter) return s;
+                                    const savedId = (s.studentName || '').trim().toUpperCase();
+                                    if (savedPath === pathFilter && savedId === currentId) return s;
                                 } else {
                                     localStorage.removeItem(key);
+                                    i--;
                                 }
                             }
                         }
@@ -5621,6 +5868,7 @@
                 } catch (e) { console.warn('Lỗi đọc session:', e); }
                 return null;
             }
+
 
             function clearSavedSession() {
                 try {
@@ -5692,6 +5940,8 @@
                 }
             }
 
+            // #endregion
+            // #region LISTENING: WEB SPEECH API & THU ÂM
             // ==========================================
             // 3. KHỞI TẠO WEB SPEECH API & THU ÂM
             // ==========================================
@@ -5746,6 +5996,7 @@
                     if (micStatus) micStatus.innerText = `Đã nghe thấy: "${speechResult}"`;
 
                     checkAnswer(speechResult, 'speech');
+                    stopAudioRecording();
                 };
 
                 recognition.onerror = function (event) {
@@ -5770,88 +6021,183 @@
                 };
             }
 
-            async function startAudioRecording() {
-                if (currentRound !== 3) return;
+
+            async function startAudioRecording(sessionId) {
+                if (currentRound !== 3) return false;
+                if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+                    showToast('Đường dẫn/trình duyệt hiện tại không hỗ trợ thu âm (cần HTTPS hoặc localhost).', 'error');
+                    return false;
+                }
+                if (typeof MediaRecorder === 'undefined') {
+                    showToast('Trình duyệt này chưa hỗ trợ MediaRecorder để thu âm.', 'error');
+                    return 'no-recorder';
+                }
+
+                let stream = null;
                 try {
                     currentAudioBase64 = null;
-                    currentAudioUrl = null;
+                    if (currentAudioUrl) {
+                        try { URL.revokeObjectURL(currentAudioUrl); } catch (e) { }
+                        currentAudioUrl = null;
+                    }
                     audioChunks = [];
-                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                    const preferredMime = (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/webm'))
-                        ? 'audio/webm'
-                        : '';
-                    mediaRecorder = preferredMime ? new MediaRecorder(stream, { mimeType: preferredMime }) : new MediaRecorder(stream);
-                    const actualMime = mediaRecorder.mimeType || preferredMime || 'audio/webm';
-                    mediaRecorder.ondataavailable = e => {
-                        if (e.data.size > 0) audioChunks.push(e.data);
-                    };
-                    mediaRecorder.onstop = () => {
-                        const audioBlob = new Blob(audioChunks, { type: actualMime });
-                        currentAudioUrl = URL.createObjectURL(audioBlob);
-                        const reader = new FileReader();
-                        reader.readAsDataURL(audioBlob);
-                        reader.onloadend = () => {
-                            currentAudioBase64 = reader.result.split(',')[1];
-                            if (detailedAnswers.length > 0) {
-                                const lastAns = detailedAnswers[detailedAnswers.length - 1];
-                                const currentVocab = vocabList[currentIndex];
-                                if (currentVocab && (lastAns.question === currentVocab.context || lastAns.targetWord === (isKeywordOnlyMode ? currentVocab.word : (currentVocab.context || currentVocab.word)))) {
-                                    const cleanStudentName = (studentName || "Student").replace(/[^a-zA-Z0-9]/g, "_");
-                                    const cleanWord = (lastAns.targetWord || "Word").replace(/[^a-zA-Z0-9]/g, "_");
-                                    const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
-                                    const ext = actualMime.includes('mp4') ? 'm4a' : 'webm';
-                                    const fileName = `${cleanStudentName}_${currentSheetName}_${cleanWord}_${timestamp}.${ext}`;
 
-                                    lastAns.audioBase64 = currentAudioBase64;
-                                    lastAns.mimeType = actualMime;
-                                    lastAns.audioFileName = fileName;
-                                    lastAns.folderId = "1Eft9gMET-986DUu0M0EWRWuAKCySXR_n";
-                                    saveSessionToLocalStorage();
-                                }
+                    const currentVocab = vocabList[currentIndex] || {};
+                    const sessionMeta = {
+                        sessionId,
+                        studentName,
+                        sheetName: currentSheetName,
+                        targetWord: isKeywordOnlyMode ? (currentVocab.word || '') : (currentVocab.context || currentVocab.word || ''),
+                        targetAns: null,
+                        audioBase64: null,
+                        mimeType: 'audio/webm'
+                    };
+                    activeRecordingSession = sessionMeta;
+
+                    try {
+                        stream = await navigator.mediaDevices.getUserMedia({
+                            audio: {
+                                echoCancellation: true,
+                                noiseSuppression: true,
+                                autoGainControl: true
                             }
-                        };
+                        });
+                    } catch (constraintErr) {
+                        if (constraintErr?.name === 'OverconstrainedError') {
+                            stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                        } else {
+                            throw constraintErr;
+                        }
+                    }
+
+                    // Chặn thu ngầm nếu người dùng đã dừng hoặc đổi lượt trong lúc chờ cấp quyền
+                    if (!isRecordingRequested || sessionId !== recordingSessionId) {
                         stream.getTracks().forEach(track => track.stop());
+                        return false;
+                    }
+
+                    const preferredMime = pickSupportedAudioMimeType();
+                    const recorder = preferredMime
+                        ? new MediaRecorder(stream, { mimeType: preferredMime })
+                        : new MediaRecorder(stream);
+                    const actualMime = recorder.mimeType || preferredMime || 'audio/webm';
+                    sessionMeta.mimeType = actualMime;
+                    mediaRecorder = recorder;
+
+                    recorder.ondataavailable = e => {
+                        if (e.data && e.data.size > 0) audioChunks.push(e.data);
+                    };
+
+                    recorder.onerror = e => {
+                        console.error('Lỗi MediaRecorder:', e?.error || e);
+                        showToast('Bộ thu âm gặp lỗi trong lúc ghi.', 'error');
+                    };
+
+                    recorder.onstop = () => {
+                        stream.getTracks().forEach(track => track.stop());
+                        if (mediaRecorder === recorder) mediaRecorder = null;
+
+                        const audioBlob = new Blob(audioChunks, { type: actualMime });
+                        audioChunks = [];
+
+                        if (audioBlob.size === 0) {
+                            showToast('Bản ghi âm bị rỗng (0 byte). Bạn thử bấm nói dài hơn chút nhé!', 'info');
+                            return;
+                        }
+
+                        const blobUrl = URL.createObjectURL(audioBlob);
+                        currentAudioUrl = blobUrl;
+
+                        const readTask = new Promise(resolve => {
+                            const reader = new FileReader();
+                            reader.onloadend = () => {
+                                const base64 = typeof reader.result === 'string' ? reader.result.split(',')[1] : '';
+                                currentAudioBase64 = base64 || null;
+                                sessionMeta.audioBase64 = base64 || null;
+
+                                if (base64 && sessionMeta.targetAns) {
+                                    attachAudioToEntry(sessionMeta.targetAns, base64, actualMime, sessionMeta);
+                                }
+                                resolve();
+                            };
+                            reader.onerror = () => resolve();
+                            reader.readAsDataURL(audioBlob);
+                        });
+                        pendingAudioTasks.push(readTask);
+                        readTask.finally(() => {
+                            pendingAudioTasks = pendingAudioTasks.filter(p => p !== readTask);
+                        });
 
                         const review = document.getElementById('answer-review');
-                        if (review && review.style.display === 'block') {
-                            if (!review.innerHTML.includes('Nghe lại bản ghi âm')) {
-                                review.innerHTML += `<br><button type="button" onclick="new Audio('${currentAudioUrl}').play()" class="mt-2 px-3 py-1.5 bg-[#16a34a] text-white rounded-lg text-xs font-bold shadow cursor-pointer">▶️ Nghe lại bản ghi âm của bạn</button>`;
-                            }
+                        if (review && review.style.display === 'block' && sessionId === recordingSessionId) {
+                            const oldWrap = review.querySelector('.replay-recording-wrap');
+                            if (oldWrap) oldWrap.remove();
+                            const wrap = document.createElement('div');
+                            wrap.className = 'replay-recording-wrap mt-2';
+                            const btn = document.createElement('button');
+                            btn.type = 'button';
+                            btn.className = 'px-3 py-1.5 bg-[#16a34a] text-white rounded-lg text-xs font-bold shadow cursor-pointer';
+                            btn.textContent = '▶️ Nghe lại bản ghi âm của bạn';
+                            btn.onclick = () => new Audio(blobUrl).play().catch(() => {
+                                showToast('Không phát lại được bản ghi âm.', 'error');
+                            });
+                            wrap.appendChild(btn);
+                            review.appendChild(wrap);
                         }
                     };
-                    mediaRecorder.start();
+
+                    // Timeslice 250ms giúp xả dữ liệu liên tục, tránh mất âm khi kết thúc nhanh
+                    recorder.start(250);
+                    return true;
                 } catch (e) {
+                    if (stream) stream.getTracks().forEach(track => track.stop());
                     console.error('Lỗi khởi tạo thu âm:', e);
+                    showToast(getSafeRecordingErrorMessage(e), 'error');
+                    return false;
                 }
             }
 
             function stopAudioRecording() {
                 if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-                    mediaRecorder.stop();
+                    try { mediaRecorder.stop(); } catch (e) { }
                 }
             }
 
-            function toggleSpeechRecognition() {
+            async function toggleSpeechRecognition() {
                 if (!recognition) initSpeechRecognition();
                 if (!recognition) return;
 
-                if (isListening) {
+                if (isListening || isRecordingRequested) {
                     stopSpeechRecognition(true);
-                } else {
-                    const manualInput = document.getElementById('manual-input');
-                    if (manualInput) manualInput.value = '';
-                    const feedbackArea = document.getElementById('feedback-area');
-                    if (feedbackArea) feedbackArea.className = 'feedback';
+                    return;
+                }
 
-                    try {
-                        if (window.VividSFX) window.VividSFX.play('mic');
-                        recognition.start();
-                        startAudioRecording();
-                    } catch (e) {
-                        console.error("Error starting speech recognition:", e);
-                        try { recognition.abort(); stopAudioRecording(); } catch (err) { }
-                        resetMicUI();
+                const manualInput = document.getElementById('manual-input');
+                if (manualInput) manualInput.value = '';
+                const feedbackArea = document.getElementById('feedback-area');
+                if (feedbackArea) feedbackArea.className = 'feedback';
+
+                const mySessionId = ++recordingSessionId;
+                isRecordingRequested = true;
+
+                try {
+                    if (window.VividSFX) window.VividSFX.play('mic');
+                    if (currentRound === 3) {
+                        const recResult = await startAudioRecording(mySessionId);
+                        if (!isRecordingRequested || mySessionId !== recordingSessionId) return;
+                        if (recResult === false) {
+                            isRecordingRequested = false;
+                            resetMicUI();
+                            return;
+                        }
                     }
+                    recognition.start();
+                } catch (e) {
+                    console.error('Error starting speech recognition:', e);
+                    isRecordingRequested = false;
+                    stopAudioRecording();
+                    try { recognition.abort(); } catch (err) { }
+                    resetMicUI();
                 }
             }
 
@@ -5869,6 +6215,7 @@
 
             function resetMicUI() {
                 isListening = false;
+                isRecordingRequested = false;
                 clearTimeout(speechTimeout);
                 stopAudioRecording();
                 if (isVideoPaused && typeof window.duckBgMusic === 'function') {
@@ -5876,12 +6223,14 @@
                 }
                 const micBtn = document.getElementById('listening-mic-btn');
                 const micStatus = document.getElementById('mic-status');
+                const lockMic = Boolean((answerReviewState && answerReviewState.isCorrect) || document.getElementById('manual-input')?.disabled);
                 if (micBtn) {
                     micBtn.classList.remove('listening');
                     micBtn.innerHTML = "🎙️";
-                    micBtn.style.pointerEvents = 'auto';
+                    micBtn.disabled = lockMic;
+                    micBtn.style.pointerEvents = lockMic ? 'none' : 'auto';
                 }
-                if (micStatus && (micStatus.innerText.includes("Đang lắng nghe") || micStatus.innerText.includes("Đã nghe thấy"))) {
+                if (micStatus && micStatus.innerText.includes("Đang lắng nghe")) {
                     micStatus.innerText = currentRound === 3
                         ? "⏸️ Video đã dừng! Hãy bấm Micro và đọc nhại theo câu trong video!"
                         : "Nhấn vào Micro và đọc từ cần điền";
@@ -5889,6 +6238,8 @@
                 }
             }
 
+            // #endregion
+            // #region LISTENING: THIẾT LẬP HIỆP CHƠI
             // ==========================================
             // 4. THIẾT LẬP & CHỌN HIỆP CHƠI TỰ DO
             // ==========================================
@@ -5976,6 +6327,8 @@
                 showToast(`Đã chuyển sang Hiệp ${targetRound}!`, 'info');
             }
 
+            // #endregion
+            // #region LISTENING: BẮT ĐẦU & TẢI DỮ LIỆU
             // ==========================================
             // 5. BẮT ĐẦU TRÒ CHƠI & TẢI DỮ LIỆU GOOGLE SHEETS
             // ==========================================
@@ -6068,7 +6421,7 @@
                 document.getElementById('question-counter').innerText = `Câu: ${currentIndex + 1}/${vocabList.length}`;
                 document.getElementById('current-score').innerText = score;
 
-                let contextText = currentVocab.context || "";
+                let contextText = escapeHTML(currentVocab.context || "");
                 if (!contextText.includes("[____]") && !contextText.includes("___")) {
                     contextText += " <span class='blank-space'>[____]</span>";
                 } else {
@@ -6089,7 +6442,8 @@
                 currentQuestionFailCount = 0;
                 currentQuestionWrongSTT = [];
 
-                document.getElementById('listening-mic-btn').style.pointerEvents = 'auto';
+                const micBtn = document.getElementById('listening-mic-btn');
+                if (micBtn) { micBtn.disabled = false; micBtn.style.pointerEvents = 'auto'; }
                 document.getElementById('mic-status').innerText = "Nhấn vào Micro và đọc nhại theo video";
                 document.getElementById('feedback-area').className = 'feedback';
 
@@ -6110,11 +6464,23 @@
                 setSpeakerBtnVisible(false);
             }
 
+            // #endregion
+            // #region LISTENING: KIỂM TRA ĐÁP ÁN
             // ==========================================
             // 6. KIỂM TRA ĐÁP ÁN (HIỆP 2 & HIỆP 3)
             // ==========================================
+            function buildFullContextSentence(vocab) {
+                const rawContext = String(vocab?.context || '').trim();
+                const word = String(vocab?.word || '').trim();
+                if (!rawContext) return word;
+                if (rawContext.includes('[____]') || rawContext.includes('___')) {
+                    return rawContext.replace(/\[____\]|___/g, word).replace(/\s+/g, ' ').trim();
+                }
+                return rawContext;
+            }
+
             function getExpectedAnswer(vocab) {
-                return isKeywordOnlyMode ? (vocab.word || "") : (vocab.context || vocab.word || "");
+                return isKeywordOnlyMode ? (vocab.word || "") : buildFullContextSentence(vocab);
             }
 
             function recordDetailedAttempt(question, targetAnswer, studentAnswer, isCorrect, points, round) {
@@ -6137,7 +6503,7 @@
 
                 playVideoSegment(currentIndex);
                 if (review) {
-                    review.innerHTML = `<strong>${isCorrect ? '✓ Chính xác!' : 'Đáp án để đối chiếu:'}</strong><br>${expectedAnswer}<br><small>Bạn trả lời: ${userAnswer}</small>`;
+                    review.innerHTML = `<strong>${isCorrect ? '✓ Chính xác!' : 'Đáp án để đối chiếu:'}</strong><br>${escapeHTML(expectedAnswer)}<br><small>Bạn trả lời: ${escapeHTML(userAnswer)}</small>`;
                     review.style.display = 'block';
                 }
             }
@@ -6159,7 +6525,7 @@
                     input.disabled = isCorrect;
                     if (!isCorrect) input.focus();
                 }
-                if (micBtn) micBtn.style.pointerEvents = isCorrect ? 'none' : 'auto';
+                if (micBtn) { micBtn.disabled = isCorrect; micBtn.style.pointerEvents = isCorrect ? 'none' : 'auto'; }
 
                 const nextBtn = document.getElementById('next-btn');
                 if (nextBtn) nextBtn.style.display = isCorrect ? 'flex' : 'none';
@@ -6176,24 +6542,30 @@
                 const currentVocab = vocabList[currentIndex];
                 const feedbackArea = document.getElementById('feedback-area');
 
-                const normalizeWords = (str) => String(str || '').trim().toLowerCase()
-                    .replace(/[.,/#!$%^&*;:{}=\-_`~()。、！？「」]/g, ' ')
-                    .replace(/\s+/g, ' ')
-                    .trim();
+                const normalizeWords = (str) => typeof normalizeAnswerForComparison === 'function'
+                    ? normalizeAnswerForComparison(str, currentLang)
+                    : String(str || '').trim().toLowerCase()
+                        .replace(/[.,/#!$%^&*;:{}=\-_`~()。、！？「」]/g, ' ')
+                        .replace(/\s+/g, ' ')
+                        .trim();
 
                 const cleanUserAnswer = normalizeWords(userAnswer);
                 if (cleanUserAnswer === "") return;
 
                 const targetWord = normalizeWords(currentVocab.word);
                 const targetIpa = normalizeWords(currentVocab.ipa);
-                const targetContext = normalizeWords(currentVocab.context);
+                const targetContext = normalizeWords(buildFullContextSentence(currentVocab));
 
                 let isCorrect = false;
 
                 if (isKeywordOnlyMode) {
+                    const isNoSpaceLang = currentLang === 'ja' || currentLang === 'zh';
                     const escapedTarget = targetWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-                    const wordBoundaryRegex = targetWord ? new RegExp(`(?:^|\\s)${escapedTarget}(?:\\s|$)`) : null;
-                    const containsTargetWord = Boolean(wordBoundaryRegex && wordBoundaryRegex.test(cleanUserAnswer));
+                    const containsTargetWord = Boolean(
+                        targetWord && (isNoSpaceLang
+                            ? cleanUserAnswer.includes(targetWord)
+                            : new RegExp(`(?:^|\\s)${escapedTarget}(?:\\s|$)`).test(cleanUserAnswer))
+                    );
                     isCorrect = (cleanUserAnswer === targetWord) ||
                         (cleanUserAnswer === targetIpa) ||
                         containsTargetWord ||
@@ -6216,18 +6588,32 @@
 
                     const manualInput = document.getElementById('manual-input');
                     if (manualInput) manualInput.disabled = true;
-                    document.getElementById('listening-mic-btn').style.pointerEvents = 'none';
+                    const micBtn = document.getElementById('listening-mic-btn');
+                    if (micBtn) { micBtn.disabled = true; micBtn.style.pointerEvents = 'none'; }
                     if (isListening && recognition) recognition.stop();
 
-                    detailedAnswers.push({
+                    const answerEntry = {
                         question: currentVocab.context,
-                        targetWord: isKeywordOnlyMode ? currentVocab.word : (currentVocab.context || currentVocab.word),
+                        targetWord: getExpectedAnswer(currentVocab),
                         studentAnswer: userAnswer + (inputType === 'speech' ? " 🎙️" : " ✍️"),
                         isCorrect: true,
                         points: earnedScore,
                         wrongAttempts: currentQuestionWrongSTT.length > 0 ? currentQuestionWrongSTT.join(" | ") : "Không có",
                         round: currentRound
-                    });
+                    };
+                    detailedAnswers.push(answerEntry);
+
+                    if (currentRound === 3 && inputType === 'speech' && activeRecordingSession && activeRecordingSession.sessionId === recordingSessionId) {
+                        activeRecordingSession.targetAns = answerEntry;
+                        if (activeRecordingSession.audioBase64) {
+                            attachAudioToEntry(
+                                answerEntry,
+                                activeRecordingSession.audioBase64,
+                                activeRecordingSession.mimeType,
+                                activeRecordingSession
+                            );
+                        }
+                    }
                     saveSessionToLocalStorage();
 
                     currentQuestionFailCount = 0;
@@ -6270,7 +6656,7 @@
                 }
             }
 
-            document.getElementById('manual-input').addEventListener('keydown', function (e) {
+            document.getElementById('manual-input')?.addEventListener('keydown', function (e) {
                 if (e.key === 'Enter') {
                     e.preventDefault();
                     const val = this.value.trim();
@@ -6278,7 +6664,7 @@
                 }
             });
 
-            document.getElementById('manual-input').addEventListener('input', function () {
+            document.getElementById('manual-input')?.addEventListener('input', function () {
                 if (answerReviewState && !answerReviewState.isCorrect) {
                     const review = document.getElementById('answer-review');
                     if (review) review.style.display = 'none';
@@ -6319,6 +6705,8 @@
                 playVideoSegment(currentIndex);
             }
 
+            // #endregion
+            // #region LISTENING: KẾT THÚC & ĐỒNG BỘ
             // ==========================================
             // 7. KẾT THÚC & GỬI DỮ LIỆU VỀ GOOGLE SHEETS
             // ==========================================
@@ -6364,10 +6752,10 @@
                 detailedAnswers.forEach(item => {
                     const tr = document.createElement('tr');
                     tr.innerHTML = `
-                    <td class="p-2.5 font-mono-code font-bold text-[#2563eb]">H${item.round || currentRound}</td>
-                    <td class="p-2.5 font-bold text-[#15803d]">${item.targetWord}</td>
-                    <td class="p-2.5 text-[#334155]">${item.studentAnswer}</td>
-                    <td class="p-2.5 text-right font-mono-code font-bold">+${item.points}</td>
+                    <td class="p-2.5 font-mono-code font-bold text-[#2563eb]">H${escapeHTML(item.round || currentRound)}</td>
+                    <td class="p-2.5 font-bold text-[#15803d]">${escapeHTML(item.targetWord)}</td>
+                    <td class="p-2.5 text-[#334155]">${escapeHTML(item.studentAnswer)}</td>
+                    <td class="p-2.5 text-right font-mono-code font-bold">+${escapeHTML(item.points)}</td>
                 `;
                     tbody.appendChild(tr);
                 });
@@ -6427,6 +6815,9 @@
                 statusEl.innerText = "⏳ Đang kiểm tra bản ghi âm...";
                 statusEl.style.color = "#475569";
 
+                if (pendingAudioTasks.length > 0) {
+                    await Promise.allSettled(pendingAudioTasks);
+                }
                 const answersWithAudio = detailedAnswers.filter(a => a.audioBase64);
                 let uploadedCount = 0;
                 if (answersWithAudio.length > 0) {
@@ -6475,6 +6866,8 @@
                 }
             }
 
+            // #endregion
+            // #region LISTENING: VIDEO PLAYER & CANH GIỜ
             // ==========================================
             // 8. YOUTUBE & VIDEO PLAYER + CANH GIỜ CẮT ĐOẠN
             // ==========================================
@@ -6813,6 +7206,8 @@
                 }
             }
 
+            // #endregion
+            // #region LISTENING: HIỆP 1 — GHÉP CÂU
             // ==========================================
             // 9. LOGIC HIỆP 1: GHÉP CÂU (DRAG & DROP + TAP)
             // ==========================================
@@ -7038,11 +7433,11 @@
 
                     if (feedback) {
                         feedback.className = 'feedback success';
-                        feedback.innerHTML = `🎉 Chính xác! Câu hoàn chỉnh là: "<b>${round1TargetSentence}</b>"`;
+                        feedback.innerHTML = `🎉 Chính xác! Câu hoàn chỉnh là: "<b>${escapeHTML(round1TargetSentence)}</b>"`;
                     }
 
                     const contextBox = document.getElementById('context-display');
-                    if (contextBox) contextBox.innerHTML = `<b>${round1TargetSentence}</b>`;
+                    if (contextBox) contextBox.innerHTML = `<b>${escapeHTML(round1TargetSentence)}</b>`;
 
                     score += 10;
                     document.getElementById('current-score').innerText = score;
@@ -7074,12 +7469,14 @@
                     );
                     if (feedback) {
                         feedback.className = 'feedback error';
-                        feedback.innerHTML = `❌ Chưa đúng thứ tự các từ. Bạn xếp là: "${studentSentence}". Hãy bấm Nghe lại video và thử lại nhé!`;
+                        feedback.innerHTML = `❌ Chưa đúng thứ tự các từ. Bạn xếp là: "${escapeHTML(studentSentence)}". Hãy bấm Nghe lại video và thử lại nhé!`;
                     }
                     if (window.VividSFX) window.VividSFX.play('wrong');
                 }
             }
 
+            // #endregion
+            // #region LISTENING: HIỆP 2 & HIỆP 3
             // ==========================================
             // 10. LOGIC HIỆP 2 (DICTATION) & HIỆP 3 (SHADOWING)
             // ==========================================
@@ -7118,9 +7515,11 @@
 
                 if (manualInput) manualInput.placeholder = "Hoặc gõ từ/câu vào đây và nhấn Enter...";
                 if (micStatus) micStatus.innerText = "⏸️ Video đã dừng! Hãy bấm Micro và đọc nhại theo câu trong video!";
-                if (micBtn) micBtn.style.pointerEvents = 'auto';
+                if (micBtn) { micBtn.disabled = false; micBtn.style.pointerEvents = 'auto'; }
             }
 
+            // #endregion
+            // #region LISTENING: KHỞI TẠO & CHUYỂN TAB
             // ==========================================
             // KHỞI TẠO KHI MỞ TRANG & CHUYỂN TAB AN TOÀN
             // ==========================================
@@ -7206,6 +7605,7 @@
                     syncStudentNameInput(nextId, true);
                 }
             });
+            // #endregion
         })();
     </script>
 </body>
