@@ -5390,6 +5390,7 @@
             // Web Speech API Variables
             let recognition = null;
             let isListening = false;
+            let speechResultReceived = false;
             let speechTimeout = null;
 
             // Audio Recording Variables (Hiệp 3 Shadowing)
@@ -5961,7 +5962,8 @@
 
                 recognition = new SpeechRecognition();
                 recognition.lang = LANG_CONFIG[currentLang].speechLang;
-                recognition.interimResults = false;
+                recognition.continuous = false;
+                recognition.interimResults = true;
                 recognition.maxAlternatives = 1;
 
                 recognition.onstart = function () {
@@ -5988,7 +5990,25 @@
 
                 recognition.onresult = function (event) {
                     clearTimeout(speechTimeout);
-                    const speechResult = event.results[0][0].transcript.trim();
+                    if (speechResultReceived) return;
+
+                    let interimTranscript = '';
+                    let finalTranscript = '';
+                    for (let i = 0; i < event.results.length; i++) {
+                        const transcript = event.results[i][0].transcript;
+                        if (event.results[i].isFinal) finalTranscript += transcript;
+                        else interimTranscript += transcript;
+                    }
+
+                    if (interimTranscript && !finalTranscript) {
+                        const micStatus = document.getElementById('mic-status');
+                        if (micStatus) micStatus.innerText = `🎙️ Đang lắng nghe: "${interimTranscript.trim()}..."`;
+                        return;
+                    }
+
+                    const speechResult = finalTranscript.trim();
+                    if (!speechResult) return;
+                    speechResultReceived = true;
                     const manualInput = document.getElementById('manual-input');
 
                     if (manualInput) manualInput.value = speechResult;
@@ -6008,6 +6028,10 @@
                             micStatus.innerText = "Không nghe thấy giọng nói, bạn thử bấm nói lại nhé.";
                         } else if (event.error === 'not-allowed') {
                             micStatus.innerText = "Chưa cấp quyền Micro. Vui lòng bật Micro trên trình duyệt.";
+                        } else if (event.error === 'audio-capture') {
+                            micStatus.innerText = "Không truy cập được Micro. Hãy kiểm tra thiết bị hoặc quyền Micro rồi thử lại nhé.";
+                        } else if (event.error === 'network') {
+                            micStatus.innerText = "Kết nối nhận diện giọng nói bị gián đoạn. Bạn thử lại khi mạng ổn định nhé.";
                         } else {
                             micStatus.innerText = "Có lỗi xảy ra, bạn có thể gõ đáp án bên dưới.";
                         }
@@ -6179,17 +6203,14 @@
 
                 const mySessionId = ++recordingSessionId;
                 isRecordingRequested = true;
+                speechResultReceived = false;
+                recognition.lang = LANG_CONFIG[currentLang].speechLang;
 
                 try {
                     if (window.VividSFX) window.VividSFX.play('mic');
                     if (currentRound === 3) {
-                        const recResult = await startAudioRecording(mySessionId);
+                        await startAudioRecording(mySessionId);
                         if (!isRecordingRequested || mySessionId !== recordingSessionId) return;
-                        if (recResult === false) {
-                            isRecordingRequested = false;
-                            resetMicUI();
-                            return;
-                        }
                     }
                     recognition.start();
                 } catch (e) {
