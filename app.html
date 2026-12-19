@@ -1714,8 +1714,17 @@
                     </div>
 
                     <div class="space-y-1.5">
+                        <label for="writing-lang-select" class="block text-[11px] font-bold text-[#581c87]">
+                            Ngôn ngữ Writing
+                        </label>
+                        <select id="writing-lang-select" onchange="setWritingLanguage(this.value)"
+                            class="px-3 py-1.5 rounded-xl bg-white border border-[#d8b4fe] text-xs font-bold text-[#581c87]">
+                            <option value="en">🇬🇧 Tiếng Anh</option>
+                            <option value="ja">🇯🇵 Tiếng Nhật</option>
+                            <option value="zh">🇨🇳 Tiếng Trung</option>
+                        </select>
                         <label for="writing-input" class="block text-[11px] font-bold text-[#581c87] ml-1">
-                            Đáp án tiếng Anh (Nhấn Enter để kiểm tra):
+                            Đáp án (Nhấn Enter để kiểm tra):
                         </label>
                         <textarea id="writing-input" rows="2" placeholder="Gõ đáp án tiếng Anh tại đây..."
                             class="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-[#d8b4fe] focus:border-[#9d174d] text-sm font-bold text-[#160e1f] focus:outline-none transition resize-none"></textarea>
@@ -3396,6 +3405,10 @@
             window.speechSynthesis.cancel();
             const utter = new SpeechSynthesisUtterance(cleanText);
             utter.lang = getSpeakingLangConfig().ttsLang;
+            const voice = window.speechSynthesis.getVoices().find(v =>
+                v.lang.replace('_', '-').toLowerCase() === utter.lang.toLowerCase()
+            );
+            if (voice) utter.voice = voice;
             utter.rate = 0.92;
             if (typeof duckBgMusic === 'function') duckBgMusic(true);
             utter.onend = () => { if (typeof duckBgMusic === 'function') duckBgMusic(false); };
@@ -4471,6 +4484,21 @@
             }
         }
 
+        let writingLang = 'en';
+        try {
+            const saved = localStorage.getItem('vivid_writing_lang');
+            if (SPEAKING_LANG_CONFIG[saved]) writingLang = saved;
+        } catch (e) { }
+
+        function setWritingLanguage(lang) {
+            if (!SPEAKING_LANG_CONFIG[lang]) return;
+            writingLang = lang;
+            const select = document.getElementById('writing-lang-select');
+            if (select) select.value = lang;
+            try { localStorage.setItem('vivid_writing_lang', lang); } catch (e) { }
+        }
+        setWritingLanguage(writingLang);
+
         function speakWritingAnswer(answer) {
             if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
                 showToast('Trình duyệt chưa hỗ trợ đọc đáp án.', 'info');
@@ -4479,9 +4507,11 @@
             const text = stripParentheticalNotes(answer).trim();
             if (!text) return;
             const utter = new SpeechSynthesisUtterance(text);
-            utter.lang = /[\u3040-\u30ff]/.test(text) ? 'ja-JP'
-                : /[\u3400-\u9fff]/.test(text) ? (getSpeakingLangCode() === 'ja' ? 'ja-JP' : 'zh-CN')
-                : 'en-US';
+            utter.lang = SPEAKING_LANG_CONFIG[writingLang].ttsLang;
+            const voice = window.speechSynthesis.getVoices().find(v =>
+                v.lang.replace('_', '-').toLowerCase() === utter.lang.toLowerCase()
+            );
+            if (voice) utter.voice = voice;
             utter.rate = 0.92;
             if (typeof duckBgMusic === 'function') duckBgMusic(true);
             utter.onend = utter.onerror = () => { if (typeof duckBgMusic === 'function') duckBgMusic(false); };
@@ -4507,13 +4537,13 @@
 
             const cleanTargetRaw = stripParentheticalNotes(item.answer);
             const targetVariants = cleanTargetRaw.split('/').map(s => s.trim()).filter(Boolean);
-            const normUser = normalizeAnswerForComparison(rawUserText);
-            const fullAnswerNorm = normalizeAnswerForComparison(item.answer);
+            const normUser = normalizeAnswerForComparison(rawUserText, writingLang);
+            const fullAnswerNorm = normalizeAnswerForComparison(item.answer, writingLang);
 
             const isCorrect = Boolean(normUser) && (
                 normUser === fullAnswerNorm ||
                 targetVariants.some(variant => {
-                    const normTarget = normalizeAnswerForComparison(variant);
+                    const normTarget = normalizeAnswerForComparison(variant, writingLang);
                     return Boolean(normTarget) && normUser === normTarget;
                 })
             );
