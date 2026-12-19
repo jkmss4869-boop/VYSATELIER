@@ -4471,6 +4471,24 @@
             }
         }
 
+        function speakWritingAnswer(answer) {
+            if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+                showToast('Trình duyệt chưa hỗ trợ đọc đáp án.', 'info');
+                return;
+            }
+            const text = stripParentheticalNotes(answer).trim();
+            if (!text) return;
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = /[\u3040-\u30ff]/.test(text) ? 'ja-JP'
+                : /[\u3400-\u9fff]/.test(text) ? (getSpeakingLangCode() === 'ja' ? 'ja-JP' : 'zh-CN')
+                : 'en-US';
+            utter.rate = 0.92;
+            if (typeof duckBgMusic === 'function') duckBgMusic(true);
+            utter.onend = utter.onerror = () => { if (typeof duckBgMusic === 'function') duckBgMusic(false); };
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(utter);
+        }
+
         function checkWritingAnswer() {
             const state = appState.cabinet.writing;
             const item = state.questions[state.qIndex];
@@ -4534,6 +4552,7 @@
                     state.solvedCurrent = true;
                     state.correctCount += 1;
                     addProgress(10, 0, 1, 'Viết câu chuẩn xác! (+10 XP)');
+                    speakWritingAnswer(rawUserText);
                 }
             } else {
                 VividSFX.play('wrong');
@@ -7124,6 +7143,9 @@
                 document.body.style.fontFamily = config.font;
                 syncListeningLanguageControls();
                 try { localStorage.setItem('vivid_listening_lang', langCode); } catch (e) { }
+                if (currentRound === 1 && document.getElementById('game-screen')?.classList.contains('active') && vocabList[currentIndex]) {
+                    triggerRound1_DragDrop();
+                }
                 showToast(`Đã chuyển ngôn ngữ nhận diện giọng nói sang ${config.name}`, 'info');
             }
 
@@ -7451,7 +7473,24 @@
 
                 round1TargetSentence = fullEnglishSentence;
 
-                let words = fullEnglishSentence.split(/\s+/).filter(w => w.length > 0);
+                let words;
+                if (currentLang === 'ja' || currentLang === 'zh') {
+                    const locale = currentLang === 'ja' ? 'ja' : 'zh';
+                    const segments = typeof Intl.Segmenter === 'function'
+                        ? [...new Intl.Segmenter(locale, { granularity: 'word' }).segment(fullEnglishSentence)].map(part => part.segment)
+                        : Array.from(fullEnglishSentence);
+                    words = [];
+                    segments.forEach(part => {
+                        if (!part.trim()) return;
+                        if (/^[、。！？「」『』，．：；,.!?]+$/.test(part) && words.length) {
+                            words[words.length - 1] += part;
+                        } else {
+                            words.push(part);
+                        }
+                    });
+                } else {
+                    words = fullEnglishSentence.split(/\s+/).filter(w => w.length > 0);
+                }
                 round1Tokens = words.map((w, idx) => ({ id: `chip_${idx}_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`, text: w }));
                 placedTokens = [];
 
