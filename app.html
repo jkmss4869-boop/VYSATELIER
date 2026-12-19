@@ -2936,6 +2936,44 @@
             showToast(label || `+${xpGain} XP đã đồng bộ về Báo Cáo!`);
         }
 
+        async function sendReportProgress({ studentId, mode, sheetName, xpGain, wordsLearnedGain = 0,
+            wordsReviewedGain = 0, scorePercent = 0, lessonCompleted = true, resumeIndex = 0,
+            totalQuestions = 0, details = [], eventId = '' }) {
+            const studentKey = normalizeStudentId(studentId);
+            const gain = Math.max(0, Number(xpGain) || 0);
+            if (!GUIDED_STUDENT_IDS.has(studentKey) || !gain) return false;
+
+            try {
+                await fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'saveProgress',
+                        studentId: studentKey,
+                        mode,
+                        sheetName,
+                        xpGain: gain,
+                        wordsLearnedGain,
+                        wordsReviewedGain,
+                        scorePercent,
+                        lessonCompleted,
+                        resumeIndex,
+                        totalQuestions,
+                        details,
+                        eventId
+                    })
+                });
+                if (normalizeStudentId(appState.studentId) === studentKey) {
+                    await loadStudentProgress(studentKey, true);
+                }
+                return true;
+            } catch (error) {
+                console.warn('Không gửi được XP tới báo cáo:', error);
+                return false;
+            }
+        }
+
         // Tương tác Tab 2: Luyện Nói Speech-to-Text
         function simulateSpeaking() {
             const micBtn = document.getElementById('mic-btn');
@@ -4881,7 +4919,9 @@
                     title: passage.title,
                     score: correctCount,
                     total: totalBlanks,
-                    xpGain: xpReward,
+                    // XP được cộng qua báo cáo chung để tránh gửi hai lần.
+                    xpGain: 0,
+                    xpReward,
                     userAnswers: readingState.userAnswers.slice(0, totalBlanks).map(i => (i !== null ? passage.wordBank[i] : ''))
                 })
             }).catch(() => { });
@@ -5253,6 +5293,31 @@
                 if (typeof addProgress === 'function') {
                     addProgress(xpReward, 2, 2, `Hoàn thành Reading (${correctCount}/${totalBlanks})! (+${xpReward} XP)`);
                 }
+
+                const studentKey = normalizeStudentId(appState.studentId);
+                const details = blanks.map((blank, idx) => {
+                    const selected = passage.wordBank[readingState.userAnswers[idx]] || '';
+                    return {
+                        question: blank.hint || `Ô ${idx + 1}`,
+                        expectedAnswer: blank.answer,
+                        studentAnswer: selected,
+                        isCorrect: selected === blank.answer
+                    };
+                });
+                sendReportProgress({
+                    studentId: studentKey,
+                    mode: 'Reading',
+                    sheetName: `${passage.topic} • ${passage.title}`,
+                    xpGain: xpReward,
+                    wordsLearnedGain: 2,
+                    wordsReviewedGain: 2,
+                    scorePercent: Math.round(correctCount / Math.max(1, totalBlanks) * 100),
+                    totalQuestions: totalBlanks,
+                    details,
+                    eventId: `reading:${studentKey}:${passage.uid}`
+                }).then(sent => {
+                    if (!sent) showToast('Chưa gửi được XP Reading tới báo cáo.', 'error');
+                });
             } else if (readingState.rewardClaimed) {
                 if (correctCount >= minPass) {
                     VividSFX.play('correct');
@@ -5452,6 +5517,8 @@
             let vocabList = [];
             let currentIndex = 0;
             let score = 0;
+            let listeningResultSubmitted = false;
+            let listeningReportId = '';
             let detailedAnswers = [];
             let answerReviewState = null;
             let isFirstAttempt = true;
@@ -5926,7 +5993,7 @@
                     const session = {
                         studentName, currentSheetName, gameMode, currentLang,
                         learningPath,
-                        score, currentIndex, currentRound,
+                        score, currentIndex, currentRound, listeningReportId,
                         detailedAnswers: detailedAnswers.map(({ audioBase64, mimeType, audioFileName, folderId, ...rest }) => rest),
                         isKeywordOnlyMode,
                         timeRemaining,
@@ -5983,6 +6050,8 @@
                 currentLang = session.currentLang || 'en';
                 syncListeningLanguageControls();
                 score = session.score || 0;
+                listeningResultSubmitted = false;
+                listeningReportId = session.listeningReportId || createListeningReportId();
                 currentIndex = session.currentIndex || 0;
                 currentRound = session.currentRound || 3;
                 detailedAnswers = session.detailedAnswers || [];
@@ -6430,6 +6499,10 @@
                 return Math.max(vocabList.length * 10, detailedAnswers.length * 10);
             }
 
+            function createListeningReportId() {
+                return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+            }
+
             async function startGame() {
                 learningPath = 'teacher';
                 if (!studentName || !currentSheetName) {
@@ -6456,6 +6529,8 @@
 
                     currentIndex = 0;
                     score = 0;
+                    listeningResultSubmitted = false;
+                    listeningReportId = createListeningReportId();
                     detailedAnswers = [];
                     currentRound = selectedInitialRound;
 
@@ -6625,6 +6700,7 @@
             }
 
             function checkAnswer(userAnswer, inputType = 'manual') {
+                if (answerReviewState?.isCorrect || document.getElementById('manual-input')?.disabled) return;
                 const currentVocab = vocabList[currentIndex];
                 const feedbackArea = document.getElementById('feedback-area');
 
@@ -6797,6 +6873,8 @@
             // 7. KẾT THÚC & GỬI DỮ LIỆU VỀ GOOGLE SHEETS
             // ==========================================
             async function endGame() {
+                if (listeningResultSubmitted || !vocabList.length) return;
+                listeningResultSubmitted = true;
                 if (timerInterval) {
                     clearInterval(timerInterval);
                     timerInterval = null;
@@ -6846,7 +6924,36 @@
                     tbody.appendChild(tr);
                 });
 
-                await saveResultsToGAS();
+                let reportTask = Promise.resolve(true);
+                if (score > 0) {
+                    const reviewedCount = detailedAnswers.filter(item => item.isCorrect).length;
+                    const studentKey = normalizeStudentId(studentName);
+                    if (studentKey === normalizeStudentId(appState.studentId)) {
+                        addProgress(score, 0, reviewedCount, `Hoàn thành Listening! (+${score} XP)`);
+                    }
+                    reportTask = sendReportProgress({
+                        studentId: studentKey,
+                        mode: 'Listening',
+                        sheetName: currentSheetName,
+                        xpGain: score,
+                        wordsReviewedGain: reviewedCount,
+                        scorePercent: Math.min(100, roundPct),
+                        totalQuestions: vocabList.length,
+                        details: detailedAnswers.map(item => ({
+                            question: item.question,
+                            expectedAnswer: item.targetWord,
+                            studentAnswer: item.studentAnswer,
+                            isCorrect: item.isCorrect,
+                            points: item.points,
+                            stage: item.round
+                        })),
+                        eventId: `listening:${studentKey}:${listeningReportId}`
+                    }).then(sent => {
+                        if (!sent) showToast('Chưa gửi được XP Listening tới báo cáo.', 'error');
+                        return sent;
+                    });
+                }
+                await Promise.all([saveResultsToGAS(), reportTask]);
             }
 
             function restartGame() {
@@ -6860,6 +6967,8 @@
                 clearListeningBodyBackground();
                 clearSavedSession();
                 score = 0;
+                listeningResultSubmitted = false;
+                listeningReportId = '';
                 currentIndex = 0;
                 detailedAnswers = [];
                 vocabList = [];
