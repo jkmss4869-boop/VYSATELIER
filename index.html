@@ -2,418 +2,580 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vivid Learning - Trang Mở Đầu</title>
-    <!-- Khai báo PWA cho Android & Chrome -->
-<link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#5c1626">
-
-<!-- Khai báo PWA cho iPhone / iPad (Safari) -->
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Vivid Learning">
-<link rel="apple-touch-icon" href="./icon.png">
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts hỗ trợ tiếng Việt & phong cách chữ thêu thủ công -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Pacifico&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Vy's Atelier - Xưởng May Đo Tiếng Anh 1-1</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#5c1626">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Vy's Atelier">
+    <link rel="apple-touch-icon" href="./icon.png">
     <style>
-        /* Cấu hình Font chữ & nền vải tràn toàn màn hình */
+        :root {
+            color-scheme: light;
+            --plum: #5c1626;
+            --pink: #c20064;
+            --cream: #fdfbf7;
+            --brown: #4a2818;
+            --gold: #f3d59b;
+            --line: #d6cbb8;
+        }
+        *, *::before, *::after { box-sizing: border-box; }
         body {
-            font-family: 'Quicksand', sans-serif;
-            overflow-x: hidden;
-        }
-
-        .font-embroidered {
-            font-family: 'Pacifico', cursive;
-            text-shadow: 0 3px 6px rgba(45, 10, 18, 0.35);
-        }
-
-        .font-mono-code {
-            font-family: 'JetBrains Mono', monospace;
-        }
-
-        /* Chất liệu vải dệt Đỏ Đô phối Hồng Cúc Áo */
-        .theme-welcome-fabric {
-            background-color: #5c1626;
+            margin: 0;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            color: #2d1b14;
+            font-family: "Quicksand", "Segoe UI", system-ui, sans-serif;
+            background-color: var(--plum);
             background-image:
-                repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.04) 0px, rgba(255, 255, 255, 0.04) 1px, transparent 1px, transparent 4px),
-                repeating-linear-gradient(-45deg, rgba(42, 10, 18, 0.38) 0px, rgba(42, 10, 18, 0.38) 1px, transparent 1px, transparent 4px),
-                radial-gradient(circle at 50% 25%, rgba(194, 0, 100, 0.32), rgba(45, 10, 18, 0.65));
+                repeating-linear-gradient(45deg, rgba(255,255,255,.04) 0 1px, transparent 1px 4px),
+                repeating-linear-gradient(-45deg, rgba(42,10,18,.38) 0 1px, transparent 1px 4px),
+                radial-gradient(circle at 50% 25%, rgba(194,0,100,.32), rgba(45,10,18,.65));
         }
-
-        /* Chất liệu miếng vá vải lanh mộc (Linen Patch) */
-        .linen-patch {
-            background-color: #fdfbf7;
-            background-image:
-                repeating-linear-gradient(0deg, rgba(180, 165, 145, 0.08) 0px, rgba(180, 165, 145, 0.08) 1px, transparent 1px, transparent 3px),
-                repeating-linear-gradient(90deg, rgba(180, 165, 145, 0.08) 0px, rgba(180, 165, 145, 0.08) 1px, transparent 1px, transparent 3px);
-            box-shadow: 0 12px 28px rgba(25, 5, 12, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+        button, input { font: inherit; }
+        button { cursor: pointer; }
+        button:focus-visible, input:focus-visible {
+            outline: 3px solid #d60b74;
+            outline-offset: 3px;
         }
-
-        /* Đường thêu chữ thập trang trí */
-        .cross-stitch-row {
+        [hidden] { display: none !important; }
+        .icon {
+            width: 1.2em;
+            height: 1.2em;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex: none;
+        }
+        .stitch-row {
+            overflow: hidden;
+            white-space: nowrap;
+            text-align: center;
+            color: var(--gold);
             font-size: 9px;
             letter-spacing: 3px;
             line-height: 1;
-            overflow: hidden;
-            white-space: nowrap;
+            opacity: .85;
             user-select: none;
-            opacity: 0.85;
+            flex: none;
         }
-
-        /* Hiệu ứng nổi 3D cho chiếc cúc áo Logo */
-        .logo-button-shadow {
-            filter: drop-shadow(0 8px 14px rgba(122, 12, 62, 0.32));
-            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        .stitch-top { padding: 10px 0 2px; }
+        .stitch-bottom { padding: 2px 0 10px; }
+        #welcome-screen {
+            flex: 1 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 12px;
         }
-        .logo-button-shadow:hover {
-            transform: scale(1.06) rotate(-8deg);
+        .linen-patch {
+            background-color: var(--cream);
+            background-image:
+                repeating-linear-gradient(0deg, rgba(180,165,145,.08) 0 1px, transparent 1px 3px),
+                repeating-linear-gradient(90deg, rgba(180,165,145,.08) 0 1px, transparent 1px 3px);
+            box-shadow: 0 12px 28px rgba(25,5,12,.38), inset 0 1px 0 rgba(255,255,255,.95);
+            border: 2px solid var(--brown);
+            border-radius: 30px;
+            padding: 12px;
         }
-
-        /* Nút 1: Tải App (Tông Hồng Đỏ Đô đồng bộ màu chiếc cúc áo) */
-        .btn-install-app {
-            background: linear-gradient(180deg, #d60b74 0%, #a30656 100%);
-            box-shadow: 0 5px 0 #5e0331, 0 10px 18px rgba(163, 6, 86, 0.35);
-            transition: all 0.15s ease;
+        .welcome-card { width: min(100%, 420px); }
+        .stitched-card {
+            border: 2px dashed var(--pink);
+            border-radius: 21px;
+            padding: 17px 18px 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
         }
-        .btn-install-app:hover {
-            filter: brightness(1.05);
+        .fabric-label {
+            background: var(--brown);
+            color: var(--gold);
+            border: 1px dashed var(--gold);
+            border-radius: 999px;
+            padding: 4px 12px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .11em;
+            text-transform: uppercase;
         }
-        .btn-install-app:active {
-            transform: translateY(4px);
-            box-shadow: 0 1px 0 #5e0331;
-        }
-
-        /* Nút 2: Chơi trên Web (Tông Nâu Da Bò & Chỉ Vàng Kem ấm áp) */
-        .btn-play-web {
-            background: linear-gradient(180deg, #7c472b 0%, #522b17 100%);
-            box-shadow: 0 5px 0 #2e160a, 0 10px 18px rgba(46, 22, 10, 0.28);
-            transition: all 0.15s ease;
-        }
-        .btn-play-web:hover {
-            filter: brightness(1.06);
-        }
-        .btn-play-web:active {
-            transform: translateY(4px);
-            box-shadow: 0 1px 0 #2e160a;
-        }
-
-        @keyframes gentle-bob {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-4px); }
-        }
-        .animate-bob {
+        .button-bob {
+            margin: 7px 0 3px;
             animation: gentle-bob 3.2s ease-in-out infinite;
+        }
+        .logo-button {
+            display: block;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            border-radius: 50%;
+            filter: drop-shadow(0 8px 14px rgba(122,12,62,.32));
+            transition: transform .25s cubic-bezier(.34,1.56,.64,1);
+        }
+        .logo-button svg {
+            display: block;
+            width: 112px;
+            height: 112px;
+        }
+        .logo-button:hover { transform: scale(1.06) rotate(-8deg); }
+        .logo-button:active { transform: scale(.95) translateY(2px); }
+        @keyframes gentle-bob {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+        h1 {
+            margin: 0;
+            color: var(--plum);
+            font-family: "Pacifico", "Segoe Script", "Brush Script MT", cursive;
+            font-size: clamp(32px, 8vw, 40px);
+            font-weight: 400;
+            line-height: 1.22;
+            text-shadow: 0 3px 6px rgba(45,10,18,.2);
+        }
+        .tagline {
+            margin: 14px 0 0;
+            color: #6e3c23;
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 1.4;
+        }
+        .tap-hint {
+            margin: 5px 0 0;
+            color: var(--plum);
+            font-size: 12px;
+            font-weight: 700;
+            line-height: 1.4;
+            white-space: nowrap;
+        }
+        .divider {
+            width: 100%;
+            margin: 12px 0;
+            border: 0;
+            border-top: 1px dashed var(--line);
+        }
+        .welcome-form { width: 100%; }
+        .name-field { text-align: left; margin-bottom: 12px; }
+        .name-field label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin: 0 0 5px 2px;
+            color: var(--plum);
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .name-field label .icon { color: var(--pink); }
+        .name-field input {
+            width: 100%;
+            min-height: 40px;
+            padding: 8px 12px;
+            border: 2px solid var(--line);
+            border-radius: 12px;
+            background: white;
+            color: var(--plum);
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .name-field input::placeholder { color: #75665d; font-weight: 500; opacity: 1; }
+        .name-field input:focus { border-color: var(--pink); }
+        .actions { display: grid; gap: 10px; }
+        .action {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            min-height: 49px;
+            padding: 7px 12px;
+            border: 2px dashed;
+            border-radius: 15px;
+            color: white;
+            text-align: left;
+            transition: transform .15s ease, filter .15s ease, box-shadow .15s ease;
+        }
+        .action:hover { filter: brightness(1.06); }
+        .action:active { transform: translateY(3px); }
+        .action-primary {
+            background: linear-gradient(180deg, #d60b74, #a30656);
+            border-color: #fce7f3;
+            box-shadow: 0 4px 0 #5e0331, 0 8px 14px rgba(163,6,86,.26);
+        }
+        .action-primary:active { box-shadow: 0 1px 0 #5e0331; }
+        .action-secondary {
+            background: linear-gradient(180deg, #7c472b, #522b17);
+            border-color: #f3d59b;
+            color: var(--cream);
+            box-shadow: 0 4px 0 #2e160a, 0 8px 14px rgba(46,22,10,.2);
+        }
+        .action-secondary:active { box-shadow: 0 1px 0 #2e160a; }
+        .action-content { display: flex; align-items: center; gap: 9px; min-width: 0; }
+        .action-icon {
+            width: 32px;
+            height: 32px;
+            display: grid;
+            place-items: center;
+            flex: none;
+            border-radius: 9px;
+            background: rgba(255,255,255,.15);
+            font-size: 17px;
+        }
+        .action-title, .action-description { display: block; }
+        .action-title { font-size: 15px; font-weight: 700; line-height: 1.2; }
+        .action-description { margin-top: 2px; font-size: 11px; font-weight: 600; line-height: 1.25; }
+        .action-secondary .action-description, .action-secondary > .icon { color: var(--gold); }
+        .card-note {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            margin: 13px 0 0;
+            color: #75634f;
+            font-size: 10px;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+        .card-note .icon { color: var(--pink); }
+        #install-modal {
+            position: fixed;
+            inset: 0;
+            width: min(360px, calc(100% - 24px));
+            max-height: calc(100dvh - 24px);
+            margin: auto;
+            padding: 12px;
+            color: #2d1b14;
+        }
+        #install-modal::backdrop { background: rgba(30,10,17,.65); }
+        .modal-inner {
+            border: 2px dashed var(--pink);
+            border-radius: 20px;
+            padding: 15px;
+        }
+        .modal-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .modal-header h2 { margin: 0; color: var(--plum); font-size: 17px; }
+        .close-modal {
+            display: grid;
+            place-items: center;
+            width: 32px;
+            height: 32px;
+            border: 0;
+            border-radius: 50%;
+            color: var(--plum);
+            background: #f3ead8;
+        }
+        .os-tabs { display: flex; gap: 5px; margin: 12px 0; padding: 4px; border-radius: 10px; background: #efe6d5; }
+        .os-tabs button {
+            flex: 1;
+            border: 0;
+            border-radius: 7px;
+            padding: 6px;
+            background: transparent;
+            color: var(--plum);
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .os-tabs button[aria-pressed="true"] { background: var(--plum); color: var(--cream); }
+        .guide {
+            padding: 10px;
+            border: 1px dashed #a68a6d;
+            border-radius: 10px;
+            background: white;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        .guide p { margin: 0; }
+        .modal-done, .native-install {
+            width: 100%;
+            margin-top: 12px;
+            padding: 9px 12px;
+            border: 1px dashed var(--gold);
+            border-radius: 10px;
+            background: var(--brown);
+            color: var(--cream);
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .native-install { background: var(--pink); border-color: white; }
+        @media (max-width: 360px) {
+            .linen-patch { padding: 9px; }
+            .stitched-card { padding-left: 11px; padding-right: 11px; }
+            .action { padding-left: 8px; padding-right: 8px; }
+            .action-content { gap: 6px; }
+        }
+        @media (max-height: 620px) {
+            .stitch-top { padding-top: 5px; }
+            .stitch-bottom { padding-bottom: 5px; }
+            #welcome-screen { padding-top: 4px; padding-bottom: 4px; }
+            .stitched-card { padding-top: 11px; padding-bottom: 10px; }
+            .logo-button svg { width: 77px; height: 77px; }
+            .button-bob { margin-top: 5px; margin-bottom: 1px; }
+            .divider { margin: 6px 0; }
+            .name-field { margin-bottom: 9px; }
+            .card-note { margin-top: 9px; }
+        }
+        @media (max-height: 510px) {
+            .linen-patch { padding: 7px; }
+            .stitched-card { padding-top: 7px; padding-bottom: 7px; }
+            .logo-button svg { width: 62px; height: 62px; }
+            h1 { font-size: 29px; }
+            .fabric-label { padding: 3px 9px; }
+            .action { min-height: 42px; padding-top: 4px; padding-bottom: 4px; }
+            .actions { gap: 7px; }
+        }
+        @media (orientation: landscape) and (max-height: 510px) {
+            .welcome-card { width: min(100%, 660px); }
+            .stitched-card {
+                display: grid;
+                grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+                column-gap: 16px;
+                row-gap: 2px;
+                justify-items: center;
+                padding: 8px 14px;
+            }
+            .fabric-label { grid-column: 1; grid-row: 1; }
+            .button-bob { grid-column: 1; grid-row: 2; margin: 2px 0; }
+            .logo-button svg { width: 58px; height: 58px; }
+            h1 { grid-column: 1; grid-row: 3; font-size: 27px; }
+            .tagline { grid-column: 1; grid-row: 4; margin: 11px 0 0; font-size: 11px; }
+            .tap-hint { grid-column: 1; grid-row: 5; margin: 0; font-size: 10px; white-space: normal; }
+            .divider { display: none; }
+            .welcome-form { grid-column: 2; grid-row: 1 / 6; min-width: 0; }
+            .card-note { grid-column: 1 / -1; grid-row: 6; margin: 3px 0 0; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
         }
     </style>
 </head>
-<body class="theme-welcome-fabric min-h-screen flex flex-col justify-between text-[#2d1b14]">
+<body>
+    <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+        <symbol id="icon-tag" viewBox="0 0 24 24"><path d="M3 4h8l10 10-8 8L3 12z"/><circle cx="8" cy="9" r="1.5"/></symbol>
+        <symbol id="icon-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol>
+        <symbol id="icon-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 18h4"/></symbol>
+        <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+        <symbol id="icon-heart" viewBox="0 0 24 24"><path d="M12 22s-8-4-8-12V5l8-3 8 3v5c0 8-8 12-8 12z"/><path d="M12 15s-4-2.5-4-5a2 2 0 0 1 4-1 2 2 0 0 1 4 1c0 2.5-4 5-4 5z"/></symbol>
+        <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    </svg>
 
-    <!-- ĐƯỜNG THÊU CHỮ THẬP TRÊN CÙNG -->
-    <div class="cross-stitch-row w-full text-center text-[#f3d59b] pt-3 pb-1">
-        ✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕
-    </div>
-
-    <!-- ================================================================= -->
-    <!-- MÀN HÌNH 1: TRANG MỞ ĐẦU (WELCOME / LAUNCH SCREEN)                -->
-    <!-- ================================================================= -->
-    <main id="welcome-screen" class="flex-1 w-full max-w-md mx-auto px-5 py-4 flex flex-col items-center justify-center">
-
-        <!-- Thẻ vải lanh trung tâm với đường chỉ khâu viền đứt nét -->
-        <div class="linen-patch w-full rounded-[2rem] p-4 border-2 border-[#4a2818]">
-            <div class="border-2 border-dashed border-[#c20064] rounded-[1.5rem] px-5 py-7 flex flex-col items-center text-center relative">
-
-                <!-- Nhãn mác vải nhỏ trên đỉnh thẻ -->
-                <div class="bg-[#4a2818] text-[#f3d59b] text-[10px] font-bold uppercase tracking-widest px-3.5 py-1 rounded-full border border-dashed border-[#f3d59b] mb-5 shadow-xs">
-                    ✦ Xưởng May Đo Tiếng Anh 1-1 ✦
+    <div class="stitch-row stitch-top" aria-hidden="true">✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕</div>
+    <main id="welcome-screen">
+        <div class="linen-patch welcome-card">
+            <div class="stitched-card">
+                <div class="fabric-label">✦ Xưởng May Đo Tiếng Anh 1-1 ✦</div>
+                <div class="button-bob">
+                    <button id="logo-enter" type="button" class="logo-button" aria-label="Vào Học Trên Web">
+                        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <circle cx="100" cy="100" r="94" fill="#c20064"/>
+                            <circle cx="100" cy="100" r="80" fill="none" stroke="#fff" stroke-width="3.5" stroke-dasharray="11 9" stroke-linecap="round"/>
+                            <circle cx="100" cy="100" r="65" fill="#fff"/>
+                            <g fill="#c20064">
+                                <circle cx="74" cy="74" r="13"/><circle cx="126" cy="74" r="13"/>
+                                <circle cx="74" cy="126" r="13"/><circle cx="126" cy="126" r="13"/>
+                            </g>
+                            <g fill="none" stroke-linecap="round">
+                                <path d="M 74 126 Q 96 96 126 74" stroke="#c20064" stroke-width="18"/>
+                                <path d="M 74 126 Q 96 96 126 74" stroke="#fff" stroke-width="9"/>
+                                <path d="M 74 74 Q 95 106 126 126" stroke="#c20064" stroke-width="18"/>
+                                <path d="M 74 74 Q 95 106 126 126" stroke="#fff" stroke-width="9"/>
+                            </g>
+                        </svg>
+                    </button>
                 </div>
-
-                <!-- BIỂU TƯỢNG CÚC ÁO THÊU CHỮ THẬP (Tái hiện chuẩn xác mẫu icon của bạn) -->
-                <div class="animate-bob mb-4">
-                    <svg onclick="enterWebApp()" class="w-28 h-28 sm:w-32 sm:h-32 logo-button-shadow cursor-pointer" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Cúc Áo Vivid Learning">
-                        <!-- Vành ngoài cúc áo màu hồng cánh sen đậm -->
-                        <circle cx="100" cy="100" r="94" fill="#c20064"/>
-                        <!-- Đường chỉ khâu nét đứt màu trắng chạy quanh viền cúc -->
-                        <circle cx="100" cy="100" r="80" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-dasharray="11 9" stroke-linecap="round"/>
-                        <!-- Lòng cúc áo màu trắng tinh -->
-                        <circle cx="100" cy="100" r="65" fill="#ffffff"/>
-
-                        <!-- 4 lỗ khuyết cúc áo -->
-                        <circle cx="74" cy="74" r="13" fill="#c20064"/>
-                        <circle cx="126" cy="74" r="13" fill="#c20064"/>
-                        <circle cx="74" cy="126" r="13" fill="#c20064"/>
-                        <circle cx="126" cy="126" r="13" fill="#c20064"/>
-
-                        <!-- Sợi chỉ dưới (Chéo từ dưới-trái lên trên-phải) -->
-                        <path d="M 74 126 Q 96 96 126 74" fill="none" stroke="#c20064" stroke-width="18" stroke-linecap="round"/>
-                        <path d="M 74 126 Q 96 96 126 74" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>
-
-                        <!-- Sợi chỉ trên đè lên (Chéo từ trên-trái xuống dưới-phải) -->
-                        <path d="M 74 74 Q 95 106 126 126" fill="none" stroke="#c20064" stroke-width="18" stroke-linecap="round"/>
-                        <path d="M 74 74 Q 95 106 126 126" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>
-                    </svg>
-                </div>
-                
-
-                <!-- Tên ứng dụng thêu nổi -->
-                <h1 class="font-embroidered text-4xl sm:text-[42px] text-[#5c1626] leading-tight">
-                    Vy's Atelier
-                </h1>
-                <p class="text-xs sm:text-sm font-bold text-[#6e3c23] mt-1.5 max-w-[260px] leading-relaxed">
-                    ✦Chạm vào chiếc cúc áo để vào lớp✦
-                </p>
-
-                <!-- Đường chỉ phân cách ngang -->
-                <div class="w-full border-t border-dashed border-[#d6cbb8] my-5"></div>
-
-                <!-- Ô nhập nhanh ID học sinh trước khi vào -->
-                <div class="w-full mb-5 text-left">
-                    <label for="welcome-student-id" class="block text-[11px] font-bold text-[#5c1626] mb-1.5 ml-1">
-                        <i class="fa-solid fa-tag text-[#c20064] mr-1"></i> Nhãn tên / ID học sinh của bạn:
-                    </label>
-                    <div class="relative flex items-center">
-                        <input id="welcome-student-id" type="text" value="VY" placeholder="Nhập ID (VD: VY, AN, MINH...)"
-                            class="w-full px-4 py-2.5 rounded-xl bg-white border-2 border-[#d6cbb8] focus:border-[#c20064] font-mono-code text-sm font-bold text-[#5c1626] uppercase focus:outline-none transition">
-                        <span class="absolute right-3 text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#fce7f3] text-[#c20064]">
-                            Tự động lưu
-                        </span>
+                <h1>Vy's Atelier</h1>
+                <p class="tagline">Luyện Đọc · Nghe · Nói · Viết &amp; Báo cáo mỗi ngày</p>
+                <p class="tap-hint">✦ Chạm vào chiếc cúc áo để vào lớp ✦</p>
+                <hr class="divider">
+                <form id="welcome-form" class="welcome-form">
+                    <div class="name-field">
+                        <label for="welcome-student-id">
+                            <svg class="icon" aria-hidden="true"><use href="#icon-tag"/></svg>
+                            Tên của bạn (để lưu tiến độ):
+                        </label>
+                        <input id="welcome-student-id" type="text" autocomplete="name" maxlength="80"
+                            placeholder="VD: Minh Anh (bỏ trống để vào xem thử)">
                     </div>
-                </div>
-
-                <!-- HAI NÚT CHỨC NĂNG CHÍNH: TẢI APP & CHƠI TRÊN WEB -->
-                <div id="action-buttons-box" class="w-full space-y-3.5">
-                    <!-- Nút 1: Tải App -->
-                    <button onclick="handleInstallClick()" class="btn-install-app w-full py-3.5 px-5 rounded-2xl border-2 border-dashed border-[#fce7f3] text-white flex items-center justify-between cursor-pointer group">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-lg group-hover:scale-110 transition">
-                                <i class="fa-solid fa-mobile-screen-button"></i>
-                            </div>
-                            <div class="text-left">
-                                <div class="text-sm sm:text-base font-bold tracking-wide">Tải App Về Máy</div>
-                                <div class="text-[10px] text-[#fbcfe8] font-semibold">Mở nhanh ngoài màn hình chính</div>
-                            </div>
-                        </div>
-                        <span class="bg-white text-[#a30656] text-[10px] font-extrabold px-2.5 py-1 rounded-full uppercase shadow-xs">
-                            Cài đặt
-                        </span>
-                    </button>
-
-                    <!-- Nút 2: Chơi trên Web -->
-                    <button onclick="enterWebApp()" class="btn-play-web w-full py-3.5 px-5 rounded-2xl border-2 border-dashed border-[#f3d59b] text-[#fdfbf7] flex items-center justify-between cursor-pointer group">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-xl bg-[#f3d59b]/15 text-[#f3d59b] flex items-center justify-center text-lg group-hover:translate-x-0.5 transition">
-                                <i class="fa-solid fa-play"></i>
-                            </div>
-                            <div class="text-left">
-                                <div class="text-sm sm:text-base font-bold tracking-wide">Chơi Trên Web</div>
-                                <div class="text-[10px] text-[#f3d59b] font-semibold">Vào ngay Báo Cáo & Luyện Tập</div>
-                            </div>
-                        </div>
-                        <i class="fa-solid fa-arrow-right text-[#f3d59b] text-sm pr-1 group-hover:translate-x-1 transition"></i>
-                    </button>
-                </div>
-
-                <!-- Ghi chú nhỏ phía dưới -->
-                <p class="text-[10px] font-semibold text-[#8c7a65] mt-5 flex items-center gap-1.5">
-                    <i class="fa-solid fa-shield-heart text-[#c20064]"></i>
-                    Đồng bộ XP & Từ vựng tự động giữa Web và App
+                    <div class="actions">
+                        <button type="submit" class="action action-primary">
+                            <span class="action-content">
+                                <span class="action-icon"><svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg></span>
+                                <span>
+                                    <span class="action-title">Vào Học Trên Web</span>
+                                    <span class="action-description">Báo cáo tiến độ &amp; Luyện 4 kỹ năng</span>
+                                </span>
+                            </span>
+                            <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg>
+                        </button>
+                        <button id="install-button" type="button" class="action action-secondary">
+                            <span class="action-content">
+                                <span class="action-icon"><svg class="icon" aria-hidden="true"><use href="#icon-phone"/></svg></span>
+                                <span>
+                                    <span class="action-title">Tải App Về Máy</span>
+                                    <span class="action-description">Mở nhanh ngoài màn hình chính</span>
+                                </span>
+                            </span>
+                            <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg>
+                        </button>
+                    </div>
+                </form>
+                <p class="card-note">
+                    <svg class="icon" aria-hidden="true"><use href="#icon-heart"/></svg>
+                    Đồng bộ XP &amp; Từ vựng tự động giữa Web và App
                 </p>
             </div>
         </div>
     </main>
+    <div class="stitch-row stitch-bottom" aria-hidden="true">✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕</div>
 
-    <!-- ================================================================= -->
-    <!-- MODAL HƯỚNG DẪN TẢI APP KHI BẤM NÚT "TẢI APP VỀ MÁY"              -->
-    <!-- ================================================================= -->
-    <div id="install-modal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="linen-patch w-full max-w-sm rounded-[2rem] p-4 border-2 border-[#4a2818] shadow-2xl">
-            <div class="border-2 border-dashed border-[#c20064] rounded-[1.5rem] p-4 space-y-3.5">
-
-                <!-- Header Modal -->
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <span class="w-7 h-7 rounded-full bg-[#c20064] text-white flex items-center justify-center text-xs">
-                            <i class="fa-solid fa-download"></i>
-                        </span>
-                        <h3 class="text-sm font-bold text-[#5c1626]">Cài Vivid Learning Về Máy</h3>
-                    </div>
-                    <button onclick="closeInstallModal()" class="w-7 h-7 rounded-full bg-[#f3ead8] text-[#5c1626] flex items-center justify-center hover:brightness-95 cursor-pointer">
-                        <i class="fa-solid fa-xmark text-xs"></i>
-                    </button>
-                </div>
-
-                <!-- Nút cài đặt tự động 1 chạm (Chỉ hiện nếu trình duyệt hỗ trợ PWA prompt) -->
-                <div id="native-install-box" class="hidden">
-                    <button onclick="triggerNativeInstall()" class="btn-install-app w-full py-2.5 px-4 rounded-xl border border-dashed border-white text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i> Cài Đặt Ngay Chỉ Với 1 Chạm
-                    </button>
-                </div>
-
-                <!-- Chọn hệ điều hành iPhone / Android -->
-                <div class="grid grid-cols-2 gap-2 bg-[#efe6d5] p-1 rounded-xl">
-                    <button id="os-tab-ios" onclick="switchOsGuide('ios')" class="py-1.5 rounded-lg bg-[#5c1626] text-[#fdfbf7] text-xs font-bold cursor-pointer transition">
-                        <i class="fa-brands fa-apple mr-1"></i> iPhone / iPad
-                    </button>
-                    <button id="os-tab-android" onclick="switchOsGuide('android')" class="py-1.5 rounded-lg text-[#5c1626] text-xs font-bold cursor-pointer transition">
-                        <i class="fa-brands fa-android mr-1"></i> Android
-                    </button>
-                </div>
-
-                <!-- Hướng dẫn chi tiết iOS -->
-                <div id="guide-ios" class="bg-white rounded-xl p-3 border border-dashed border-[#a68a6d] space-y-2 text-xs text-[#2d1b14]">
-                    <p class="flex items-start gap-2">
-                        <span class="w-5 h-5 rounded-full bg-[#fce7f3] text-[#c20064] font-bold text-[11px] flex items-center justify-center shrink-0">1</span>
-                        <span>Mở link trang web này bằng trình duyệt <b>Safari</b> (tránh mở trực tiếp trong Zalo/Messenger).</span>
-                    </p>
-                    <p class="flex items-start gap-2">
-                        <span class="w-5 h-5 rounded-full bg-[#fce7f3] text-[#c20064] font-bold text-[11px] flex items-center justify-center shrink-0">2</span>
-                        <span>Chạm vào nút <b>Chia sẻ</b> <i class="fa-solid fa-arrow-up-from-bracket text-[#0284c7]"></i> ở thanh dưới cùng.</span>
-                    </p>
-                    <p class="flex items-start gap-2">
-                        <span class="w-5 h-5 rounded-full bg-[#fce7f3] text-[#c20064] font-bold text-[11px] flex items-center justify-center shrink-0">3</span>
-                        <span>Kéo xuống chọn <b>"Thêm vào MH chính"</b> rồi bấm <b>Thêm</b> là có ngay icon cúc áo trên màn hình!</span>
-                    </p>
-                </div>
-
-                <!-- Hướng dẫn chi tiết Android -->
-                <div id="guide-android" class="hidden bg-white rounded-xl p-3 border border-dashed border-[#a68a6d] space-y-2 text-xs text-[#2d1b14]">
-                    <p class="flex items-start gap-2">
-                        <span class="w-5 h-5 rounded-full bg-[#fce7f3] text-[#c20064] font-bold text-[11px] flex items-center justify-center shrink-0">1</span>
-                        <span>Mở link trang web này bằng trình duyệt <b>Google Chrome</b>.</span>
-                    </p>
-                    <p class="flex items-start gap-2">
-                        <span class="w-5 h-5 rounded-full bg-[#fce7f3] text-[#c20064] font-bold text-[11px] flex items-center justify-center shrink-0">2</span>
-                        <span>Bấm biểu tượng <b>3 chấm dọc (⋮)</b> ở góc trên bên phải màn hình.</span>
-                    </p>
-                    <p class="flex items-start gap-2">
-                        <span class="w-5 h-5 rounded-full bg-[#fce7f3] text-[#c20064] font-bold text-[11px] flex items-center justify-center shrink-0">3</span>
-                        <span>Chọn <b>"Cài đặt ứng dụng"</b> hoặc <b>"Thêm vào màn hình chính"</b>.</span>
-                    </p>
-                </div>
-
-                <button onclick="closeInstallModal()" class="w-full py-2.5 rounded-xl bg-[#4a2818] text-[#f3d59b] text-xs font-bold border border-dashed border-[#f3d59b] cursor-pointer">
-                    Đã Hiểu, Đóng Hướng Dẫn
+    <dialog id="install-modal" class="linen-patch" aria-labelledby="install-title">
+        <div class="modal-inner">
+            <div class="modal-header">
+                <h2 id="install-title">Cài Vy's Atelier Về Máy</h2>
+                <button id="close-install" type="button" class="close-modal" aria-label="Đóng hướng dẫn">
+                    <svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg>
                 </button>
             </div>
+            <button id="native-install" type="button" class="native-install" hidden>Cài đặt ngay</button>
+            <div class="os-tabs" aria-label="Chọn hướng dẫn thiết bị">
+                <button id="tab-ios" type="button" aria-pressed="true">iPhone / iPad</button>
+                <button id="tab-android" type="button" aria-pressed="false">Android</button>
+            </div>
+            <div id="guide-ios" class="guide">
+                <p>Chạm nút Chia sẻ → Thêm vào Màn hình chính</p>
+            </div>
+            <div id="guide-android" class="guide" hidden>
+                <p>Mở menu ⋮ trong Chrome → Cài đặt ứng dụng hoặc Thêm vào màn hình chính.</p>
+            </div>
+            <button id="done-install" type="button" class="modal-done">Đã hiểu</button>
         </div>
-    </div>
-
-    <!-- ĐƯỜNG THÊU CHỮ THẬP DƯỚI ĐÁY -->
-    <div class="cross-stitch-row w-full text-center text-[#f3d59b] pb-3 pt-1">
-        ✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕
-    </div>
+    </dialog>
 
     <script>
+        const nameInput = document.getElementById('welcome-student-id');
+        const installModal = document.getElementById('install-modal');
         let deferredInstallPrompt = null;
+        let audioContext = null;
+        let navigating = false;
 
-        // Lắng nghe sự kiện cài đặt PWA từ trình duyệt (Chrome/Edge/Android)
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredInstallPrompt = e;
-            const nativeBox = document.getElementById('native-install-box');
-            if (nativeBox) nativeBox.classList.remove('hidden');
+        try {
+            const savedId = localStorage.getItem('vivid_student_id');
+            if (savedId && savedId.trim()) nameInput.value = savedId;
+        } catch (error) {}
+
+        function playButtonClickSound() {
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return;
+                if (!audioContext || audioContext.state === 'closed') audioContext = new AudioContextClass();
+                if (audioContext.state === 'suspended') audioContext.resume().catch(() => {});
+                const now = audioContext.currentTime;
+                function tapTone(type, startFrequency, endFrequency, volume) {
+                    const oscillator = audioContext.createOscillator();
+                    const gain = audioContext.createGain();
+                    oscillator.type = type;
+                    oscillator.frequency.setValueAtTime(startFrequency, now);
+                    oscillator.frequency.exponentialRampToValueAtTime(endFrequency, now + .085);
+                    gain.gain.setValueAtTime(.0001, now);
+                    gain.gain.exponentialRampToValueAtTime(volume, now + .008);
+                    gain.gain.exponentialRampToValueAtTime(.0001, now + .105);
+                    oscillator.connect(gain);
+                    gain.connect(audioContext.destination);
+                    oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
+                    oscillator.start(now);
+                    oscillator.stop(now + .11);
+                }
+                tapTone('sine', 540, 250, .065);
+                tapTone('triangle', 900, 420, .018);
+            } catch (error) {}
+        }
+
+        function enterWebApp() {
+            if (navigating) return;
+            navigating = true;
+            playButtonClickSound();
+            const name = nameInput.value.trim();
+            if (name) {
+                try { localStorage.setItem('vivid_student_id', name.toUpperCase()); } catch (error) {}
+            }
+            const destination = name ? './app.html' : './app.html?demo=1';
+            setTimeout(() => { window.location.href = destination; }, 200);
+        }
+
+        document.getElementById('logo-enter').addEventListener('click', enterWebApp);
+        document.getElementById('welcome-form').addEventListener('submit', event => {
+            event.preventDefault();
+            enterWebApp();
         });
 
-        // Tải sẵn ID học sinh nếu đã từng nhập trước đó
-        window.onload = function () {
-    // 1. Tự điền lại ID học sinh đã lưu trước đó
-    try {
-        const savedId = localStorage.getItem('vivid_student_id');
-        if (savedId) {
-            document.getElementById('welcome-student-id').value = savedId.toUpperCase();
-        }
-    } catch (e) {}
+        window.addEventListener('beforeinstallprompt', event => {
+            event.preventDefault();
+            deferredInstallPrompt = event;
+        });
 
-    // 2. Kiểm tra xem đang mở từ App đã tải về máy hay mở trên trình duyệt Web
-    const isStandaloneApp = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-
-    if (isStandaloneApp) {
-        // Ẩn cụm 2 nút "Tải App" và "Chơi Trên Web" cho màn hình thoáng sạch
-        const btnBox = document.getElementById('action-buttons-box');
-        if (btnBox) btnBox.classList.add('hidden');
-
-        // Hiện dòng nhắc nhỏ chạm vào cúc áo (nếu bạn có thêm ở bước 4.1)
-        const tapHint = document.getElementById('app-tap-hint');
-        if (tapHint) tapHint.classList.remove('hidden');
-    }
-};
-
-        // Lưu ID học sinh vào bộ nhớ dùng chung
-        function persistStudentId() {
-            const inputEl = document.getElementById('welcome-student-id');
-            const cleanId = (inputEl.value.trim() || 'VY').toUpperCase();
-            inputEl.value = cleanId;
-            try {
-                localStorage.setItem('vivid_student_id', cleanId);
-            } catch (e) {}
-            return cleanId;
-        }
-
-        // Xử lý khi bấm nút "Tải App Về Máy"
-        function handleInstallClick() {
-            persistStudentId();
-            document.getElementById('install-modal').classList.remove('hidden');
+        function switchOsGuide(os) {
+            const ios = os === 'ios';
+            document.getElementById('tab-ios').setAttribute('aria-pressed', String(ios));
+            document.getElementById('tab-android').setAttribute('aria-pressed', String(!ios));
+            document.getElementById('guide-ios').hidden = !ios;
+            document.getElementById('guide-android').hidden = ios;
         }
 
         function closeInstallModal() {
-            document.getElementById('install-modal').classList.add('hidden');
+            if (typeof installModal.close === 'function') installModal.close();
+            else installModal.removeAttribute('open');
+        }
+
+        function showInstallGuide() {
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            switchOsGuide(isIOS ? 'ios' : 'android');
+            document.getElementById('native-install').hidden = !deferredInstallPrompt || isIOS;
+            if (typeof installModal.showModal === 'function') installModal.showModal();
+            else installModal.setAttribute('open', '');
         }
 
         async function triggerNativeInstall() {
             if (!deferredInstallPrompt) return;
-            deferredInstallPrompt.prompt();
-            await deferredInstallPrompt.userChoice;
+            const promptEvent = deferredInstallPrompt;
             deferredInstallPrompt = null;
-            document.getElementById('native-install-box').classList.add('hidden');
-            closeInstallModal();
-        }
-
-        // Chuyển đổi hướng dẫn iPhone / Android trong Modal
-        function switchOsGuide(os) {
-            const iosTab = document.getElementById('os-tab-ios');
-            const androidTab = document.getElementById('os-tab-android');
-            const iosGuide = document.getElementById('guide-ios');
-            const androidGuide = document.getElementById('guide-android');
-
-            if (os === 'ios') {
-                iosTab.className = 'py-1.5 rounded-lg bg-[#5c1626] text-[#fdfbf7] text-xs font-bold cursor-pointer transition';
-                androidTab.className = 'py-1.5 rounded-lg text-[#5c1626] text-xs font-bold cursor-pointer transition';
-                iosGuide.classList.remove('hidden');
-                androidGuide.classList.add('hidden');
-            } else {
-                androidTab.className = 'py-1.5 rounded-lg bg-[#5c1626] text-[#fdfbf7] text-xs font-bold cursor-pointer transition';
-                iosTab.className = 'py-1.5 rounded-lg text-[#5c1626] text-xs font-bold cursor-pointer transition';
-                androidGuide.classList.remove('hidden');
-                iosGuide.classList.add('hidden');
+            try {
+                await promptEvent.prompt();
+                await promptEvent.userChoice;
+                closeInstallModal();
+            } catch (error) {
+                document.getElementById('native-install').hidden = true;
             }
         }
 
-        // Xử lý khi bấm vào Biểu tượng Cúc Áo hoặc nút "Chơi Trên Web"
-function enterWebApp() {
-    persistStudentId(); // Lưu ID học sinh vào localStorage dùng chung
-    window.location.href = './app.html'; // Chuyển thẳng vào Trang Chủ
-}
+        document.getElementById('install-button').addEventListener('click', () => {
+            playButtonClickSound();
+            showInstallGuide();
+        });
+        document.getElementById('native-install').addEventListener('click', triggerNativeInstall);
+        document.getElementById('tab-ios').addEventListener('click', () => switchOsGuide('ios'));
+        document.getElementById('tab-android').addEventListener('click', () => switchOsGuide('android'));
+        document.getElementById('close-install').addEventListener('click', closeInstallModal);
+        document.getElementById('done-install').addEventListener('click', closeInstallModal);
+        installModal.addEventListener('click', event => {
+            if (event.target === installModal) closeInstallModal();
+        });
 
-
-        function backToWelcome() {
-            document.getElementById('app-preview-screen').classList.add('hidden');
-            document.getElementById('welcome-screen').classList.remove('hidden');
-        }
-
-        // Kích hoạt Service Worker để trình duyệt cho phép cài đặt App
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js')
-      .then(() => console.log('Vivid Learning PWA đã sẵn sàng!'))
-      .catch((err) => console.log('Lỗi đăng ký SW:', err));
-  });
-}
+        // Fonts are optional and start loading after the welcome screen has painted.
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            const fonts = document.createElement('link');
+            fonts.rel = 'stylesheet';
+            fonts.href = 'https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@500;600;700&display=swap';
+            fonts.media = 'print';
+            fonts.onload = () => { fonts.media = 'all'; };
+            document.head.appendChild(fonts);
+            if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            }
+        }));
     </script>
 </body>
 </html>

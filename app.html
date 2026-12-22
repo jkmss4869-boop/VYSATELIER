@@ -2296,6 +2296,10 @@
         const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyk4eKRimUf-mshRLWS3VUz64Q0Vny90E-_y6KZ0eW6BzD1PLS-tFt173_a73XL2bTHdw/exec";
         const GUIDED_STUDENT_IDS = new Set(['trinh', 'duong gia dat', 'minh', 'vy']);
 
+        function isDemoMode() {
+            return new URLSearchParams(window.location.search).get('demo') === '1';
+        }
+
         let progressLookupId = '';
         let progressLoadedForId = '';
         let currentStudentProgress = {
@@ -2660,6 +2664,14 @@
             const card = document.getElementById('student-progress-card');
             const syncStatus = document.getElementById('progress-sync-status');
 
+            if (isDemoMode()) {
+                progressLookupId = '';
+                currentStudentProgress = { level: 1, totalXp: 0, streak: 0, sessions: 0, wordsLearned: 0, wordsReviewed: 0 };
+                syncStatus.textContent = 'Khách / Demo · Tiến độ chỉ hiển thị trong phiên này';
+                renderStudentProgress(card, currentStudentProgress);
+                return;
+            }
+
             if (!GUIDED_STUDENT_IDS.has(studentId)) {
                 progressLookupId = '';
                 syncStatus.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1 text-[#b91c1c]"></i>ID "${escapeHTML(rawId)}" chưa có trong danh sách lớp 1-1`;
@@ -2813,11 +2825,17 @@
         window.onload = function () {
             updateSoundIconUI();
             try {
-                const savedId = localStorage.getItem('vivid_student_id');
-                if (savedId) {
-                    appState.studentId = savedId.toUpperCase();
-                    document.getElementById('display-student-id').textContent = appState.studentId;
-                    document.getElementById('student-id-input').value = appState.studentId;
+                if (isDemoMode()) {
+                    appState.studentId = 'GUEST';
+                    document.getElementById('display-student-id').textContent = 'Khách / Demo';
+                    document.getElementById('student-id-input').value = '';
+                } else {
+                    const savedId = localStorage.getItem('vivid_student_id');
+                    if (savedId) {
+                        appState.studentId = savedId.toUpperCase();
+                        document.getElementById('display-student-id').textContent = appState.studentId;
+                        document.getElementById('student-id-input').value = appState.studentId;
+                    }
                 }
             } catch (e) { }
 
@@ -3044,6 +3062,11 @@
         function saveStudentId() {
             const input = document.getElementById('student-id-input').value.trim();
             if (!input) return;
+            if (isDemoMode()) {
+                const url = new URL(window.location.href);
+                url.searchParams.delete('demo');
+                window.history.replaceState(null, '', url);
+            }
             appState.studentId = input.toUpperCase();
             document.getElementById('display-student-id').textContent = appState.studentId;
             try {
@@ -3145,6 +3168,15 @@
             const studentId = String(rawId || '').trim().toLowerCase().replace(/\s+/g, ' ');
             const speakStatus = document.getElementById('speaking-cabinet-status');
             const writeStatus = document.getElementById('writing-cabinet-status');
+
+            if (isDemoMode()) {
+                studentExercises = [];
+                if (speakStatus) speakStatus.textContent = 'Bài cá nhân sẽ hiện khi bạn nhập tên học viên.';
+                if (writeStatus) writeStatus.textContent = 'Bài cá nhân sẽ hiện khi bạn nhập tên học viên.';
+                renderCabinet('speaking');
+                renderCabinet('writing');
+                return;
+            }
 
             if (!GUIDED_STUDENT_IDS.has(studentId)) {
                 studentExercises = [];
@@ -4894,9 +4926,9 @@
             const syncIcon = document.getElementById('reading-sync-icon');
             const sourceBadge = document.getElementById('reading-source-badge');
 
-            if (!READING_WEB_APP_URL) {
+            if (!READING_WEB_APP_URL || isDemoMode()) {
                 readingPassages = defaultSheetRows.map((r, i) => normalizeSheetRowToPassage(r, i));
-                if (sourceBadge) sourceBadge.textContent = 'Mẫu (Chưa gắn GAS)';
+                if (sourceBadge) sourceBadge.textContent = isDemoMode() ? 'Bài mẫu · Khách / Demo' : 'Mẫu (Chưa gắn GAS)';
                 renderReadingDrawers();
                 return;
             }
@@ -5782,12 +5814,14 @@
                 const clean = (val || '').trim().toUpperCase();
                 studentName = clean || 'VY';
                 const displayIdEl = document.getElementById('display-student-id');
-                if (displayIdEl) displayIdEl.innerText = studentName;
+                if (displayIdEl) displayIdEl.innerText = isDemoMode() ? 'Khách / Demo' : studentName;
                 const modalInputEl = document.getElementById('student-id-input');
-                if (modalInputEl) modalInputEl.value = studentName;
+                if (modalInputEl) modalInputEl.value = isDemoMode() ? '' : studentName;
                 const badge = document.getElementById('cabinet-student-badge');
-                if (badge) badge.innerText = studentName;
-                try { localStorage.setItem('vivid_student_id', studentName); } catch (e) { }
+                if (badge) badge.innerText = isDemoMode() ? 'Khách / Demo' : studentName;
+                if (!isDemoMode()) {
+                    try { localStorage.setItem('vivid_student_id', studentName); } catch (e) { }
+                }
 
                 if (shouldFetch) {
                     selectedUnitFilter = 'ALL';
@@ -5940,6 +5974,15 @@
                 const refreshIcon = document.getElementById('refresh-tabs-icon');
 
                 if (!cleanId) return;
+
+                if (isDemoMode()) {
+                    allLessonItems = [];
+                    renderUnitFilterPills();
+                    if (listEl) listEl.innerHTML = '<p class="text-xs font-bold text-center">Bài nghe cá nhân sẽ hiện khi bạn nhập tên học viên.</p>';
+                    const countEl = document.getElementById('cabinet-total-count');
+                    if (countEl) countEl.innerText = '0 bài';
+                    return;
+                }
 
                 const cacheKey = cleanId.toLowerCase();
                 if (!forceRefresh && lessonTabsCache[cacheKey]) {
@@ -7834,8 +7877,11 @@
             document.addEventListener('DOMContentLoaded', () => {
                 let savedId = 'VY';
                 try {
-                    const stored = localStorage.getItem('vivid_student_id');
-                    if (stored && stored.trim()) savedId = stored.trim().toUpperCase();
+                    if (isDemoMode()) savedId = 'GUEST';
+                    else {
+                        const stored = localStorage.getItem('vivid_student_id');
+                        if (stored && stored.trim()) savedId = stored.trim().toUpperCase();
+                    }
                 } catch (e) { }
 
                 syncStudentNameInput(savedId, false);
@@ -7859,7 +7905,7 @@
                 }
 
                 selectInitialRound(3);
-                pendingSessionRestore = Boolean(loadSavedSession('teacher'));
+                pendingSessionRestore = !isDemoMode() && Boolean(loadSavedSession('teacher'));
                 fetchLessonTabs(studentName);
             });
 
