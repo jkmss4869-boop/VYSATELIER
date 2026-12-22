@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Vy's Atelier - Xưởng May Đo Tiếng Anh 1-1</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+    <link rel="stylesheet" href="./fonts/atelier-fonts.css">
     <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#5c1626">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -145,6 +146,7 @@
             font-weight: 700;
             line-height: 1.4;
         }
+        .tagline span { display: block; }
         .tap-hint {
             margin: 5px 0 0;
             color: var(--plum);
@@ -185,6 +187,10 @@
         .name-field input::placeholder { color: #75665d; font-weight: 500; opacity: 1; }
         .name-field input:focus { border-color: var(--pink); }
         .actions { display: grid; gap: 10px; }
+        .is-standalone .actions { display: none; }
+        @media (display-mode: standalone) {
+            .actions { display: none; }
+        }
         .action {
             width: 100%;
             display: flex;
@@ -387,7 +393,7 @@
                     </button>
                 </div>
                 <h1>Vy's Atelier</h1>
-                <p class="tagline">Luyện Đọc · Nghe · Nói · Viết &amp; Báo cáo mỗi ngày</p>
+                <p class="tagline"><span>Luyện Đọc · Nghe · Nói · Viết</span><span>Báo cáo mỗi ngày</span></p>
                 <p class="tap-hint">✦ Chạm vào chiếc cúc áo để vào lớp ✦</p>
                 <hr class="divider">
                 <form id="welcome-form" class="welcome-form">
@@ -461,6 +467,14 @@
         let audioContext = null;
         let navigating = false;
 
+        const standaloneMode = window.matchMedia('(display-mode: standalone)');
+        function updateStandaloneLayout() {
+            document.documentElement.classList.toggle('is-standalone',
+                standaloneMode.matches || navigator.standalone === true);
+        }
+        updateStandaloneLayout();
+        if (standaloneMode.addEventListener) standaloneMode.addEventListener('change', updateStandaloneLayout);
+
         try {
             const savedId = localStorage.getItem('vivid_student_id');
             if (savedId && savedId.trim()) nameInput.value = savedId;
@@ -509,6 +523,12 @@
         document.getElementById('welcome-form').addEventListener('submit', event => {
             event.preventDefault();
             enterWebApp();
+        });
+        nameInput.addEventListener('keydown', event => {
+            if (event.key === 'Enter' && (standaloneMode.matches || navigator.standalone === true)) {
+                event.preventDefault();
+                enterWebApp();
+            }
         });
 
         window.addEventListener('beforeinstallprompt', event => {
@@ -564,14 +584,8 @@
             if (event.target === installModal) closeInstallModal();
         });
 
-        // Fonts are optional and start loading after the welcome screen has painted.
+        // Fonts are bundled locally. Register the app worker after the welcome screen paints.
         requestAnimationFrame(() => requestAnimationFrame(() => {
-            const fonts = document.createElement('link');
-            fonts.rel = 'stylesheet';
-            fonts.href = 'https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@500;600;700&display=swap';
-            fonts.media = 'print';
-            fonts.onload = () => { fonts.media = 'all'; };
-            document.head.appendChild(fonts);
             if ('serviceWorker' in navigator && location.protocol !== 'file:') {
                 navigator.serviceWorker.register('./sw.js').catch(() => {});
             }

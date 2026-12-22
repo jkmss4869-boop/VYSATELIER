@@ -4,7 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vivid Learning - Hệ Sinh Thái Học Tiếng Anh May Đo 1-1</title>
+    <title>Vy's Atelier - Báo Cáo Học Tập</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 
     <!-- Khai báo PWA cho Android & Chrome -->
     <link rel="manifest" href="./manifest.json">
@@ -13,7 +14,7 @@
     <!-- Khai báo PWA cho iPhone / iPad (Safari) -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Vivid Learning">
+<meta name="apple-mobile-web-app-title" content="Vy's Atelier">
     <link rel="apple-touch-icon" href="./icon.png">
 
     <!-- Tailwind CSS -->
@@ -244,6 +245,7 @@
             align-items: center;
             justify-content: space-between;
             gap: 8px;
+            white-space: nowrap;
             margin-bottom: 10px;
             color: #4a2818;
             font-size: 12.5px;
@@ -256,14 +258,21 @@
             font-weight: 600;
         }
 
+        .report-status-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .report-status-row button { flex-shrink: 0; }
+        @media (max-width: 380px) {
+            .medal-section-header { gap: 4px; font-size: 11px; }
+            .medal-section-header small { font-size: 10px; }
+        }
+
         .medal-list {
             --medal-size: 38px;
-            display: flex;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            justify-items: center;
             align-items: center;
             gap: 7px;
             width: 100%;
-            flex-wrap: wrap;
-            justify-content: space-between;
             overflow: visible;
             padding: 2px 2px 6px;
         }
@@ -506,6 +515,36 @@
 
         .medal-detail[hidden] {
             display: none;
+        }
+
+        #dashboard-subtitle { margin-top: 10px; }
+        #student-progress-card .progress-card-meta { font-size: .9rem; }
+        #tab-dashboard .report-note { font-size: .9rem; }
+        #student-id-button.is-demo #student-id-prefix { display: none; }
+        #app-header .brand-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 auto;
+            height: 36px;
+            padding: 0 10px;
+            gap: 5px;
+            white-space: nowrap;
+            box-sizing: border-box;
+        }
+        #app-header > .header-controls { min-width: 0; }
+        #bgm-toggle-btn, #sound-toggle-btn { flex: 0 0 36px; width: 36px; height: 36px; }
+        #student-id-button { min-width: 0; height: 36px; white-space: nowrap; }
+        #display-student-id { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        @media (max-width: 400px) {
+            #app-header { padding-left: 10px; padding-right: 10px; gap: 6px; }
+            #app-header .brand-link { padding: 0 7px; gap: 4px; }
+            #app-header .brand-link span { font-size: 10px; letter-spacing: .025em; }
+            #student-id-button { padding-left: 7px; padding-right: 7px; }
+            #app-header > .header-controls { gap: 5px; }
+        }
+        @media (min-width: 768px) {
+            #app-header, #app-main, #toast-banner { max-width: 520px; }
         }
 
         @media (max-width: 520px) {
@@ -865,17 +904,17 @@
         ✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕✕</div>
 
     <!-- HEADER CHUNG: NÚT QUAY VỀ CỬA XƯỞNG & ID HỌC SINH DÙNG CHUNG -->
-    <header class="w-full max-w-lg mx-auto px-4 py-2.5 flex items-center justify-between">
+    <header id="app-header" class="w-full max-w-lg mx-auto px-4 py-2.5 flex items-center justify-between">
         <a href="./index.html"
-            class="linen-patch px-3.5 py-2 rounded-xl border border-[#d6cbb8] flex items-center gap-2 hover:brightness-95 active:scale-95 transition cursor-pointer"
-            title="Quay về Cửa Xưởng">
+            class="brand-link linen-patch rounded-xl border border-[#d6cbb8] hover:brightness-95 active:scale-95 transition cursor-pointer"
+            title="Quay về Vy's Atelier" aria-label="Quay về Vy's Atelier">
             <i class="fa-solid fa-chevron-left text-[10px] text-[#8c7a65]"></i>
             <i id="logo-icon" class="fa-solid fa-scissors text-[#7a1c31] text-sm"></i>
-            <span class="font-bold text-xs tracking-wider text-[#2d1b14] uppercase">Vivid Learning</span>
+            <span class="font-bold text-xs tracking-wider text-[#2d1b14] uppercase">Vy's Atelier</span>
         </a>
 
         <!-- Cụm nút Loa Âm Thanh & Đổi ID Học Sinh -->
-        <div class="flex items-center gap-2">
+        <div class="header-controls flex items-center gap-2">
             <!-- Thẻ phát nhạc nền (đặt file bgm.mp3 cùng thư mục với app.html) -->
             <audio id="bg-music-player" loop preload="auto">
                 <source src="bgm.mp3" type="audio/mpeg">
@@ -898,11 +937,11 @@
             </button>
 
             <!-- Nút chạm đổi ID học sinh (Lưu localStorage dùng chung toàn App) -->
-            <button onclick="openIdModal()"
+            <button id="student-id-button" onclick="openIdModal()"
                 class="linen-patch px-3.5 py-2 rounded-xl border border-dashed border-[#8c7a65] flex items-center gap-1.5 cursor-pointer hover:brightness-95 active:scale-95 transition"
                 title="Chạm để đổi ID học sinh">
                 <span id="id-dot" class="w-2 h-2 rounded-full bg-[#7a1c31]"></span>
-                <span class="text-[11px] font-bold text-[#5c4d3c]">ID:</span>
+                <span id="student-id-prefix" class="text-[11px] font-bold text-[#5c4d3c]">ID:</span>
                 <span id="display-student-id"
                     class="font-mono-code text-xs font-bold text-[#7a1c31] uppercase">VY</span>
                 <i class="fa-solid fa-pen text-[10px] text-[#8c7a65] ml-0.5"></i>
@@ -923,7 +962,7 @@
     </div>
 
     <!-- NỘI DUNG CHÍNH THOÁNG RỘNG TOÀN MÀN HÌNH -->
-    <main class="flex-1 w-full max-w-lg mx-auto px-4 pb-28 space-y-4">
+    <main id="app-main" class="flex-1 w-full max-w-lg mx-auto px-4 pb-28 space-y-4">
 
         <!-- ========================================================== -->
         <!-- TAB 1: BÁO CÁO HỌC TẬP (MẶC ĐỊNH - ĐỎ ĐÔ & NÂU DA BÒ)     -->
@@ -931,12 +970,12 @@
         <section id="tab-dashboard" class="space-y-4">
             <div class="text-center py-1">
                 <h1 class="font-embroidered text-3xl text-[#fdfbf7]">Báo Cáo Học Tập</h1>
-                <p class="text-xs text-[#f3d59b] font-bold tracking-wider mt-0.5">✦ SỔ MAY ĐO TIẾN ĐỘ CÁ NHÂN 1-1 ✦</p>
+                <p id="dashboard-subtitle" class="text-xs text-[#f3d59b] font-bold tracking-wider">✦ SỔ MAY ĐO TIẾN ĐỘ CÁ NHÂN 1-1 ✦</p>
             </div>
 
             <!-- KHUNG VẢI LANH CHỨA BÁO CÁO & 10 DANH HIỆU SƯU TẦM ĐỒNG BỘ TỪ GOOGLE SHEETS -->
             <div class="linen-patch rounded-3xl p-3.5 border-2 border-[#4a2818]">
-                <div class="flex items-center justify-between px-1 pb-2">
+                <div class="report-status-row px-1 pb-2">
                     <span id="progress-sync-status" class="text-[11px] font-bold text-[#6e3c23]">
                         <i class="fa-solid fa-cloud-arrow-down mr-1 text-[#7a1c31]"></i>Đang tải dữ liệu học tập...
                     </span>
@@ -967,7 +1006,7 @@
                     <section class="medal-xp-section">
                         <div class="medal-section-header">
                             <span id="student-medal-count">🏅 Danh hiệu sưu tầm (0/10)</span>
-                            <small>Chạm huy hiệu để xem điều kiện</small>
+                            <small>Chạm xem điều kiện</small>
                         </div>
                         <div id="student-medals" class="medal-list layout-one-row" aria-label="Danh hiệu học tập"></div>
                         <div id="student-medal-detail" class="medal-detail" role="status" aria-live="polite" hidden>
@@ -985,10 +1024,8 @@
                         </span>
                         <span class="text-[10px] font-bold text-[#7a1c31]">Spaced Repetition</span>
                     </div>
-                    <p class="text-xs text-[#2d1b14] leading-relaxed font-medium">
-                        "Trí nhớ dài hạn không đến từ việc nhồi nhét một buổi, mà từ <b>lặp lại ngắt quãng (Spaced
-                            Repetition)</b> mỗi ngày. Cứ đều đặn hoàn thành 5 phút ôn tập mỗi ngày để từ vựng luôn ở lại
-                        nhé!"
+                    <p class="report-note text-[#2d1b14] leading-relaxed font-medium">
+                        Trí nhớ dài hạn không đến từ việc nhồi nhét một buổi, mà từ <b>lặp lại ngắt quãng (Spaced Repetition)</b> mỗi ngày. Cứ đều đặn 5 phút ôn tập mỗi tối để từ vựng ở lại lâu hơn nhé!
                     </p>
                 </div>
             </div>
@@ -2300,6 +2337,8 @@
             return new URLSearchParams(window.location.search).get('demo') === '1';
         }
 
+        let demoProgressInitialized = false;
+
         let progressLookupId = '';
         let progressLoadedForId = '';
         let currentStudentProgress = {
@@ -2665,9 +2704,15 @@
             const syncStatus = document.getElementById('progress-sync-status');
 
             if (isDemoMode()) {
+                document.getElementById('student-id-button').classList.add('is-demo');
+                document.getElementById('student-id-button').title = 'Đổi tên học viên';
+                document.querySelector('#tab-dashboard button[onclick*="loadStudentProgress"]').title = 'Làm mới báo cáo Demo';
                 progressLookupId = '';
-                currentStudentProgress = { level: 1, totalXp: 0, streak: 0, sessions: 0, wordsLearned: 0, wordsReviewed: 0 };
-                syncStatus.textContent = 'Khách / Demo · Tiến độ chỉ hiển thị trong phiên này';
+                if (!demoProgressInitialized) {
+                    currentStudentProgress = { level: 1, totalXp: 0, streak: 0, sessions: 0, wordsLearned: 0, wordsReviewed: 0 };
+                    demoProgressInitialized = true;
+                }
+                syncStatus.textContent = 'Xem thử · Lưu tạm trong phiên';
                 renderStudentProgress(card, currentStudentProgress);
                 return;
             }
@@ -2736,7 +2781,7 @@
                 <section class="medal-xp-section">
                     <div class="medal-section-header">
                         <span id="student-medal-count"></span>
-                        <small>Chạm huy hiệu để xem điều kiện</small>
+                        <small>Chạm xem điều kiện</small>
                     </div>
                     <div id="student-medals" class="medal-list layout-one-row" aria-label="Danh hiệu học tập"></div>
                     <div id="student-medal-detail" class="medal-detail" role="status" aria-live="polite" hidden></div>
@@ -2968,7 +3013,7 @@
             totalQuestions = 0, details = [], eventId = '' }) {
             const studentKey = normalizeStudentId(studentId);
             const gain = Math.max(0, Number(xpGain) || 0);
-            if (!GUIDED_STUDENT_IDS.has(studentKey) || !gain) return false;
+            if (isDemoMode() || !GUIDED_STUDENT_IDS.has(studentKey) || !gain) return false;
 
             try {
                 await fetch(WEB_APP_URL, {
@@ -3066,6 +3111,8 @@
                 const url = new URL(window.location.href);
                 url.searchParams.delete('demo');
                 window.history.replaceState(null, '', url);
+                document.getElementById('student-id-button').classList.remove('is-demo');
+                document.getElementById('student-id-button').title = 'Chạm để đổi ID học sinh';
             }
             appState.studentId = input.toUpperCase();
             document.getElementById('display-student-id').textContent = appState.studentId;
@@ -4734,7 +4781,7 @@
             }
 
             const studentId = String(appState.studentId || '').trim().toLowerCase().replace(/\s+/g, ' ');
-            if (GUIDED_STUDENT_IDS.has(studentId)) {
+            if (!isDemoMode() && GUIDED_STUDENT_IDS.has(studentId)) {
                 fetch(WEB_APP_URL, {
                     method: 'POST',
                     mode: 'no-cors',
@@ -4987,7 +5034,7 @@
         // Gửi POST lưu trạng thái hoàn thành bài đọc về Google Sheet
         function saveReadingCompletionToSheet(passage, correctCount, totalBlanks, xpReward) {
             const studentKey = normalizeStudentId(appState.studentId);
-            if (!READING_WEB_APP_URL || !GUIDED_STUDENT_IDS.has(studentKey)) return;
+            if (isDemoMode() || !READING_WEB_APP_URL || !GUIDED_STUDENT_IDS.has(studentKey)) return;
 
             fetch(READING_WEB_APP_URL, {
                 method: 'POST',
@@ -7041,7 +7088,7 @@
                         })),
                         eventId: `listening:${studentKey}:${listeningReportId}`
                     }).then(sent => {
-                        if (!sent) showToast('Chưa gửi được XP Listening tới báo cáo.', 'error');
+                        if (!sent && !isDemoMode()) showToast('Chưa gửi được XP Listening tới báo cáo.', 'error');
                         return sent;
                     });
                 }
@@ -7070,6 +7117,7 @@
             }
 
             async function uploadAudioToDrive(answer) {
+                if (isDemoMode()) return false;
                 try {
                     await fetch(LISTENING_WEB_APP_URL, {
                         method: 'POST',
@@ -7099,6 +7147,10 @@
 
             async function saveResultsToGAS() {
                 const statusEl = document.getElementById('save-status');
+                if (isDemoMode()) {
+                    statusEl.innerText = 'Khách / Demo · Kết quả chỉ hiển thị trong phiên này.';
+                    return;
+                }
                 statusEl.innerText = "⏳ Đang hoàn tất dữ liệu bài làm...";
                 statusEl.style.color = "#475569";
 
