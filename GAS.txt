@@ -1,0 +1,161 @@
+// Dán toàn bộ vào Apps Script của spreadsheet DEMO.
+// Chạy initializeDemoSheets một lần để tạo tiêu đề cho bốn tab.
+const DEMO_SHEET_ID = 'DAN_ID_SPREADSHEET_DEMO';
+
+const DEMO_HEADERS = {
+  Nghe: ['lessonId', 'unit', 'title', 'word', 'context', 'meaning', 'vocabMeaning', 'ipa', 'type', 'videoId', 'startTime', 'stopTime', 'bgUrl', 'lang'],
+  Noi: ['lessonId', 'unit', 'title', 'question', 'answer', 'hints'],
+  Doc: ['topic', 'title', 'titleVi', 'levelTag', 'imageUrl', 'summaryVi', 'passage',
+    'ans1', 'ans2', 'ans3', 'ans4', 'dist1', 'dist2',
+    'hint1', 'hint2', 'hint3', 'hint4', 'exp1', 'exp2', 'exp3', 'exp4',
+    'alt1', 'alt2', 'alt3', 'alt4', 'emphasisWords'],
+  Viet: ['lessonId', 'unit', 'title', 'question', 'answer', 'hints']
+};
+
+function initializeDemoSheets() {
+  const book = SpreadsheetApp.openById(DEMO_SHEET_ID);
+  const existing = book.getSheets();
+  if (existing.length === 1 && existing[0].getLastRow() === 0 && !book.getSheetByName('Nghe')) {
+    existing[0].setName('Nghe');
+  }
+  Object.keys(DEMO_HEADERS).forEach(function(name) {
+    const sheet = book.getSheetByName(name) || book.insertSheet(name);
+    if (sheet.getLastRow() === 0) {
+      sheet.getRange(1, 1, 1, DEMO_HEADERS[name].length).setValues([DEMO_HEADERS[name]]);
+      sheet.setFrozenRows(1);
+    } else if (name === 'Nghe') {
+      const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getDisplayValues()[0];
+      if (!headers.some(function(h) { return h.trim() === 'lang'; })) {
+        sheet.getRange(1, headers.length + 1).setValue('lang');
+      }
+    }
+  });
+}
+
+// Tùy chọn. Chạy sau initializeDemoSheets để thêm hai bài nghe thử.
+function addDemoListeningExamples() {
+  const sheet = SpreadsheetApp.openById(DEMO_SHEET_ID).getSheetByName('Nghe');
+  if (!sheet) throw new Error('Hãy chạy initializeDemoSheets trước.');
+  const rows = sheet.getDataRange().getDisplayValues();
+  const headers = rows[0].map(function(h) { return h.trim(); });
+  if (headers.indexOf('lessonId') < 0 || headers.indexOf('lang') < 0) {
+    throw new Error('Hãy chạy initializeDemoSheets để bổ sung cột lang.');
+  }
+  const existing = new Set(rows.slice(1).map(function(row) { return row[headers.indexOf('lessonId')]; }));
+  const examples = [
+    { lessonId: 'jp-intro', unit: '1', title: '日本語 · Bài nghe 1', lang: 'ja',
+      word: '晴れ', context: '今日は[____]です。', meaning: 'Hôm nay trời nắng.', vocabMeaning: 'trời nắng' },
+    { lessonId: 'zh-intro', unit: '1', title: '中文 · Bài nghe 1', lang: 'zh',
+      word: '天气', context: '今天[____]很好。', meaning: 'Thời tiết hôm nay rất đẹp.', vocabMeaning: 'thời tiết' }
+  ];
+  examples.forEach(function(item) {
+    if (!existing.has(item.lessonId)) {
+      sheet.appendRow(headers.map(function(key) { return item[key] || ''; }));
+    }
+  });
+}
+
+function readDemoRows(book, name) {
+  const sheet = book.getSheetByName(name);
+  if (!sheet) throw new Error('Thiếu tab ' + name);
+  const values = sheet.getDataRange().getDisplayValues();
+  if (!values.length) return [];
+  const headers = values[0].map(function(v) { return v.trim(); });
+  DEMO_HEADERS[name].forEach(function(key) {
+    if (name === 'Nghe' && key === 'lang') return;
+    if (headers.indexOf(key) < 0) throw new Error('Tab ' + name + ' thiếu cột ' + key);
+  });
+  return values.slice(1).filter(function(row) {
+    return row.some(function(v) { return v.trim() !== ''; });
+  }).map(function(row) {
+    const item = {};
+    headers.forEach(function(key, i) { item[key] = (row[i] || '').trim(); });
+    return item;
+  });
+}
+
+function splitList(value) {
+  return String(value || '').split('|').map(function(v) { return v.trim(); }).filter(Boolean);
+}
+
+function lessonGroups(rows, tab) {
+  const groups = new Map();
+  rows.forEach(function(row, index) {
+    if (!row.lessonId || !row.title) throw new Error(tab + ': thiếu lessonId hoặc title ở dòng dữ liệu ' + (index + 1));
+    if (tab === 'Nghe' ? (!row.word || !row.context) : (!row.question || !row.answer)) {
+      throw new Error(tab + ': thiếu nội dung ở bài ' + row.lessonId);
+    }
+    if (tab === 'Nghe' && row.lang && ['en', 'ja', 'zh'].indexOf(row.lang.toLowerCase()) < 0) {
+      throw new Error('Nghe: lang chỉ nhận en, ja hoặc zh.');
+    }
+    if (!groups.has(row.lessonId)) {
+      groups.set(row.lessonId, { meta: row, items: [] });
+    }
+    if (tab === 'Nghe' && (groups.get(row.lessonId).meta.lang || 'en').toLowerCase() !== (row.lang || 'en').toLowerCase()) {
+      throw new Error('Nghe: mỗi lessonId chỉ dùng một ngôn ngữ.');
+    }
+    const item = tab === 'Nghe' ? {
+      word: row.word, context: row.context, meaning: row.meaning,
+      vocabMeaning: row.vocabMeaning, ipa: row.ipa, type: row.type,
+      videoId: row.videoId, startTime: row.startTime, stopTime: row.stopTime, bgUrl: row.bgUrl,
+      lang: (row.lang || 'en').toLowerCase()
+    } : { question: row.question, answer: row.answer, hints: splitList(row.hints) };
+    groups.get(row.lessonId).items.push(item);
+  });
+  return Array.from(groups.values()).map(function(group) {
+    const row = group.meta;
+    if (tab === 'Nghe') return {
+      rawName: 'Nghe:' + row.lessonId, unitLabel: 'Unit ' + (row.unit || '1'),
+      displayTitle: row.title, thumbUrl: row.bgUrl || '', lang: (row.lang || 'en').toLowerCase(), items: group.items
+    };
+    return {
+      mode: tab === 'Noi' ? 'speaking' : 'writing', sheetName: tab + ':' + row.lessonId,
+      unit: row.unit || '1', customTitle: row.title, questions: group.items,
+      totalQuestions: group.items.length
+    };
+  });
+}
+
+function readingRows(rows) {
+  return rows.map(function(row) {
+    if (!row.topic || !row.title || !row.passage ||
+      [1, 2, 3, 4].some(function(i) { return !row['ans' + i] || !row.passage.includes('{' + i + '}'); })) {
+      throw new Error('Doc: mỗi bài cần topic, title, passage và đủ 4 ô {1} đến {4} cùng đáp án.');
+    }
+    const result = {};
+    DEMO_HEADERS.Doc.forEach(function(key) { result[key] = row[key] || ''; });
+    [1, 2, 3, 4].forEach(function(i) { result['alt' + i] = splitList(row['alt' + i]); });
+    result.emphasisWords = {};
+    if (row.emphasisWords) {
+      try {
+        const words = JSON.parse(row.emphasisWords);
+        if (words && typeof words === 'object' && !Array.isArray(words)) result.emphasisWords = words;
+      } catch (e) {
+        throw new Error('Doc: emphasisWords phải là JSON hợp lệ.');
+      }
+    }
+    return result;
+  });
+}
+
+function jsonResponse(value) {
+  return ContentService.createTextOutput(JSON.stringify(value)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  try {
+    if (!e || !e.parameter || e.parameter.action !== 'getDemoContent') {
+      return jsonResponse({ ok: false, error: 'Action không hợp lệ.' });
+    }
+    const book = SpreadsheetApp.openById(DEMO_SHEET_ID);
+    return jsonResponse({
+      ok: true,
+      listening: lessonGroups(readDemoRows(book, 'Nghe'), 'Nghe'),
+      speaking: lessonGroups(readDemoRows(book, 'Noi'), 'Noi'),
+      reading: readingRows(readDemoRows(book, 'Doc')),
+      writing: lessonGroups(readDemoRows(book, 'Viet'), 'Viet')
+    });
+  } catch (err) {
+    return jsonResponse({ ok: false, error: String(err.message || err) });
+  }
+}

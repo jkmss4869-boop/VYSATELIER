@@ -538,7 +538,7 @@
         #tab-vocab h1 + p { margin-top: 16px; }
         .reading-topic-badges { display: flex; justify-content: space-between; align-items: center; gap: 5px; white-space: nowrap; }
         .reading-topic-badges > * { white-space: nowrap; }
-        .demo-listening .video-wrapper { display: none; }
+
         #tab-speaking h1, #tab-writing h1, #tab-reading h1, #tab-shadowing h1 { margin-bottom: 15px; }
         #speaking-cabinet button:has(#speaking-total-badge),
         #writing-cabinet button:has(#writing-total-badge) { white-space: nowrap; flex-shrink: 0; }
@@ -951,6 +951,11 @@
             background: rgba(255, 255, 255, 0.25);
             border-radius: 9999px;
         }
+        .playback-heading, .speaking-fallback-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; min-width: 0; }
+        .playback-heading { justify-content: space-between; }
+        .playback-heading #round-banner { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+        .playback-heading #speed-btn, .speaking-fallback-controls button { flex: 0 0 auto; white-space: nowrap; }
+        .speaking-fallback-controls input { min-width: 0; flex: 1 1 10rem; max-width: 100%; }
     </style>
 </head>
 
@@ -1109,7 +1114,6 @@
                     </div>
                 </div>
                 <div id="vocab-list" aria-live="polite"></div>
-                <p class="demo-lesson-note mt-3" data-demo-only hidden>Đây là các từ mới học sinh chưa biết ở Nghe &amp; Đọc — mang thẳng vào buổi 1-1 tiếp theo để cô giải đáp và mở vòng học mới. (Ở lớp 1-1 thật, cô soạn riêng vòng học này mỗi tuần theo bài trên trường của từng em.)</p>
             </div>
         </section>
 
@@ -1121,7 +1125,6 @@
                 <h1 class="font-embroidered text-3xl text-[#fdfbf7]">Speaking</h1>
                 <p class="text-xs text-[#f4e85c] font-bold tracking-wider mt-0.5">✦ KHÂU TỪNG ÂM TIẾT CHUẨN XÁC ✦</p>
             </div>
-            <p class="demo-lesson-note" data-demo-only hidden>Giả định buổi 1-1 vừa học 5 từ: jacket, pocket, button, fix, tidy. Luyện nói trước để nhớ mặt âm nhé!</p>
 
             <!-- BƯỚC 1: TỦ BÀI HỌC LUYỆN NÓI (Lấy từ tab Exercises) -->
             <div id="speaking-cabinet" class="linen-patch rounded-3xl p-4 border-2 border-[#183616]">
@@ -1235,7 +1238,7 @@
                         <div id="speaking-fallback-note" class="text-[11px] font-bold text-[#9a3412]">
                             <i class="fa-solid fa-keyboard mr-1"></i>Nhập đáp án tiếng Anh của bạn rồi nhấn Enter:
                         </div>
-                        <div class="flex items-center gap-2">
+                        <div class="speaking-fallback-controls flex flex-wrap items-center gap-2">
                             <input id="speaking-fallback-input" type="text" autocomplete="off" spellcheck="false"
                                 placeholder="Gõ câu trả lời tiếng Anh..."
                                 class="flex-1 bg-white text-[#1f2937] font-mono-code text-xs sm:text-sm px-3 py-2 rounded-xl border border-dashed border-[#fdba74] focus:outline-none focus:border-[#ea580c]" />
@@ -1303,7 +1306,6 @@
                 <h1 class="font-embroidered text-3xl text-[#fdfbf7]">Shadowing Studio</h1>
                 <p class="text-xs text-[#dbeafe] font-bold tracking-wider mt-0.5">✦ TỰ DO CHỌN HIỆP • TỦ BÀI NGHE 3 HIỆP ✦</p>
             </div>
-            <p class="demo-lesson-note" data-demo-only hidden>Nghe 5 từ cũ trong câu chuyện mới. Gặp từ lạ (VD: customer, carefully) nhớ bấm + Lưu từ nhé!</p>
 
             <!-- BANNER KHÔI PHỤC PHIÊN LÀM BÀI (KHI RỚT MẠNG / F5) -->
             <div id="network-resume-banner" class="hidden">
@@ -1507,7 +1509,7 @@
                     <div class="border-2 border-dashed border-[#1e40af] rounded-2xl p-3.5 space-y-3.5">
 
                         <!-- Banner mô tả hiệp đang chơi & Tốc độ phát -->
-                        <div class="flex items-center justify-between gap-2">
+                        <div class="playback-heading flex flex-wrap items-center justify-between gap-2">
                             <div id="round-banner"
                                 class="text-xs font-bold px-3 py-1 rounded-full bg-[#fef3c7] text-[#b45309]">
                                 🔥 Hiệp 3: Shadowing & Thu âm
@@ -1519,10 +1521,11 @@
                         </div>
 
                         <!-- Khung Video (YouTube API + Local HTML5 Video/Audio) -->
-                        <div class="video-wrapper shadow-md">
+                        <div class="video-wrapper shadow-md" id="listening-video-wrapper">
                             <div id="youtube-player"></div>
                             <video id="local-player" controls playsinline style="display: none;"></video>
                         </div>
+                        <p id="listening-tts-status" class="text-xs font-semibold text-[#162f52]" hidden></p>
 
                         <!-- Thanh điều khiển nghe lại đoạn video & chọn câu nhanh -->
                         <div class="flex items-center justify-between gap-2">
@@ -1756,7 +1759,6 @@
                 <p class="text-xs text-[#f9a8d4] font-bold tracking-wider mt-0.5">✦ DỆT CÂU TIẾNG ANH TỪ Ý TIẾNG VIỆT ✦
                 </p>
             </div>
-            <p class="demo-lesson-note" data-demo-only hidden>Tiếp tục gõ lại 5 từ vừa học để khóa chính tả và giới từ.</p>
 
             <!-- BƯỚC 1: TỦ BÀI HỌC WRITING (Lấy từ tab Exercises) -->
             <div id="writing-cabinet" class="linen-patch rounded-3xl p-4 border-2 border-[#160e1f]">
@@ -1921,7 +1923,6 @@
                 <p class="text-xs text-[#fbcfe8] font-bold tracking-wider mt-0.5">✦ TỦ SÁCH MAY ĐO & VÁ MẢNH NGÔN TỪ ✦
                 </p>
             </div>
-            <p class="demo-lesson-note" data-demo-only hidden>Vận dụng lại toàn bộ từ đã học. Thử lưu các từ in đậm (cozy, fabric, patterns) vào Sổ Từ!</p>
 
             <!-- ========================================================== -->
             <!-- TẦNG 1: CÁC NGĂN PHÂN LOẠI CHUYÊN ĐỀ (TOPIC DRAWERS)        -->
@@ -2430,6 +2431,34 @@
         // ==========================================
         const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyk4eKRimUf-mshRLWS3VUz64Q0Vny90E-_y6KZ0eW6BzD1PLS-tFt173_a73XL2bTHdw/exec";
         const GUIDED_STUDENT_IDS = new Set(['trinh', 'duong gia dat', 'minh', 'vy']);
+
+        // Dán URL /exec của Apps Script gắn với spreadsheet DEMO tại đây.
+        const DEMO_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyvXqscVYyCG6FOnvzmnluybe1dy5pD73FIN_XoY2Suaws1a8Tp1OqS2etbRpK2UsW2/exec';
+        let demoContentCache = null;
+        let demoContentRequest = null;
+        let demoContentTime = 0;
+
+        async function loadDemoContent(forceRefresh = false) {
+            if (!DEMO_WEB_APP_URL) throw new Error('Chưa cấu hình URL Apps Script DEMO.');
+            if (!forceRefresh && demoContentCache && Date.now() - demoContentTime < 30000) return demoContentCache;
+            if (demoContentRequest) return demoContentRequest;
+            demoContentRequest = (async () => {
+                const url = new URL(DEMO_WEB_APP_URL);
+                url.searchParams.set('action', 'getDemoContent');
+                const response = await fetch(url.toString());
+                if (!response.ok) throw new Error('Không tải được sheet DEMO.');
+                const data = await response.json();
+                if (!data.ok || !Array.isArray(data.speaking) || !Array.isArray(data.writing)
+                    || !Array.isArray(data.listening) || !Array.isArray(data.reading)) {
+                    throw new Error(data.error || 'Dữ liệu DEMO không đúng định dạng.');
+                }
+                demoContentCache = data;
+                demoContentTime = Date.now();
+                return data;
+            })();
+            try { return await demoContentRequest; }
+            finally { demoContentRequest = null; }
+        }
 
         function isDemoMode() {
             return new URLSearchParams(window.location.search).get('demo') === '1';
@@ -3315,26 +3344,6 @@
             return /^(minh|vy|trinh|dat)/i.test(raw) ? `${label} (Bản riêng)` : label;
         }
 
-        const demoCabinetLessons = [
-            {
-                mode: 'speaking', sheetName: 'demo-speaking-tailor', unit: '1', customTitle: 'A Cozy Tailor Shop (Từ vựng 1-1)',
-                questions: [
-                    { question: 'Chiếc áo khoác này ấm và mềm.', answer: 'This jacket is warm and soft.', hints: ['jacket', 'warm', 'soft'] },
-                    { question: 'Chị gái mình có một chiếc cúc trong túi áo.', answer: 'My sister has a button in her pocket.', hints: ['my sister', 'a button', 'in her pocket'] },
-                    { question: 'Mình có thể sửa chiếc túi nhỏ này.', answer: 'I can fix this small pocket.', hints: ['can fix', 'this small pocket'] },
-                    { question: 'Bàn của mình luôn gọn gàng.', answer: 'My desk is always tidy.', hints: ['my desk', 'always tidy'] }
-                ]
-            },
-            {
-                mode: 'writing', sheetName: 'demo-writing-tailor', unit: '1', customTitle: 'A Cozy Tailor Shop (Dệt câu)',
-                questions: [
-                    { question: 'Chiếc áo khoác xanh này có một cái túi nhỏ.', answer: 'This blue jacket has a small pocket.', hints: ['This blue jacket', 'has', 'a small pocket'] },
-                    { question: 'Mình cần một chiếc cúc hồng cho áo khoác của mình.', answer: 'I need a pink button for my jacket.', hints: ['I need', 'a pink button', 'for my jacket'] },
-                    { question: 'Chúng mình có thể sửa chiếc túi này trong năm phút.', answer: 'We can fix this pocket in five minutes.', hints: ['We can fix', 'this pocket', 'in five minutes'] },
-                    { question: 'Chúng mình luôn giữ tiệm nhỏ thật gọn gàng.', answer: 'We always keep the little shop tidy.', hints: ['We always keep', 'the little shop', 'tidy'] }
-                ]
-            }
-        ];
         const demoCabinetProgress = new Map();
 
         async function loadStudentExercises(rawId, forceRefresh = false) {
@@ -3343,11 +3352,22 @@
             const writeStatus = document.getElementById('writing-cabinet-status');
 
             if (isDemoMode()) {
-                studentExercises = demoCabinetLessons.map(({ questions, ...lesson }) => ({
-                    ...lesson, ...demoCabinetProgress.get(lesson.sheetName)
-                }));
-                if (speakStatus) speakStatus.textContent = 'Chọn bài nói mẫu để luyện đọc.';
-                if (writeStatus) writeStatus.textContent = 'Chọn bài viết mẫu để luyện dệt câu.';
+                if (speakStatus) speakStatus.textContent = 'Đang tải bài nói từ sheet DEMO...';
+                if (writeStatus) writeStatus.textContent = 'Đang tải bài viết từ sheet DEMO...';
+                try {
+                    const data = await loadDemoContent(forceRefresh);
+                    if (!isDemoMode()) return;
+                    studentExercises = [...data.speaking, ...data.writing].map(({ questions, ...lesson }) => ({
+                        ...lesson, ...demoCabinetProgress.get(lesson.sheetName)
+                    }));
+                    if (speakStatus) speakStatus.textContent = data.speaking.length ? 'Chạm Unit để chọn bài nói.' : 'Tab Noi chưa có bài.';
+                    if (writeStatus) writeStatus.textContent = data.writing.length ? 'Chạm Unit để chọn bài viết.' : 'Tab Viet chưa có bài.';
+                } catch (err) {
+                    if (!isDemoMode()) return;
+                    studentExercises = [];
+                    if (speakStatus) speakStatus.textContent = err.message;
+                    if (writeStatus) writeStatus.textContent = err.message;
+                }
                 renderCabinet('speaking');
                 renderCabinet('writing');
                 return;
@@ -3602,6 +3622,35 @@
             return lang === 'en' ? normalizeForGrading(text) : normalizeAnswerForComparison(text, lang);
         }
 
+        function containsGradingTerm(userText, term, lang = 'en') {
+            const user = gradingText(userText, lang);
+            const target = gradingText(term, lang);
+            if (!user || !target) return false;
+            if (lang === 'ja' || lang === 'zh') return user.includes(target);
+            return ` ${user} `.includes(` ${target} `);
+        }
+
+        function findSpeakingVocabulary(userText, answer, hints = [], lang = 'en') {
+            const commonEnglish = new Set(('a an the this that these those i you he she it we they me him her us them ' +
+                'my your his our their is am are was were be been being do does did have has had ' +
+                'can could will would shall should may might must to of in on at for from with and or but ' +
+                'as by if not so very there here').split(' '));
+            const variants = stripParentheticalNotes(answer).split('/').filter(Boolean);
+            for (const variant of variants) {
+                if (gradingText(userText, lang) && gradingText(userText, lang) === gradingText(variant, lang)) return variant.trim();
+                const normalizedAnswer = gradingText(variant, lang);
+                const candidates = lang === 'ja' || lang === 'zh'
+                    ? [...hints, variant]
+                    : [...hints, variant].flatMap(text => gradingText(text, lang).split(/\s+/));
+                for (const term of candidates) {
+                    const normalized = gradingText(term, lang);
+                    if (!normalized || (lang === 'en' && commonEnglish.has(normalized))) continue;
+                    if (containsGradingTerm(normalizedAnswer, term, lang) && containsGradingTerm(userText, term, lang)) return term;
+                }
+            }
+            return '';
+        }
+
         function getGradingMatch(userText, targetText, lang = 'en') {
             const tokenize = text => {
                 const normalized = gradingText(text, lang);
@@ -3841,29 +3890,6 @@
                     input.value = '';
                     input.disabled = false;
                 }
-                const wordBank = document.getElementById('demo-writing-words');
-                const clearWords = document.getElementById('demo-writing-clear');
-                wordBank.hidden = !isDemoMode();
-                clearWords.hidden = !isDemoMode();
-                if (isDemoMode() && input) {
-                    wordBank.replaceChildren();
-                    const words = item.answer.replace(/[.!?]+$/, '').split(/\s+/).reverse();
-                    const selected = [];
-                    const syncWords = () => {
-                        input.value = selected.map(index => words[index]).join(' ') + (selected.length === words.length ? '.' : '');
-                        wordBank.querySelectorAll('button').forEach((button, index) => { button.disabled = selected.includes(index); });
-                    };
-                    words.forEach((word, index) => {
-                        const chip = document.createElement('button');
-                        chip.type = 'button';
-                        chip.className = 'vocab-pill';
-                        chip.textContent = word;
-                        chip.onclick = () => { selected.push(index); syncWords(); };
-                        wordBank.appendChild(chip);
-                    });
-                    clearWords.onclick = () => { selected.length = 0; syncWords(); };
-                }
-
                 const feedbackBox = document.getElementById('writing-feedback-box');
                 if (feedbackBox) {
                     feedbackBox.classList.add('hidden');
@@ -3892,22 +3918,22 @@
             document.getElementById(`${mode}-lesson-title`).textContent = formatSheetTitle(exercise.sheetName, exercise.customTitle);
             document.getElementById(`${mode}-sheet-code`).textContent = exercise.sheetName;
             document.getElementById(`${mode}-sheet-code`).style.display = isDemoMode() ? 'none' : '';
-            if (mode === 'writing') document.getElementById('writing-lang-select').disabled = isDemoMode();
+            if (mode === 'writing') document.getElementById('writing-lang-select').disabled = false;
             if (mode === 'speaking') renderSpeakingEngineSwitcher();
             if (isDemoMode()) {
-                const lesson = demoCabinetLessons.find(item => item.mode === mode && item.sheetName === exercise.sheetName);
-                if (!lesson) { backToCabinet(mode); return; }
-                if (mode === 'speaking') {
-                    SpeakingSpeechEngine.lang = 'en';
-                    SpeakingSpeechEngine.activeMode = 'webspeech';
-                    SpeakingSpeechEngine.isTempFallback = false;
-                    renderSpeakingEngineSwitcher();
-                } else {
-                    writingLang = 'en';
-                    document.getElementById('writing-lang-select').value = 'en';
+                document.getElementById(mode + '-hints-box').innerHTML = '';
+                document.getElementById(mode === 'speaking' ? 'speaking-prompt-question' : 'writing-prompt-vi').textContent = 'Đang mở bài từ sheet DEMO...';
+                try {
+                    const data = await loadDemoContent();
+                    if (state.activeExercise !== exercise || !isDemoMode()) return;
+                    const lesson = [...data.speaking, ...data.writing].find(item => item.mode === mode && item.sheetName === exercise.sheetName);
+                    if (!lesson || !lesson.questions.length) throw new Error('Bài học chưa có câu hỏi.');
+                    state.questions = shuffleLessonQuestions(mode, lesson.questions);
+                    renderLessonQuestion(mode);
+                } catch (err) {
+                    showToast(err.message || 'Không tải được bài DEMO');
+                    backToCabinet(mode);
                 }
-                state.questions = lesson.questions.map(item => ({ ...item }));
-                renderLessonQuestion(mode);
                 return;
             }
             if (lessonQuestionsCache[cacheKey]) {
@@ -4046,11 +4072,6 @@
                 bar.className = 'flex flex-wrap items-center justify-center gap-1.5 mb-2';
                 statusText.parentNode.insertBefore(bar, statusText);
             }
-            if (isDemoMode()) {
-                bar.textContent = 'Tiếng Anh · Web Speech';
-                return;
-            }
-
             const langCfg = getSpeakingLangConfig();
             const hasVoskForLang = Boolean(langCfg.voskModelUrl);
             const isWebActive = SpeakingSpeechEngine.activeMode === 'webspeech';
@@ -4131,7 +4152,6 @@
         }
 
         function setSpeakingEngine(mode) {
-            if (isDemoMode()) return;
             if (mode !== 'webspeech' && mode !== 'vosk') return;
             const langCfg = getSpeakingLangConfig();
 
@@ -4353,10 +4373,6 @@
         // Mượn Vosk AI tạm thời khi Web Speech gặp trục trặc (không khóa vĩnh viễn)
         function triggerTemporaryVoskFallback(reasonMessage) {
             stopAllSpeakingEngines(false);
-            if (isDemoMode()) {
-                openSpeakingTypingFallback('Bạn có thể thử lại mic hoặc gõ đáp án.');
-                return;
-            }
             const langCfg = getSpeakingLangConfig();
             const hint = langCfg.voskModelUrl
                 ? 'Chạm nút Cam để thử lại hoặc chọn Vosk AI thủ công.'
@@ -4404,7 +4420,7 @@
 
             const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
             if (!SpeechRec) {
-                if (!isDemoMode() && langCfg.voskModelUrl) {
+                if (langCfg.voskModelUrl) {
                     SpeakingSpeechEngine.preferredMode = 'vosk';
                     SpeakingSpeechEngine.activeMode = 'vosk';
                     SpeakingSpeechEngine.isTempFallback = false;
@@ -4513,7 +4529,6 @@
         }
         // 3. Khởi động Vosk có Watchdog 12s & chống bật ngầm khi đã rời tab
         async function startVoskSpeakingCheck() {
-            if (isDemoMode()) { openSpeakingTypingFallback(); return; }
             const micBtn = document.getElementById('mic-btn');
             const statusText = document.getElementById('speaking-status');
             const state = appState.cabinet.speaking;
@@ -4764,12 +4779,12 @@
 
             const cleanTargetRaw = stripParentheticalNotes(item.answer);
             const targetVariants = cleanTargetRaw.split('/').map(s => s.trim()).filter(Boolean);
-            const isSpeech = inputType === 'speech' || inputType === 'vosk';
             const matches = targetVariants.map(variant => ({
                 variant, ...getGradingMatch(userText, variant, langCode)
             }));
             const bestMatch = matches.sort((a, b) => b.ratio - a.ratio || Number(b.exact) - Number(a.exact))[0];
-            const isMatch = Boolean(bestMatch && (bestMatch.exact || (isSpeech && bestMatch.ratio >= 0.8)));
+            const matchedVocabulary = findSpeakingVocabulary(userText, cleanTargetRaw, item.hints || [], langCode);
+            const isMatch = Boolean(bestMatch?.exact || matchedVocabulary);
 
             const modeBadge = inputType === 'typing'
                 ? '⌨️'
@@ -4815,12 +4830,10 @@
                 resultBox.className = 'rounded-xl p-3 border border-dashed border-[#15803d] bg-[#f0fdf4] text-[#14532d] text-xs space-y-1';
                 resultBox.innerHTML = `
                     <div class="font-bold text-[#15803d] flex items-center justify-between">
-                        <span><i class="fa-solid fa-circle-check mr-1"></i>${bestMatch.exact ? 'Chuẩn xác!' : `Đạt ${Math.round(bestMatch.ratio * 100)}%!`} ${labelText}: "${escapeHTML(userText)}"</span>
+                        <span><i class="fa-solid fa-circle-check mr-1"></i>${bestMatch?.exact ? 'Chuẩn xác!' : `Đã nhận từ “${escapeHTML(matchedVocabulary)}”!`} ${labelText}: "${escapeHTML(userText)}"</span>
                         <span class="text-[#ea580c]">+10 XP</span>
                     </div>
-                    ${isSpeech && !bestMatch.exact
-                        ? buildSpeechMatchHTML(userText, bestMatch.variant, labelText, langCode)
-                        : `<div>Đáp án chuẩn: <b class="font-mono-code">${escapeHTML(item.answer)}</b></div>`}
+                    <div>Đáp án chuẩn: <b class="font-mono-code">${escapeHTML(item.answer)}</b></div>
                 `;
                 if (!state.solvedCurrent) {
                     state.solvedCurrent = true;
@@ -5176,29 +5189,6 @@
             }
         ];
 
-        const demoTailorReadingRow = {
-            topic: 'A Cozy Tailor Shop',
-            title: 'A Cozy Tailor Shop',
-            titleVi: 'Một tiệm may ấm cúng',
-            levelTag: 'A2 • Mạch chính',
-            imageUrl: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=800&q=80',
-            summaryVi: 'Câu chuyện ngắn về một tiệm may nhỏ gọn gàng, nơi mọi người sửa giúp cậu học trò chiếc áo khoác bị rớt cúc và rách túi.',
-            passage: 'In a quiet corner of the city, there is a small, cozy shop filled with soft fabric and colorful patterns. Every morning, the shop stays bright and {1} before the first customer arrives. Today, a student brings in his favorite blue {2} because one silver {3} fell off. The team smiles and promises to {4} the pocket before evening so he can wear it home.',
-            ans1: 'tidy', ans2: 'jacket', ans3: 'button', ans4: 'fix',
-            dist1: 'fixes', dist2: 'buttons',
-            hint1: 'Tính từ: gọn gàng, ngăn nắp',
-            hint2: 'Danh từ: chiếc áo khoác',
-            hint3: 'Danh từ số ít: chiếc cúc áo bị rớt ra',
-            hint4: "Động từ nguyên mẫu sau 'to': sửa lại",
-            exp1: '1. tidy — Tính từ chỉ trạng thái gọn gàng.',
-            exp2: '2. jacket — Danh từ chỉ chiếc áo khoác.',
-            exp3: '3. button — Sau “one” dùng danh từ số ít.',
-            exp4: '4. fix — Sau “to” dùng động từ nguyên mẫu.'
-        };
-        const demoReadingEmphasis = {
-            cozy: 'ấm cúng', fabric: 'vải', patterns: 'mẫu rập'
-        };
-
         let readingPassages = [];
         let readingLookupId = '';
 
@@ -5248,8 +5238,7 @@
                     segments.push({
                         id: bIdx,
                         answer: ans,
-                        alternatives: isDemoMode() && row === defaultSheetRows[0]
-                            ? (bIdx === 0 ? ['owned'] : bIdx === 3 ? ['had'] : []) : [],
+                        alternatives: Array.isArray(row['alt' + (bIdx + 1)]) ? row['alt' + (bIdx + 1)] : [],
                         hint: hints[bIdx] || `Xem xét thì và từ loại phù hợp cho ô trống số (${bIdx + 1}).`,
                         explanation: exps[bIdx] || `${bIdx + 1}. ${ans} — Đáp án phù hợp với ngữ pháp và ngữ cảnh của câu.`
                     });
@@ -5260,7 +5249,6 @@
             });
 
             const rawBank = [...answers.filter(Boolean), ...distractors];
-            if (isDemoMode() && row === defaultSheetRows[0]) rawBank.push('had', 'owned');
             const shuffledBank = rawBank
                 .map((word, i) => ({ word, sortKey: ((idx + 1) * 31 + i * 17) % 13 + Math.random() }))
                 .sort((a, b) => a.sortKey - b.sortKey)
@@ -5281,7 +5269,7 @@
                 summaryVi,
                 segments,
                 wordBank: shuffledBank,
-                emphasisWords: isDemoMode() && row === demoTailorReadingRow ? demoReadingEmphasis : null
+                emphasisWords: row.emphasisWords || null
             };
         }
 
@@ -5293,10 +5281,28 @@
             const syncIcon = document.getElementById('reading-sync-icon');
             const sourceBadge = document.getElementById('reading-source-badge');
 
-            if (!READING_WEB_APP_URL || isDemoMode()) {
-                const rows = isDemoMode() ? [demoTailorReadingRow, defaultSheetRows[0]] : defaultSheetRows;
-                readingPassages = rows.map((r, i) => normalizeSheetRowToPassage(r, i));
-                if (sourceBadge) sourceBadge.textContent = isDemoMode() ? 'Bài mẫu · Khách / Demo' : 'Mẫu (Chưa gắn GAS)';
+            if (isDemoMode()) {
+                if (loadingBox) loadingBox.classList.remove('hidden');
+                try {
+                    const data = await loadDemoContent(notifyUser);
+                    if (!isDemoMode()) return;
+                    readingPassages = data.reading.map((r, i) => normalizeSheetRowToPassage(r, i));
+                    if (sourceBadge) sourceBadge.textContent = 'Sheet DEMO';
+                    if (notifyUser) showToast('Đã tải bài đọc từ sheet DEMO.');
+                } catch (err) {
+                    readingPassages = [];
+                    if (sourceBadge) sourceBadge.textContent = err.message;
+                    if (notifyUser) showToast(err.message, 'error');
+                } finally {
+                    if (loadingBox) loadingBox.classList.add('hidden');
+                    if (drawersGrid) drawersGrid.classList.remove('hidden');
+                    backToReadingDrawers();
+                }
+                return;
+            }
+            if (!READING_WEB_APP_URL) {
+                readingPassages = defaultSheetRows.map((r, i) => normalizeSheetRowToPassage(r, i));
+                if (sourceBadge) sourceBadge.textContent = 'Mẫu (Chưa gắn GAS)';
                 renderReadingDrawers();
                 return;
             }
@@ -5382,9 +5388,8 @@
             const totalStatsEl = document.getElementById('reading-total-stats');
             if (!drawersGrid) return;
 
-            if (readingPassages.length === 0) {
-                const rows = isDemoMode() ? [demoTailorReadingRow, defaultSheetRows[0]] : defaultSheetRows;
-                readingPassages = rows.map((r, i) => normalizeSheetRowToPassage(r, i));
+            if (readingPassages.length === 0 && !isDemoMode()) {
+                readingPassages = defaultSheetRows.map((r, i) => normalizeSheetRowToPassage(r, i));
             }
 
             const totalDone = readingPassages.filter(p => readingState.completedIds.has(p.uid)).length;
@@ -5558,7 +5563,16 @@
                 container.appendChild(span);
                 return;
             }
-            const parts = text.split(/\b(cozy|fabric|patterns)\b/gi);
+            const keys = Object.keys(emphasisWords).filter(Boolean).sort((a, b) => b.length - a.length);
+            if (!keys.length) {
+                const span = document.createElement('span');
+                span.textContent = text;
+                container.appendChild(span);
+                return;
+            }
+            const escaped = keys.map(key => key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+            const pattern = new RegExp('(?<![\\p{L}\\p{N}])(' + escaped.join('|') + ')(?![\\p{L}\\p{N}])', 'giu');
+            const parts = text.split(pattern);
             parts.forEach(part => {
                 const key = part.toLowerCase();
                 if (Object.prototype.hasOwnProperty.call(emphasisWords, key)) {
@@ -6020,16 +6034,7 @@
             let isPlayerReady = false;
             let timeTracker = null;
             let seekGraceUntil = 0;
-            const demoListeningLessons = [
-                {
-                    rawName: 'demo-tailor', unitLabel: 'Unit 1', displayTitle: 'A Cozy Tailor Shop (Nghe vận dụng)',
-                    items: [
-                        { word: 'tidy', context: 'The tidy little shop opens at nine.', meaning: 'Tiệm nhỏ gọn gàng mở cửa lúc 9 giờ.' },
-                        { word: 'customer', context: 'A friendly customer wants to fix a jacket.', meaning: 'Một vị khách thân thiện muốn sửa chiếc áo khoác.', vocabMeaning: 'khách hàng' },
-                        { word: 'carefully', context: 'We carefully put a button on the pocket.', meaning: 'Chúng mình cẩn thận gắn một chiếc cúc lên túi áo.', vocabMeaning: 'một cách cẩn thận' }
-                    ]
-                }
-            ];
+            let demoListeningLessons = [];
             let selectedInitialRound = 3; // Học viên có thể tự chọn hiệp.
             let currentRound = 3;
             let isVideoPaused = false;
@@ -6125,6 +6130,7 @@
             }
 
             function pauseActiveVideo() {
+                stopListeningTts();
                 const localPlayer = document.getElementById('local-player');
                 if (localPlayer && !localPlayer.paused) {
                     try { localPlayer.pause(); } catch (e) { }
@@ -6315,6 +6321,10 @@
                 }
 
                 if (allLessonItems.length === 0) {
+                    if (isDemoMode()) {
+                        listEl.innerHTML = '<p class="text-xs font-bold text-[#162f52]">Chưa có bài nghe cho ngôn ngữ đã chọn trong tab Nghe của sheet DEMO.</p>';
+                        return;
+                    }
                     listEl.innerHTML = `
                     <div class="bg-white rounded-2xl p-5 border border-dashed border-[#93c5fd] text-center space-y-1.5">
                         <div class="text-xl">📭</div>
@@ -6393,9 +6403,16 @@
                 if (!cleanId) return;
 
                 if (isDemoMode()) {
-                    allLessonItems = demoListeningLessons.map(({ rawName, unitLabel, displayTitle }) => ({
-                        rawName, unitLabel, displayTitle, thumbUrl: ''
-                    }));
+                    try {
+                        const data = await loadDemoContent(forceRefresh);
+                        demoListeningLessons = data.listening;
+                        updateDemoListeningList();
+                    } catch (err) {
+                        demoListeningLessons = [];
+                        allLessonItems = [];
+                        if (listEl) listEl.textContent = err.message;
+                        return;
+                    }
                     renderUnitFilterPills();
                     renderCabinetLessonCards();
                     return;
@@ -6478,6 +6495,13 @@
                 } finally {
                     if (refreshIcon) refreshIcon.classList.remove('fa-spin');
                 }
+            }
+            function updateDemoListeningList() {
+                allLessonItems = demoListeningLessons
+                    .filter(lesson => (lesson.lang || 'en') === currentLang)
+                    .map(({ rawName, unitLabel, displayTitle, thumbUrl }) => ({
+                        rawName, unitLabel, displayTitle, thumbUrl: thumbUrl || ''
+                    }));
             }
             function launchLessonFromCabinet(sheetTabName) {
                 currentSheetName = (sheetTabName || '').trim();
@@ -6598,7 +6622,7 @@
 
                     const totalTime = timeRemaining > 0 ? timeRemaining : vocabList.length * 180;
                     startTimer(totalTime);
-                    loadYouTubeAPI();
+                    if (vocabList.some(item => extractVideoInfo(item.videoId).type === 'youtube')) loadYouTubeAPI();
 
                     loadQuestion();
                     playVideoSegment(currentIndex);
@@ -6924,6 +6948,11 @@
             function switchScreen(screenId) {
                 document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
                 document.getElementById(screenId).classList.add('active');
+                if (screenId === 'setup-screen' && isDemoMode()) {
+                    updateDemoListeningList();
+                    renderUnitFilterPills();
+                    renderCabinetLessonCards();
+                }
             }
 
             function selectInitialRound(roundNum) {
@@ -7032,7 +7061,8 @@
                 try {
                     let data;
                     if (isDemoMode()) {
-                        const lesson = demoListeningLessons.find(item => item.rawName === currentSheetName);
+                        const content = await loadDemoContent();
+                        const lesson = content.listening.find(item => item.rawName === currentSheetName);
                         data = lesson ? lesson.items.map(item => ({ ...item })) : [];
                     } else {
                         const response = await fetch(`${LISTENING_WEB_APP_URL}?action=getVideoVocab&studentId=${encodeURIComponent(studentName)}&sheetName=${encodeURIComponent(currentSheetName)}`);
@@ -7063,7 +7093,7 @@
 
                     const totalTime = vocabList.length * 180;
                     startTimer(totalTime);
-                    if (!isDemoMode()) loadYouTubeAPI();
+                    if (vocabList.some(item => extractVideoInfo(item.videoId).type === 'youtube')) loadYouTubeAPI();
 
                     loadQuestion();
                     playVideoSegment(currentIndex);
@@ -7276,7 +7306,9 @@
 
                 if (currentRound === 3 && inputType === 'speech') {
                     speechMatch = getGradingMatch(userAnswer, buildFullContextSentence(currentVocab), currentLang);
-                    isCorrect = speechMatch.exact || (isKeywordOnlyMode && speechMatch.ratio >= 0.8);
+                    isCorrect = speechMatch.exact ||
+                        containsGradingTerm(userAnswer, currentVocab.word, currentLang) ||
+                        containsGradingTerm(userAnswer, currentVocab.ipa, currentLang);
                 } else if (isKeywordOnlyMode) {
                     const isNoSpaceLang = currentLang === 'ja' || currentLang === 'zh';
                     const escapedTarget = targetWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -7300,7 +7332,7 @@
                     document.getElementById('current-score').innerText = score;
 
                     feedbackArea.innerText = speechMatch && !speechMatch.exact
-                        ? `👍 Đạt ${Math.round(speechMatch.ratio * 100)}%! (+${earnedScore} điểm)`
+                        ? `👍 Đã nhận được từ vựng! (+${earnedScore} điểm)`
                         : isFirstAttempt
                             ? `🎉 Chính xác tuyệt đối! (+${earnedScore} điểm)`
                             : `👍 Chính xác! (+${earnedScore} điểm)`;
@@ -7658,6 +7690,9 @@
                 if (player && typeof player.setPlaybackRate === 'function') {
                     try { player.setPlaybackRate(rate); } catch (e) { }
                 }
+                if (listeningTtsUtterance && vocabList[currentIndex] && !vocabList[currentIndex].videoId) {
+                    speakListeningSentence(vocabList[currentIndex]);
+                }
             }
 
             function startTimer(totalSeconds) {
@@ -7700,6 +7735,16 @@
                 document.body.style.fontFamily = config.font;
                 syncListeningLanguageControls();
                 try { localStorage.setItem('vivid_listening_lang', langCode); } catch (e) { }
+                if (isDemoMode()) {
+                    updateDemoListeningList();
+                    selectedUnitFilter = 'ALL';
+                    renderUnitFilterPills();
+                    renderCabinetLessonCards();
+                }
+                if (document.getElementById('game-screen')?.classList.contains('active') &&
+                    vocabList[currentIndex] && !vocabList[currentIndex].videoId) {
+                    speakListeningSentence(vocabList[currentIndex]);
+                }
                 if (currentRound === 1 && document.getElementById('game-screen')?.classList.contains('active') && vocabList[currentIndex]) {
                     triggerRound1_DragDrop();
                 }
@@ -7787,8 +7832,8 @@
             }
 
             function extractVideoInfo(input) {
+                input = String(input || '').trim();
                 if (!input) return { type: 'none', id: '' };
-                input = input.trim();
                 const hasLocalMediaExt = /\.(mp4|webm|ogg|mov|m4v|mp3)(\?.*)?$/i.test(input);
                 const isPath = input.includes('/') || input.includes('\\');
 
@@ -7917,22 +7962,66 @@
                 }
             }
 
+            let listeningTtsUtterance = null;
+
+            function stopListeningTts() {
+                if (!listeningTtsUtterance) return;
+                listeningTtsUtterance = null;
+                if (window.speechSynthesis) window.speechSynthesis.cancel();
+                if (typeof window.duckBgMusic === 'function') window.duckBgMusic(false);
+            }
+
+            function speakListeningSentence(segment) {
+                stopListeningTts();
+                const status = document.getElementById('listening-tts-status');
+                if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+                    if (status) status.textContent = 'Trình duyệt chưa hỗ trợ giọng đọc. Hãy thử trình duyệt khác.';
+                    return;
+                }
+                const text = buildFullContextSentence(segment);
+                if (!text) return;
+                const lang = LANG_CONFIG[currentLang].speechLang;
+                const speech = new SpeechSynthesisUtterance(text);
+                speech.lang = lang;
+                speech.rate = playbackRates[speedIndex];
+                const voices = window.speechSynthesis.getVoices();
+                const normalizedLang = lang.toLowerCase();
+                const voice = voices.find(v => v.lang.replace('_', '-').toLowerCase() === normalizedLang)
+                    || voices.find(v => v.lang.split(/[-_]/)[0].toLowerCase() === currentLang);
+                if (voice) speech.voice = voice;
+                const finish = () => {
+                    if (listeningTtsUtterance !== speech) return;
+                    listeningTtsUtterance = null;
+                    if (typeof window.duckBgMusic === 'function') window.duckBgMusic(false);
+                };
+                speech.onend = finish;
+                speech.onerror = event => {
+                    if (listeningTtsUtterance !== speech) return;
+                    finish();
+                    if (status && event.error !== 'canceled' && event.error !== 'interrupted') {
+                        status.textContent = 'Không phát được giọng đọc. Kiểm tra giọng ngôn ngữ trên thiết bị rồi bấm Nghe lại.';
+                    }
+                };
+                listeningTtsUtterance = speech;
+                if (typeof window.duckBgMusic === 'function') window.duckBgMusic(true);
+                window.speechSynthesis.speak(speech);
+            }
+
             function playVideoSegment(index, { preserveFeedback = false } = {}) {
                 if (!vocabList || !vocabList[index]) return;
 
                 stopAllSpeechAndMic();
                 const segment = vocabList[index];
-                if (isDemoMode() && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window) {
-                    try {
-                        const speech = new SpeechSynthesisUtterance(segment.context);
-                        speech.lang = 'en-US';
-                        speech.rate = playbackRates[speedIndex];
-                        window.speechSynthesis.speak(speech);
-                    } catch (e) { }
-                }
                 const startSec = parseTimeToSeconds(segment.startTime);
                 const videoInfo = extractVideoInfo(segment.videoId);
                 const rate = playbackRates[speedIndex];
+                const wrapper = document.getElementById('listening-video-wrapper');
+                const ttsStatus = document.getElementById('listening-tts-status');
+                if (wrapper) wrapper.style.display = videoInfo.type === 'none' ? 'none' : '';
+                if (ttsStatus) {
+                    ttsStatus.hidden = videoInfo.type !== 'none';
+                    ttsStatus.textContent = 'Giọng máy · ' + LANG_CONFIG[currentLang].name + ' · Bấm Nghe lại để phát câu.';
+                }
 
                 const ytContainer = document.getElementById('youtube-player');
                 const localPlayer = document.getElementById('local-player');
@@ -7978,6 +8067,7 @@
                         localPlayer.style.display = 'none';
                     }
                     if (ytContainer) ytContainer.style.display = 'none';
+                    speakListeningSentence(segment);
                 }
 
                 isVideoPaused = false;
@@ -8361,7 +8451,7 @@
 
             function onLeaveListeningTab() {
                 isListeningTabActive = false;
-                if (isDemoMode() && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+                stopListeningTts();
                 if (timerInterval) {
                     clearInterval(timerInterval);
                     timerInterval = null;
@@ -8402,8 +8492,8 @@
                     });
                 }
 
-                if (isDemoMode()) document.body.classList.add('demo-listening');
-                selectInitialRound(isDemoMode() ? 1 : 3);
+
+                selectInitialRound(3);
                 pendingSessionRestore = !isDemoMode() && Boolean(loadSavedSession('teacher'));
                 fetchLessonTabs(studentName);
             });
@@ -8640,9 +8730,6 @@
             refreshVocab();
         };
         refreshVocab();
-        if (isDemoMode()) {
-            document.querySelectorAll('[data-demo-only]').forEach(element => { element.hidden = false; });
-        }
     </script>
 
 </body>
