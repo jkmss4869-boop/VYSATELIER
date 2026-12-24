@@ -1716,8 +1716,6 @@
                             <p id="rating-desc" class="text-[11px] text-[#475569] font-semibold pt-1"></p>
                             <p id="listening-xp-summary" class="text-xs font-bold text-[#15803d]"></p>
                         </div>
-                        <button type="button" id="demo-after-listening" class="demo-next-step" hidden onclick="switchTab('reading')">Sang luyện Đọc →</button>
-
                         <!-- Trạng thái gửi điểm & upload ghi âm lên Google Drive -->
                         <div id="save-status"
                             class="bg-[#f8fafc] rounded-xl p-2.5 border border-[#cbd5e1] text-xs font-bold text-[#475569]">
@@ -1729,7 +1727,7 @@
                             <table class="w-full text-left text-xs">
                                 <thead class="bg-[#162f52] text-white">
                                     <tr>
-                                        <th class="p-2.5">Hiệp</th>
+                                        <th class="p-2.5">Nghĩa tiếng Việt</th>
                                         <th class="p-2.5">Đáp án chuẩn</th>
                                         <th class="p-2.5">Bạn trả lời</th>
                                         <th class="p-2.5 text-right">Điểm</th>
@@ -1739,6 +1737,8 @@
                             </table>
                         </div>
 
+                        <button type="button" id="listening-result-next-round" class="demo-next-step w-full" hidden onclick="continueFromListeningResult()"></button>
+                        <button type="button" id="demo-after-listening" class="demo-next-step w-full" hidden onclick="switchTab('reading')">Sang luyện Đọc →</button>
                         <button type="button" id="restart-game-button" onclick="restartGame()"
                             class="btn-navy w-full py-3 rounded-xl text-white font-bold text-xs border border-dashed border-[#93c5fd] flex items-center justify-center gap-2 cursor-pointer">
                             <i class="fa-solid fa-rotate-right"></i>
@@ -3284,8 +3284,8 @@
         const lessonQuestionsCache = {};
 
         appState.cabinet = {
-            speaking: { unit: 'ALL', activeExercise: null, questions: [], qIndex: 0, correctCount: 0, showHints: true, solvedCurrent: false },
-            writing: { unit: 'ALL', activeExercise: null, questions: [], qIndex: 0, correctCount: 0, showHints: true, solvedCurrent: false }
+            speaking: { unit: 'ALL', activeExercise: null, questions: [], qIndex: 0, correctCount: 0, showHints: false, solvedCurrent: false },
+            writing: { unit: 'ALL', activeExercise: null, questions: [], qIndex: 0, correctCount: 0, showHints: false, solvedCurrent: false }
         };
 
         function normalizeUnitValue(rawUnit, sheetName = '') {
@@ -3901,6 +3901,7 @@
         async function openCabinetLesson(mode, exercise) {
             setDemoNextStep(mode, false);
             const state = appState.cabinet[mode];
+            state.showHints = false;
             const studentId = String(appState.studentId || '').trim().toLowerCase().replace(/\s+/g, ' ');
             const cacheKey = `${studentId}::${exercise.sheetName}`;
 
@@ -7211,9 +7212,14 @@
                 return isKeywordOnlyMode ? (vocab.word || "") : buildFullContextSentence(vocab);
             }
 
+            function getListeningMeaning(vocab) {
+                return String(vocab?.meaning || vocab?.vocabMeaning || '').trim();
+            }
+
             function recordDetailedAttempt(question, targetAnswer, studentAnswer, isCorrect, points, round) {
                 detailedAnswers.push({
                     question: question || targetAnswer || "",
+                    meaning: getListeningMeaning(vocabList[currentIndex]),
                     targetWord: targetAnswer || "",
                     studentAnswer: studentAnswer || "",
                     isCorrect: !!isCorrect,
@@ -7348,6 +7354,7 @@
 
                     const answerEntry = {
                         question: currentVocab.context,
+                        meaning: getListeningMeaning(currentVocab),
                         targetWord: currentRound === 3 && inputType === 'speech'
                             ? buildFullContextSentence(currentVocab) : getExpectedAnswer(currentVocab),
                         studentAnswer: userAnswer + (inputType === 'speech' ? " 🎙️" : " ✍️"),
@@ -7461,6 +7468,21 @@
                 playVideoSegment(currentIndex);
             }
 
+            function continueFromListeningResult() {
+                if (!listeningResultSubmitted || currentRound >= 3 || !vocabList.length) return;
+                const nextRound = currentRound + 1;
+                listeningResultSubmitted = false;
+                listeningReportId = createListeningReportId();
+                score = 0;
+                detailedAnswers = [];
+                answerReviewState = null;
+                document.getElementById('current-score').innerText = '0';
+                const review = document.getElementById('answer-review');
+                if (review) review.style.display = 'none';
+                startTimer(vocabList.length * 180);
+                continueWithRound(nextRound);
+            }
+
             // #endregion
             // #region LISTENING: KẾT THÚC & ĐỒNG BỘ
             // ==========================================
@@ -7481,7 +7503,15 @@
                 markLessonCompleted(studentName, currentSheetName);
 
                 switchScreen('result-screen');
-                document.getElementById('demo-after-listening').hidden = !isDemoMode();
+                const nextRoundButton = document.getElementById('listening-result-next-round');
+                const readingButton = document.getElementById('demo-after-listening');
+                const restartButton = document.getElementById('restart-game-button');
+                nextRoundButton.hidden = currentRound >= 3;
+                nextRoundButton.textContent = currentRound === 1
+                    ? 'Sang Hiệp 2 · Nghe chép chính tả →'
+                    : 'Sang Hiệp 3 · Shadowing →';
+                readingButton.hidden = currentRound !== 3;
+                nextRoundButton.disabled = readingButton.disabled = restartButton.disabled = true;
                 const resultTitle = isDemoMode()
                     ? (demoListeningLessons.find(lesson => lesson.rawName === currentSheetName)?.displayTitle || currentSheetName)
                     : currentSheetName;
@@ -7513,8 +7543,12 @@
                 tbody.innerHTML = '';
                 detailedAnswers.forEach(item => {
                     const tr = document.createElement('tr');
+                    const matchingVocab = vocabList.find(vocab =>
+                        item.question && (item.question === vocab.context || item.question === buildFullContextSentence(vocab))
+                    );
+                    const meaning = item.meaning || getListeningMeaning(matchingVocab) || 'Chưa có nghĩa';
                     tr.innerHTML = `
-                    <td class="p-2.5 font-mono-code font-bold text-[#2563eb]">H${escapeHTML(item.round || currentRound)}</td>
+                    <td class="p-2.5 font-semibold text-[#2563eb]">${escapeHTML(meaning)}</td>
                     <td class="p-2.5 font-bold text-[#15803d]">${escapeHTML(item.targetWord)}</td>
                     <td class="p-2.5 text-[#334155]">${escapeHTML(item.studentAnswer)}</td>
                     <td class="p-2.5 text-right font-mono-code font-bold">+${escapeHTML(item.points)}</td>
@@ -7555,7 +7589,11 @@
                         return sent;
                     });
                 }
-                await Promise.all([saveResultsToGAS(), reportTask]);
+                try {
+                    await Promise.all([saveResultsToGAS(), reportTask]);
+                } finally {
+                    nextRoundButton.disabled = readingButton.disabled = restartButton.disabled = false;
+                }
             }
 
             function restartGame() {
@@ -8349,6 +8387,7 @@
 
                     detailedAnswers.push({
                         question: round1TargetSentence,
+                        meaning: getListeningMeaning(vocabList[currentIndex]),
                         targetWord: round1TargetSentence,
                         studentAnswer: studentSentence + ' 🧩',
                         isCorrect: true,
@@ -8502,7 +8541,7 @@
                 fetchLessonTabs, getListeningStudentName: () => studentName,
                 stopListeningSpeechAndMic: () => stopSpeechRecognition(true),
                 onCabinetSearchInput, clearCabinetSearch, selectUnitFilter,
-                launchLessonFromCabinet, selectInitialRound, continueWithRound,
+                launchLessonFromCabinet, selectInitialRound, continueWithRound, continueFromListeningResult,
                 switchRoundFreely, changeLanguage, toggleKeywordMode,
                 checkRound1DragDrop, resetRound1DragDrop, cyclePlaybackSpeed,
                 endGame, jumpQuestion, nextQuestion, replayVideoSegment,
